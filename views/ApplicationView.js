@@ -32,7 +32,7 @@ class ApplicationView {
       const appliedDate = a.appliedAt ? (typeof a.appliedAt === 'string' ? a.appliedAt.split('T')[0] : a.appliedAt) : 'Recent';
 
       const resumeButton = a.resumeUrl
-        ? `<a href="${a.resumeUrl}" target="_blank" class="btn-sm btn-resume">📄 Resume</a>`
+        ? `<a href="${a.resumeUrl}" target="_blank" class="btn-sm btn-resume">Özgeçmiş / Resume</a>`
         : `<span style="color:#94a3b8; font-size:0.8rem;">None</span>`;
 
       return `
@@ -58,7 +58,7 @@ class ApplicationView {
           <td>${appliedDate}</td>
           <td>
             <div class="actions-cell">
-              <a href="/applications/${a.id}" class="btn-sm btn-view">👁️ Review</a>
+              <a href="/applications/${a.id}" class="btn-sm btn-view">İncele / Review</a>
               <form action="/applications/${a.id}/status" method="POST" style="display:inline; margin:0;">
                 <select name="status" onchange="this.form.submit()" style="padding:4px 6px; font-size:0.75rem; border-radius:4px; border:1px solid #cbd5e1;">
                   <option value="" disabled selected>Change Status...</option>
@@ -70,7 +70,7 @@ class ApplicationView {
                 </select>
               </form>
               <form action="/applications/${a.id}/delete" method="POST" style="display:inline; margin:0;" onsubmit="return confirm('Withdraw/delete this application?');">
-                <button type="submit" class="btn-sm btn-delete">🗑️</button>
+                <button type="submit" class="btn-sm btn-delete">Sil</button>
               </form>
             </div>
           </td>

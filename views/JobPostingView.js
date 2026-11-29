@@ -27,17 +27,17 @@ class JobPostingView {
           <strong>${j.title}</strong>
           <div style="font-size:0.8rem; color:#64748b;">${j.company}</div>
         </td>
-        <td><span class="location-badge">📍 ${j.location || 'Remote'}</span></td>
+        <td><span class="location-badge">${j.location || 'Remote'}</span></td>
         <td><span class="type-badge type-${(j.jobType || '').replace(/[^a-zA-Z]/g, '')}">${j.jobType || 'Full-time'}</span></td>
         <td>${j.salary || 'Competitive'}</td>
         <td><span class="status-badge status-${j.status || 'Active'}">${j.status || 'Active'}</span></td>
         <td>
           <div class="actions-cell">
-            <a href="/jobs/${j.id}" class="btn-sm btn-view">👁️ View</a>
-            <a href="/jobs/${j.id}/edit" class="btn-sm btn-edit">✏️ Edit</a>
-            <a href="/jobs/${j.id}/applications" class="btn-sm btn-apps">👥 Candidates</a>
+            <a href="/jobs/${j.id}" class="btn-sm btn-view">İncele / View</a>
+            <a href="/jobs/${j.id}/edit" class="btn-sm btn-edit">Düzenle / Edit</a>
+            <a href="/jobs/${j.id}/applications" class="btn-sm btn-apps">Adaylar / Candidates</a>
             <form action="/jobs/${j.id}/delete" method="POST" style="display:inline; margin:0;" onsubmit="return confirm('Delete this job posting?');">
-              <button type="submit" class="btn-sm btn-delete">🗑️ Delete</button>
+              <button type="submit" class="btn-sm btn-delete">Sil / Delete</button>
             </form>
           </div>
         </td>

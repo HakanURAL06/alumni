@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Application Record #{{ID}} — Candidate Review Dossier</title>
   <link rel="stylesheet" href="/css/portal.css">
+  <script>
+    (function(){
+      var t=localStorage.getItem("alumni_theme");
+      if(t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)){
+        document.documentElement.setAttribute("data-theme","dark");
+      }
+    })();
+  </script>
+
   <style>
     .review-grid {
       display: grid;
@@ -96,7 +105,7 @@
     <div class="app-main-wrapper">
       <header class="app-header">
         <div class="header-left">
-          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü">☰</button>
+          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
           <div class="header-title-box">
             <h1 class="page-header-title">Application Record #{{ID}}</h1>
             <span class="page-header-desc">Aday Başvuru İnceleme Dosyası ve Değerlendirme</span>
@@ -125,7 +134,7 @@
           <div class="card" style="margin-bottom: 24px;">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
               <div>
-                <h1 class="card-title" style="font-size: 1.45rem;">📄 Application Record #{{ID}}</h1>
+                <h1 class="card-title" style="font-size: 1.45rem;">Application Record #{{ID}}</h1>
                 <p class="card-subtitle">Başvuru Tarihi: <strong>{{APPLIED_AT}}</strong></p>
               </div>
               <span class="badge badge-info" style="font-size: 0.85rem; padding: 6px 14px;">{{STATUS}}</span>
@@ -134,7 +143,7 @@
             <div class="review-grid">
               <!-- Aday Bilgileri -->
               <div class="info-box">
-                <h3>👤 Aday Mezun Profili</h3>
+                <h3>Aday Mezun Profili</h3>
                 <div class="field-line">
                   <strong>Ad Soyad:</strong>
                   <a href="/users/{{USER_ID}}">{{USER_NAME}}</a>
@@ -158,7 +167,7 @@
 
               <!-- İlan Bilgileri -->
               <div class="info-box">
-                <h3>💼 Başvurulan Kariyer Pozisyonu</h3>
+                <h3>Başvurulan Kariyer Pozisyonu</h3>
                 <div class="field-line">
                   <strong>Pozisyon:</strong>
                   <a href="/jobs/{{JOB_ID}}">{{JOB_TITLE}}</a>
@@ -180,19 +189,19 @@
             <!-- CV / Özgeçmiş Belgesi -->
             <div style="margin-bottom: 24px; padding: 16px 20px; background: var(--surface-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
               <div>
-                <strong style="color: var(--text-primary); font-size: 0.95rem;">📄 Aday Özgeçmiş Belgesi:</strong>
+                <strong style="color: var(--text-primary); font-size: 0.95rem;">Aday Özgeçmiş Belgesi:</strong>
                 <span style="font-size: 0.86rem; color: var(--text-muted); margin-left: 8px;">{{RESUME_URL}}</span>
               </div>
-              <a href="{{RESUME_URL}}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📥 Özgeçmişi Aç / İncele</a>
+              <a href="{{RESUME_URL}}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Özgeçmiş Belgesini İncele / İncele</a>
             </div>
 
             <!-- Ön Yazı -->
-            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">💬 Aday Ön Yazısı ve Başvuru Notu</h3>
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Aday Ön Yazısı ve Başvuru Notu</h3>
             <div class="note-box">{{COVER_NOTE}}</div>
 
             <!-- Değerlendirme Durumu Güncelleme Formu -->
             <div class="status-update-card">
-              <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">⚡ Başvuru Değerlendirme Durumunu Güncelle</h3>
+              <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Başvuru Değerlendirme Durumunu Güncelle</h3>
               <form action="/applications/{{ID}}/status" method="POST" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
                 <select name="status" class="form-select" style="max-width: 240px;">
                   <option value="Submitted">Submitted (Gönderildi)</option>
@@ -209,10 +218,10 @@
             <!-- Alt Butonlar -->
             <div style="display: flex; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle); align-items: center; flex-wrap: wrap;">
               <a href="/applications" class="btn btn-secondary">⬅️ Tüm Başvurular</a>
-              <a href="/jobs/{{JOB_ID}}" class="btn btn-outline">💼 İlan Detayı</a>
-              <a href="/users/{{USER_ID}}" class="btn btn-outline">👤 Mezun Profili</a>
+              <a href="/jobs/{{JOB_ID}}" class="btn btn-outline">İlgili İlan Detayı</a>
+              <a href="/users/{{USER_ID}}" class="btn btn-outline">Aday Mezun Profili</a>
               <form action="/applications/{{ID}}/delete" method="POST" style="margin: 0; margin-left: auto;" onsubmit="return confirm('Bu başvuruyu silmek istediğinizden emin misiniz?');">
-                <button type="submit" class="btn btn-danger">🗑️ Delete Application</button>
+                <button type="submit" class="btn btn-danger">Delete Application / Başvuruyu Sil</button>
               </form>
             </div>
           </div>
@@ -247,5 +256,6 @@
       }
     })();
   </script>
+  <script src="/js/portal.js"></script>
 </body>
 </html>

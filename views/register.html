@@ -6,6 +6,15 @@
   <title>Kayıt Ol — İstanbul Üniversitesi Mezun Takip Sistemi</title>
   <meta name="description" content="İstanbul Üniversitesi mezunları, öğrencileri ve işverenleri için kayıt ve üyelik sayfası.">
   <link rel="stylesheet" href="/css/portal.css">
+  <script>
+    (function(){
+      var t=localStorage.getItem("alumni_theme");
+      if(t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)){
+        document.documentElement.setAttribute("data-theme","dark");
+      }
+    })();
+  </script>
+
   <style>
     .register-layout-grid {
       display: grid;
@@ -49,7 +58,7 @@
     <div class="app-main-wrapper">
       <header class="app-header">
         <div class="header-left">
-          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü">☰</button>
+          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
           <div class="header-title-box">
             <h1 class="page-header-title">Register for the Istanbul University Network</h1>
             <span class="page-header-desc">Mezunlar, Öğrenciler ve İşverenler İçin Resmi Kayıt Ekranı</span>
@@ -80,9 +89,9 @@
                 <div class="form-group" style="margin-bottom: 20px;">
                   <label for="role" class="form-label required">Üyelik Rolü (Role) *</label>
                   <select name="role" id="role" class="form-select" required>
-                    <option value="alumni" {{ROLE_ALUMNI_SELECTED}}>🎓 Mezun (Alumni)</option>
-                    <option value="student" {{ROLE_STUDENT_SELECTED}}>📚 Mevcut Öğrenci (Student)</option>
-                    <option value="employer" {{ROLE_EMPLOYER_SELECTED}}>💼 İşveren / Kurumsal Partner (Employer)</option>
+                    <option value="alumni" {{ROLE_ALUMNI_SELECTED}}>Mezun (Alumni)</option>
+                    <option value="student" {{ROLE_STUDENT_SELECTED}}>Mevcut Öğrenci (Student)</option>
+                    <option value="employer" {{ROLE_EMPLOYER_SELECTED}}>İşveren / Kurumsal Partner (Employer)</option>
                   </select>
                 </div>
 
@@ -141,7 +150,7 @@
                   <div class="form-group full-width" style="background: var(--surface-input); border: 1px solid var(--border-subtle); padding: 16px 20px; border-radius: var(--radius-md);">
                     <label class="form-checkbox-label">
                       <input type="checkbox" id="isMentor" name="isMentor" value="true" {{FORM_IS_MENTOR_CHECKED}}>
-                      <span>🤝 <strong>Öğrenci ve Genç Mezunlara Mentorluk Desteği Vermek İstiyorum</strong></span>
+                      <span><strong>Öğrenci ve Genç Mezunlara Mentorluk Desteği Vermek İstiyorum</strong></span>
                     </label>
                   </div>
                 </div>
@@ -156,17 +165,17 @@
             <!-- Sağ Kolon: Bilgilendirme -->
             <div style="display: flex; flex-direction: column; gap: 20px;">
               <div class="card">
-                <h3 class="card-title" style="font-size: 1.05rem; margin-bottom: 12px;">🎓 Neden Kayıt Olmalısınız?</h3>
+                <h3 class="card-title" style="font-size: 1.05rem; margin-bottom: 12px;">Neden Kayıt Olmalısınız?</h3>
                 <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 0.88rem; color: var(--text-regular);">
-                  <li>🏛️ <strong>Geniş Mezun Ağı:</strong> Türkiye'nin en köklü üniversitesinin küresel mezun ağına erişin.</li>
-                  <li>💼 <strong>Özel Kariyer Fırsatları:</strong> Yalnızca İÜ mezunlarına ve öğrencilerine açık ilanları inceleyin.</li>
-                  <li>🤝 <strong>Mentorluk Desteği:</strong> Deneyimli mezunlardan rehberlik alın veya genç mezunlara mentorluk yapın.</li>
-                  <li>📢 <strong>Kampüs Etkinlikleri:</strong> Beyazıt buluşmaları, akademik kongreler ve seminerlerden anında haberdar olun.</li>
+                  <li><strong>Geniş Mezun Ağı:</strong> Türkiye'nin en köklü üniversitesinin küresel mezun ağına erişin.</li>
+                  <li><strong>Özel Kariyer Fırsatları:</strong> Yalnızca İÜ mezunlarına ve öğrencilerine açık ilanları inceleyin.</li>
+                  <li><strong>Mentorluk Desteği:</strong> Deneyimli mezunlardan rehberlik alın veya genç mezunlara mentorluk yapın.</li>
+                  <li><strong>Kampüs Etkinlikleri:</strong> Beyazıt buluşmaları, akademik kongreler ve seminerlerden anında haberdar olun.</li>
                 </ul>
               </div>
 
               <div class="card" style="background: var(--surface-input);">
-                <h4 style="font-size: 0.92rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">📋 Kayıt Kuralları &bull; Doğrulama</h4>
+                <h4 style="font-size: 0.92rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Kayıt ve Doğrulama Standartları</h4>
                 <ul style="list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--text-muted);">
                   <li><code>USR-R1</code> E-posta adresi sistemde benzersiz olmalıdır.</li>
                   <li><code>USR-R2</code> Geçerli bir mezuniyet yılı girilmelidir (1923–2035).</li>
@@ -207,5 +216,6 @@
       }
     })();
   </script>
+  <script src="/js/portal.js"></script>
 </body>
 </html>

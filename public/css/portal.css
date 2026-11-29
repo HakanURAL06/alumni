@@ -83,6 +83,90 @@
   --header-height: 64px;
 }
 
+/* ==========================================================================
+   Koyu Mod (Dark Theme) Değişkenleri
+   ========================================================================== */
+[data-theme="dark"] {
+  --surface-canvas: #0B0F19;
+  --surface-card: #151D2C;
+  --surface-input: #0F172A;
+  --border-subtle: #243044;
+  --border-strong: #334155;
+
+  --text-primary: #F8FAFC;
+  --text-regular: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  --iu-primary: #38BDF8;
+  --iu-primary-hover: #0EA5E9;
+  --iu-primary-subtle: rgba(56, 189, 248, 0.12);
+  --iu-primary-border: rgba(56, 189, 248, 0.3);
+
+  --iu-green-subtle: rgba(46, 125, 50, 0.2);
+  --iu-green-border: rgba(46, 125, 50, 0.4);
+
+  --iu-orange-subtle: rgba(245, 158, 11, 0.18);
+  --iu-orange-border: rgba(245, 158, 11, 0.35);
+
+  --iu-purple-subtle: rgba(124, 58, 237, 0.2);
+  --iu-purple-border: rgba(124, 58, 237, 0.4);
+
+  --iu-navy: #CBD5E1;
+  --iu-navy-subtle: #1E293B;
+  --iu-navy-border: #334155;
+
+  --iu-red-subtle: rgba(220, 38, 38, 0.2);
+  --iu-red-border: rgba(220, 38, 38, 0.4);
+
+  --iu-blue-subtle: rgba(2, 132, 199, 0.2);
+  --iu-blue-border: rgba(2, 132, 199, 0.4);
+
+  --iu-coral-subtle: rgba(248, 131, 121, 0.2);
+  --iu-coral-border: rgba(248, 131, 121, 0.4);
+
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .sidebar-logo,
+[data-theme="dark"] .brand-logo-img {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.4));
+}
+
+[data-theme="dark"] table thead th {
+  background-color: #0F172A;
+  color: #94A3B8;
+  border-bottom-color: #243044;
+}
+
+[data-theme="dark"] table tbody tr:hover {
+  background-color: #1A2436;
+}
+
+[data-theme="dark"] .portal-action-card {
+  background-color: var(--surface-card);
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .portal-action-card:hover {
+  border-color: var(--iu-primary);
+  background-color: #1A2436;
+}
+
+[data-theme="dark"] .tab-btn {
+  color: #94A3B8;
+}
+
+[data-theme="dark"] .tab-btn:hover {
+  color: #F8FAFC;
+}
+
+[data-theme="dark"] .tab-btn.active {
+  color: var(--iu-primary);
+}
+
 /* Reset & Box Sizing */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -116,7 +200,7 @@ body {
 /* Sol Menü (Sidebar) */
 .app-sidebar {
   width: var(--sidebar-width);
-  background-color: #FFFFFF;
+  background-color: var(--surface-card);
   border-right: 1px solid var(--border-subtle);
   position: fixed;
   top: 0;
@@ -136,7 +220,7 @@ body {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--border-subtle);
-  background: #FFFFFF;
+  background: var(--surface-card);
 }
 
 .sidebar-brand {
@@ -321,7 +405,7 @@ ul.nav-links li {
 /* Üst Bar (Top Header) */
 .app-header {
   height: var(--header-height);
-  background-color: #FFFFFF;
+  background-color: var(--surface-card);
   border-bottom: 1px solid var(--border-subtle);
   position: sticky;
   top: 0;
@@ -341,7 +425,7 @@ ul.nav-links li {
 }
 
 .sidebar-toggle-btn {
-  background: #FFFFFF;
+  background: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   width: 36px;
@@ -388,6 +472,56 @@ ul.nav-links li {
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Header Tools: Koyu/Aydınlık Mod & İngilizce/Türkçe Dil Butonları
+   ========================================================================== */
+.portal-header-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.portal-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-regular);
+  padding: 6px 10px;
+  font-size: 0.76rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1;
+  text-decoration: none;
+  height: 32px;
+}
+
+.portal-tool-btn:hover {
+  background: var(--surface-card);
+  border-color: var(--border-strong);
+  color: var(--iu-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.portal-tool-icon {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  flex-shrink: 0;
+}
+
+.portal-tool-badge {
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  font-weight: 800;
+  color: var(--iu-primary);
 }
 
 /* Ana İçerik Alanı (Main Content) */
@@ -665,7 +799,7 @@ ul.nav-links li {
 .form-group select:focus,
 .form-group textarea:focus {
   outline: none;
-  background: #FFFFFF;
+  background: var(--surface-card);
   border-color: var(--iu-primary);
   box-shadow: 0 0 0 3px rgba(29, 140, 248, 0.15);
 }
@@ -714,7 +848,7 @@ ul.nav-links li {
 
 .btn-secondary,
 .btn-outline {
-  background: #FFFFFF;
+  background: var(--surface-card);
   border-color: var(--border-strong);
   color: var(--text-regular);
 }

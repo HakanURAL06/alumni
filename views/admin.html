@@ -6,6 +6,15 @@
   <title>Admin Console &bull; İstanbul Üniversitesi Mezun Takip Sistemi</title>
   <meta name="description" content="Central administration console for user role assignment, account status control, and data manipulation.">
   <link rel="stylesheet" href="/css/portal.css">
+  <script>
+    (function(){
+      var t=localStorage.getItem("alumni_theme");
+      if(t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)){
+        document.documentElement.setAttribute("data-theme","dark");
+      }
+    })();
+  </script>
+
   <style>
     .manipulate-card {
       background: #ffffff;
@@ -108,7 +117,7 @@
     <div class="app-main-wrapper">
       <header class="app-header">
         <div class="header-left">
-          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü">☰</button>
+          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
           <div class="header-title-box">
             <h1 class="page-header-title">Administration Panel</h1>
             <span class="page-header-desc">Merkezi Yönetim Konsolu, Rol Yetkilendirme ve Veri Denetimi</span>
@@ -127,7 +136,7 @@
           <!-- 4 Kolonlu Dashboard KPI Kartları -->
           <div class="dashboard-grid" style="margin-bottom: 24px;">
             <div class="portal-stat-card">
-              <div class="stat-icon-box bg-blue">👥</div>
+              <div class="stat-icon-box bg-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Registered Members</span>
                 <span class="stat-value">{{METRIC_USERS_COUNT}}</span>
@@ -137,7 +146,7 @@
             </div>
 
             <div class="portal-stat-card">
-              <div class="stat-icon-box bg-purple">💼</div>
+              <div class="stat-icon-box bg-purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Job Postings</span>
                 <span class="stat-value">{{METRIC_JOBS_COUNT}}</span>
@@ -147,7 +156,7 @@
             </div>
 
             <div class="portal-stat-card">
-              <div class="stat-icon-box bg-green">📝</div>
+              <div class="stat-icon-box bg-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Candidate Applications</span>
                 <span class="stat-value">{{METRIC_APPS_COUNT}}</span>
@@ -157,7 +166,7 @@
             </div>
 
             <div class="portal-stat-card">
-              <div class="stat-icon-box bg-orange">📢</div>
+              <div class="stat-icon-box bg-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Campus Announcements</span>
                 <span class="stat-value">{{METRIC_ANNOUNCEMENTS_COUNT}}</span>
@@ -170,7 +179,7 @@
           <!-- Fast Direct Data Manipulation Form Card -->
           <div class="manipulate-card">
             <div style="margin-bottom: 14px;">
-              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--iu-purple); margin-bottom: 4px;">⚡ Fast Direct Data Manipulation</h3>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--iu-purple); margin-bottom: 4px;">Fast Direct Data Manipulation</h3>
               <p style="font-size: 0.85rem; color: var(--text-muted);">Sistemdeki kullanıcı, iş ilanı veya duyuru kayıtlarındaki herhangi bir alanı doğrudan güncelleyin.</p>
             </div>
             <form action="/admin/manipulate" method="POST" class="manipulate-grid">
@@ -195,7 +204,7 @@
                 <input type="text" name="value" id="manip-value" class="form-input" placeholder="Örn: moderator, suspended, vb." required>
               </div>
               <button type="submit" class="btn btn-primary" style="background: var(--iu-purple); border-color: var(--iu-purple);">
-                ⚡ Execute Manipulation
+                Execute Manipulation / Veriyi Güncelle
               </button>
             </form>
           </div>
@@ -204,10 +213,10 @@
           <div class="card" style="margin-bottom: 28px;">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
               <div>
-                <h2 class="card-title">👥 Kullanıcı Rehberi &amp; Rol Yönetimi</h2>
+                <h2 class="card-title">Kullanıcı Rehberi ve Rol Yönetimi</h2>
                 <p class="card-subtitle">Rol atama (Öğrenci, Mezun, İşveren, Moderatör, Admin) ve hesap erişim kontrolleri.</p>
               </div>
-              <a href="/register" class="btn btn-primary btn-sm">➕ Yeni Kullanıcı Ekle</a>
+              <a href="/register" class="btn btn-primary btn-sm">Yeni Kullanıcı Ekle</a>
             </div>
 
             <div class="table-container">
@@ -235,7 +244,7 @@
           <!-- İş İlanları Yönetim Kartı -->
           <div class="card" style="margin-bottom: 28px;">
             <div class="card-header">
-              <h2 class="card-title">💼 Kariyer İlanları Denetimi</h2>
+              <h2 class="card-title">Kariyer İlanları Denetimi</h2>
               <p class="card-subtitle">Yayınlanan iş ilanlarının onay durumu ve yayından kaldırma işlemleri.</p>
             </div>
 
@@ -262,7 +271,7 @@
           <!-- Duyurular Yönetim Kartı -->
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">📢 Kampüs Duyuruları &amp; Bültenler</h2>
+              <h2 class="card-title">Kurumsal Duyurular &amp; Bültenler</h2>
               <p class="card-subtitle">Yayınlanan resmi haber ve duyuruların yönetimi.</p>
             </div>
 
@@ -314,5 +323,6 @@
       }
     })();
   </script>
+  <script src="/js/portal.js"></script>
 </body>
 </html>

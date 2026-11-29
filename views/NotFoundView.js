@@ -40,7 +40,7 @@ class NotFoundView {
     return {
       statusCode: 404,
       statusLabel: source.statusLabel || '404 Not Found',
-      badgeText: source.badgeText || '🛡️ 404 GUARDIAN',
+      badgeText: source.badgeText || '404 GUARDIAN',
       code: source.code || 'PAGE_NOT_FOUND',
       title: source.title || 'Page Not Found',
       reason: source.reason || DEFAULT_GENERIC_REASON,

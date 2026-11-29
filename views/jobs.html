@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kariyer ve İş İlanları — İstanbul Üniversitesi Mezun Takip Sistemi</title>
   <link rel="stylesheet" href="/css/portal.css">
+  <script>
+    (function(){
+      var t=localStorage.getItem("alumni_theme");
+      if(t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)){
+        document.documentElement.setAttribute("data-theme","dark");
+      }
+    })();
+  </script>
+
 </head>
 <body>
 
@@ -36,7 +45,7 @@
     <div class="app-main-wrapper">
       <header class="app-header">
         <div class="header-left">
-          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü">☰</button>
+          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
           <div class="header-title-box">
             <h1 class="page-header-title">Job Postings & Career Opportunities</h1>
             <span class="page-header-desc">İstanbul Üniversitesi Mezunlar ve Partner Kuruluşlar Kariyer Kapısı</span>
@@ -57,7 +66,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
               <div style="flex: 1; min-width: 280px; position: relative;">
                 <input type="text" id="job-search" class="form-input" style="padding-left: 40px;" placeholder="Pozisyon, şirket, lokasyon veya maaş ile ara..." autocomplete="off">
-                <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.95rem;">🔍</span>
+                <svg style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                 <button type="button" class="btn btn-sm btn-outline filter-btn active" data-type="">Tümü</button>
@@ -65,7 +74,7 @@
                 <button type="button" class="btn btn-sm btn-outline filter-btn" data-type="Remote">Uzaktan (Remote)</button>
                 <button type="button" class="btn btn-sm btn-outline filter-btn" data-type="Internship">Staj</button>
                 <button type="button" class="btn btn-sm btn-outline filter-btn" data-type="Contract">Sözleşmeli</button>
-                <a href="#post-job-form" class="btn btn-primary btn-sm" style="margin-left: 6px;">📢 Yeni İlan Yayınla</a>
+                <a href="#post-job-form" class="btn btn-primary btn-sm" style="margin-left: 6px;">Yeni İlan Bildirimi</a>
               </div>
             </div>
           </div>
@@ -74,7 +83,7 @@
           <div class="card" style="margin-bottom: 24px;">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
               <div>
-                <h2 class="card-title" style="font-size: 1.15rem;">💼 Açık Kariyer Fırsatları &amp; Pozisyonlar</h2>
+                <h2 class="card-title" style="font-size: 1.15rem;">Açık Kariyer Fırsatları ve Pozisyonlar</h2>
                 <p class="card-subtitle">İstanbul Üniversitesi mezunları ve partner kuruluşlar tarafından listelenen güncel ilanlar.</p>
               </div>
               <a href="/api/jobs" class="btn btn-outline btn-sm" target="_blank" rel="noopener">JSON Veri (/api/jobs) &rarr;</a>
@@ -103,7 +112,7 @@
           <!-- Yeni İlan Yayınlama Form Kartı -->
           <div class="card" id="post-job-form">
             <div class="card-header">
-              <h2 class="card-title">📢 Yeni Bir Kariyer Fırsatı Yayınla</h2>
+              <h2 class="card-title">Yeni Kariyer Fırsatı Bildirimi</h2>
               <p class="card-subtitle">İstanbul Üniversitesi mezun ve öğrencileri için yeni iş veya staj ilanı oluşturun (JP-R1..JP-R7 iş kurallarına tabidir).</p>
             </div>
 
@@ -161,7 +170,7 @@
 
               <div class="form-actions" style="margin-top: 24px;">
                 <a href="/jobs" class="btn btn-secondary">Vazgeç</a>
-                <button type="submit" class="btn btn-primary">🚀 İlanı Yayınla</button>
+                <button type="submit" class="btn btn-primary">İlanı Yayınla</button>
               </div>
             </form>
           </div>
@@ -221,5 +230,6 @@
       });
     })();
   </script>
+  <script src="/js/portal.js"></script>
 </body>
 </html>

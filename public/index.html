@@ -6,6 +6,15 @@
   <title>Alumni Tracking System — Istanbul University Portal</title>
   <meta name="description" content="Official Istanbul University Alumni Tracking System portal (live portal and temporary home page) for graduate networking, verified campus announcements, career opportunities, and job application tracking.">
   <link rel="stylesheet" href="/css/portal.css">
+  <script>
+    (function(){
+      var t=localStorage.getItem("alumni_theme");
+      if(t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)){
+        document.documentElement.setAttribute("data-theme","dark");
+      }
+    })();
+  </script>
+
   <style>
     .portal-hero {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
@@ -99,14 +108,14 @@
       </div>
       <div class="sidebar-nav-container">
         <ul class="nav-links" style="display:flex; flex-direction:column; gap:4px; list-style:none; margin:0; padding:0;">
-          <li><a href="/" class="nav-link active">🏠 Ana Sayfa</a></li>
-          <li><a href="/users" class="nav-link">🎓 Mezun Rehberi</a></li>
-          <li><a href="/jobs" class="nav-link">💼 Kariyer Kapısı</a></li>
-          <li><a href="/applications" class="nav-link">📝 Başvurular</a></li>
-          <li><a href="/announcements" class="nav-link">📢 Duyurular</a></li>
-          <li><a href="/login" class="nav-link">🔑 Giriş Yap</a></li>
-          <li><a href="/register" class="nav-link">➕ Kayıt Ol</a></li>
-          <li><a href="/api/swagger" target="_blank" rel="noopener" class="nav-link" style="color:var(--iu-primary); font-weight:700;">⚡ Swagger API</a></li>
+          <li><a href="/" class="nav-link active">Ana Sayfa</a></li>
+          <li><a href="/users" class="nav-link">Mezun Rehberi</a></li>
+          <li><a href="/jobs" class="nav-link">Kariyer Olanakları</a></li>
+          <li><a href="/applications" class="nav-link">Başvuru Süreçleri</a></li>
+          <li><a href="/announcements" class="nav-link">Duyurular</a></li>
+          <li><a href="/login" class="nav-link">Giriş Yap</a></li>
+          <li><a href="/register" class="nav-link">Kayıt Ol</a></li>
+          <li><a href="/api/swagger" target="_blank" rel="noopener" class="nav-link" style="color:var(--iu-primary); font-weight:700;">Swagger API</a></li>
         </ul>
       </div>
       <div class="sidebar-footer">
@@ -122,7 +131,7 @@
     <div class="app-main-wrapper">
       <header class="app-header">
         <div class="header-left">
-          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü">☰</button>
+          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
           <div class="header-title-box">
             <h1 class="page-header-title">İstanbul Üniversitesi Mezun Portalı</h1>
             <span class="page-header-desc">Kurumsal Mezun Takip, İletişim ve Kariyer Platformu</span>
@@ -130,8 +139,20 @@
         </div>
         <div class="header-right top-bar-right">
           <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:10px;">
-            <a href="/login" class="btn btn-outline btn-sm">🔑 Giriş Yap (Login)</a>
-            <a href="/register" class="btn btn-primary btn-sm">➕ Kayıt Ol (Register)</a>
+          <div class="portal-header-tools">
+            <button type="button" id="langToggleBtn" class="portal-tool-btn" aria-label="Dili Değiştir / Switch Language" title="Türkçe / English">
+              <svg class="portal-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              <span id="langIndicator" class="portal-tool-badge">EN</span>
+            </button>
+            <button type="button" id="themeToggleBtn" class="portal-tool-btn" aria-label="Temayı Değiştir / Toggle Theme" title="Koyu / Aydınlık Tema">
+              <svg id="themeIconMoon" class="portal-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              <svg id="themeIconSun" class="portal-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+          </div>
+          <span style="color:var(--border-subtle);">|</span>
+
+            <a href="/login" class="btn btn-outline btn-sm">Giriş Yap (Login)</a>
+            <a href="/register" class="btn btn-primary btn-sm">Kayıt Ol (Register)</a>
             <span style="color:var(--border-subtle);">|</span>
             <a href="/api/swagger" target="_blank" rel="noopener" style="color:var(--text-muted); text-decoration:none; font-size:0.8rem; font-weight:600;">Swagger API &rarr;</a>
           </div>
@@ -143,20 +164,20 @@
 
           <!-- Hero Tanıtım Kartı -->
           <div class="portal-hero">
-            <span class="portal-hero-badge">🏛️ Kuruluş 1453 &bull; Alumni Tracking System &bull; AKSİS &amp; ÖYS Standartları</span>
+            <span class="portal-hero-badge">Kuruluş 1453 &bull; Alumni Tracking System &bull; AKSİS &amp; ÖYS Standartları</span>
             <h1>İstanbul Üniversitesi Mezun Takip Sistemi</h1>
             <p>1453'ten günümüze uzanan akademik geleneğin küresel mezun ağı. Fakülteler arası iletişim, doğrulanmış mezun profilleri, doğrudan kariyer ilanları ve mentorluk imkanları tek bir kurumsal çatıda buluşuyor. (Portal Overview &bull; temporary home page)</p>
             <div class="portal-hero-actions">
-              <a href="/users" class="btn btn-primary">🎓 Mezun Rehberini Keşfet</a>
-              <a href="/jobs" class="btn btn-outline" style="background:rgba(255,255,255,0.12); color:#ffffff; border-color:rgba(255,255,255,0.3);">💼 Kariyer İlanları</a>
-              <a href="/about" class="btn btn-outline" style="background:rgba(255,255,255,0.08); color:#ffffff; border-color:rgba(255,255,255,0.2);">ℹ️ Sistem Hakkında</a>
+              <a href="/users" class="btn btn-primary">Mezun Rehberini Keşfet</a>
+              <a href="/jobs" class="btn btn-outline" style="background:rgba(255,255,255,0.12); color:#ffffff; border-color:rgba(255,255,255,0.3);">Kariyer İlanları</a>
+              <a href="/about" class="btn btn-outline" style="background:rgba(255,255,255,0.08); color:#ffffff; border-color:rgba(255,255,255,0.2);">Sistem Hakkında</a>
             </div>
           </div>
 
           <!-- Canlı İstatistik Göstergeleri (KPI Cards) -->
           <div class="dashboard-grid" style="margin-bottom: 28px;">
             <div class="portal-stat-card">
-              <div class="stat-icon-box bg-blue">🎓</div>
+              <div class="stat-icon-box bg-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Doğrulanmış Mezunlar</span>
                 <span class="stat-value" id="kpi-users-val">Canlı Ağ</span>
@@ -166,7 +187,7 @@
             </div>
 
             <div class="portal-stat-card">
-              <div class="stat-icon-box bg-purple">💼</div>
+              <div class="stat-icon-box bg-purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Kariyer Fırsatları</span>
                 <span class="stat-value" id="kpi-jobs-val">Açık İlanlar</span>
@@ -176,7 +197,7 @@
             </div>
 
             <div class="portal-stat-card">
-              <div class="stat-icon-box bg-green">📝</div>
+              <div class="stat-icon-box bg-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Aday Başvuruları</span>
                 <span class="stat-value" id="kpi-apps-val">ATS Sistemi</span>
@@ -186,7 +207,7 @@
             </div>
 
             <div class="portal-stat-card">
-              <div class="stat-icon-box bg-orange">📢</div>
+              <div class="stat-icon-box bg-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Resmi Duyurular</span>
                 <span class="stat-value" id="kpi-ann-val">Bültenler</span>
@@ -200,19 +221,19 @@
           <div class="filter-bar-card">
             <div style="flex: 1; min-width: 280px; position: relative;">
               <input type="text" id="portal-live-search" class="form-input" style="padding-left: 40px;" placeholder="Portal genelinde ara: mezunlar, iş ilanları, duyurular..." autocomplete="off">
-              <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.95rem;">🔍</span>
+              <svg style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <a href="/users" class="btn btn-outline btn-sm">🎓 Mezunlar</a>
-              <a href="/jobs" class="btn btn-outline btn-sm">💼 İlanlar</a>
-              <a href="/announcements" class="btn btn-outline btn-sm">📢 Duyurular</a>
-              <a href="/applications" class="btn btn-outline btn-sm">📝 Başvurular</a>
+              <a href="/users" class="btn btn-outline btn-sm">Mezunlar</a>
+              <a href="/jobs" class="btn btn-outline btn-sm">İlanlar</a>
+              <a href="/announcements" class="btn btn-outline btn-sm">Duyurular</a>
+              <a href="/applications" class="btn btn-outline btn-sm">Başvuru Süreçleri</a>
             </div>
           </div>
 
           <!-- Ana Sayfa Dashboard Kartları (2-3 Sütunlu Grid - Aksis & ÖYS Standardı) -->
           <div class="card-header" style="margin-bottom: 16px;">
-            <h2 class="card-title" style="font-size: 1.25rem;">⚡ Hızlı Erişim Portalları ve İşlemler</h2>
+            <h2 class="card-title" style="font-size: 1.25rem;">Hızlı Erişim Portalları ve İşlemler</h2>
             <p class="card-subtitle">İstanbul Üniversitesi Mezun Takip Sistemi temel modülleri:</p>
           </div>
 
@@ -220,7 +241,7 @@
             
             <!-- 1. Mezun Rehberi -->
             <a href="/users" class="portal-action-card" data-keywords="mezun rehberi alumni directory mezunlar arama profil">
-              <div class="stat-icon-box bg-blue">🎓</div>
+              <div class="stat-icon-box bg-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Mezun Rehberi (Alumni Directory)</span>
                 <span class="stat-desc">Tüm fakülte ve dönem mezunlarını keşfedin, akademik profilleri inceleyin.</span>
@@ -230,7 +251,7 @@
 
             <!-- 2. Kariyer Kapısı -->
             <a href="/jobs" class="portal-action-card" data-keywords="kariyer iş ilanları staj pozisyonlar career job board">
-              <div class="stat-icon-box bg-green">💼</div>
+              <div class="stat-icon-box bg-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Kariyer &amp; İş Panosu (Job Board)</span>
                 <span class="stat-desc">Mezunlar ve kurumsal partnerlerin açtığı tam zamanlı, uzaktan ve staj fırsatları.</span>
@@ -240,7 +261,7 @@
 
             <!-- 3. Başvuru Yönetimi (ATS) -->
             <a href="/applications" class="portal-action-card" data-keywords="başvurular ats candidate submissions aday takibi">
-              <div class="stat-icon-box bg-purple">📝</div>
+              <div class="stat-icon-box bg-purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Başvuru Takip Sistemi (ATS)</span>
                 <span class="stat-desc">İş başvurularınızı takip edin, aday özgeçmişlerini ve durumlarını inceleyin.</span>
@@ -250,7 +271,7 @@
 
             <!-- 4. Duyurular & Etkinlikler -->
             <a href="/announcements" class="portal-action-card" data-keywords="duyurular etkinlikler haberler bülten announcements">
-              <div class="stat-icon-box bg-orange">📢</div>
+              <div class="stat-icon-box bg-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Kampüs Bülteni &amp; Duyurular</span>
                 <span class="stat-desc">Beyazıt buluşmaları, akademik konferanslar ve mezuniyet organizasyonları.</span>
@@ -260,7 +281,7 @@
 
             <!-- 5. Üye Girişi -->
             <a href="/login" class="portal-action-card" data-keywords="giriş login auth oturum">
-              <div class="stat-icon-box bg-navy">🔑</div>
+              <div class="stat-icon-box bg-navy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-1.5 1.5L14 9l-2-2-4 4 2 2-3 3H3v-4l6-6 2 2 3.5-3.5"></path></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Üye Girişi (Member Login)</span>
                 <span class="stat-desc">Kişisel çalışma alanınıza ve profil düzenleme ekranınıza erişin.</span>
@@ -270,7 +291,7 @@
 
             <!-- 6. Kayıt Ol -->
             <a href="/register" class="portal-action-card" data-keywords="kayıt ol register üye kayıt">
-              <div class="stat-icon-box bg-coral">➕</div>
+              <div class="stat-icon-box bg-coral"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Yeni Üyelik (Registration)</span>
                 <span class="stat-desc">İstanbul Üniversitesi ağına mezun, öğrenci veya işveren olarak katılın.</span>
@@ -280,7 +301,7 @@
 
             <!-- 7. Mimari & Hakkında -->
             <a href="/about" class="portal-action-card" data-keywords="hakkında about mimari 1453 vizyon">
-              <div class="stat-icon-box bg-blue">🏛️</div>
+              <div class="stat-icon-box bg-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="21" x2="21" y2="21"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Kurumsal &amp; Sistem Mimarisi</span>
                 <span class="stat-desc">İstanbul Üniversitesi tarihçesi (1453), DDD katmanları ve teknoloji yığını.</span>
@@ -290,7 +311,7 @@
 
             <!-- 8. REST API & Swagger -->
             <a href="/api/swagger" target="_blank" rel="noopener" class="portal-action-card" data-keywords="swagger api openapi rest json">
-              <div class="stat-icon-box bg-purple">⚡</div>
+              <div class="stat-icon-box bg-purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
               <div class="stat-content">
                 <span class="stat-title">Swagger API Dokümantasyonu</span>
                 <span class="stat-desc">Etkileşimli OpenAPI uç noktaları, test arabirimi ve JSON şemaları.</span>
@@ -384,7 +405,7 @@
           } else if (role === 'employer') {
             roleAction = '<a href="/jobs#post-job-form" style="color:#7C3AED; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.2); font-size:0.8rem;">📢 İlan Ver &rarr;</a>';
           } else if (role === 'student') {
-            roleAction = '<a href="/applications" style="color:#059669; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(5,150,105,0.08); border:1px solid rgba(5,150,105,0.2); font-size:0.8rem;">📝 Başvurularım &rarr;</a>';
+            roleAction = '<a href="/applications" style="color:#059669; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(5,150,105,0.08); border:1px solid rgba(5,150,105,0.2); font-size:0.8rem;">Başvuru Süreçleriım &rarr;</a>';
           }
 
           const profileLink = '<a href="/profile" style="color:#1D8CF8; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(29,140,248,0.08); font-size:0.8rem;">👤 Profilim &rarr;</a>';
@@ -410,7 +431,7 @@
           if (role === 'admin') {
             lis += '<li><a href="/admin" class="nav-link" style="color:#D97706; font-weight:700; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:8px;">🛡️ Admin Panel</a></li>';
           }
-          lis += '<li><a href="/" class="nav-link active">🏠 Ana Sayfa</a></li>';
+          lis += '<li><a href="/" class="nav-link active">Ana Sayfa</a></li>';
           if (role === 'employer') {
             lis += '<li><a href="/users" class="nav-link">👥 Yetenek Havuzu</a></li>';
             lis += '<li><a href="/jobs" class="nav-link">💼 İlan Panosu</a></li>';
@@ -419,16 +440,16 @@
           } else if (role === 'student') {
             lis += '<li><a href="/users" class="nav-link">🎓 Rehber & Mentorlar</a></li>';
             lis += '<li><a href="/jobs" class="nav-link">💼 Açık İlanlar</a></li>';
-            lis += '<li><a href="/applications" class="nav-link">📝 Başvurularım</a></li>';
+            lis += '<li><a href="/applications" class="nav-link">Başvuru Süreçleriım</a></li>';
           } else {
-            lis += '<li><a href="/users" class="nav-link">🎓 Mezun Rehberi</a></li>';
-            lis += '<li><a href="/jobs" class="nav-link">💼 Kariyer Kapısı</a></li>';
-            lis += '<li><a href="/applications" class="nav-link">📝 Başvurular</a></li>';
+            lis += '<li><a href="/users" class="nav-link">Mezun Rehberi</a></li>';
+            lis += '<li><a href="/jobs" class="nav-link">Kariyer Olanakları</a></li>';
+            lis += '<li><a href="/applications" class="nav-link">Başvuru Süreçleri</a></li>';
           }
           lis += '<li><a href="/profile" class="nav-link">👤 Profilim</a></li>';
-          lis += '<li><a href="/announcements" class="nav-link">📢 Duyurular</a></li>';
+          lis += '<li><a href="/announcements" class="nav-link">Duyurular</a></li>';
           lis += '<li><a href="/logout" class="nav-link" style="color:#DC2626; font-weight:700;">🚪 Çıkış Yap</a></li>';
-          lis += '<li><a href="/api/swagger" target="_blank" rel="noopener" class="nav-link" style="color:var(--iu-primary); font-weight:700;">⚡ Swagger API</a></li>';
+          lis += '<li><a href="/api/swagger" target="_blank" rel="noopener" class="nav-link" style="color:var(--iu-primary); font-weight:700;">Swagger API</a></li>';
           navList.innerHTML = lis;
         }
       } catch (err) {
@@ -436,5 +457,6 @@
       }
     })();
   </script>
+  <script src="/js/portal.js"></script>
 </body>
 </html>

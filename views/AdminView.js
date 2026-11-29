@@ -73,9 +73,9 @@ class AdminView {
           </td>
           <td>
             <div style="display:flex; gap:6px; align-items:center;">
-              <a href="/users/${u.id}/edit" class="btn-action-apply" style="text-decoration:none; padding:4px 8px; font-size:0.75rem;">✏️</a>
+              <a href="/users/${u.id}/edit" class="btn-action-apply" style="text-decoration:none; padding:4px 8px; font-size:0.75rem;">Düzenle</a>
               <form action="/admin/users/${u.id}/delete" method="POST" class="action-form" onsubmit="return confirm('Delete user #${u.id} (${escapeAttr(u.name)})?');">
-                <button type="submit" class="btn-action-delete">🗑️</button>
+                <button type="submit" class="btn-action-delete">Sil</button>
               </form>
             </div>
           </td>
@@ -108,7 +108,7 @@ class AdminView {
           </td>
           <td>
             <form action="/admin/jobs/${j.id}/delete" method="POST" class="action-form" onsubmit="return confirm('Delete job posting #${j.id}?');">
-              <button type="submit" class="btn-action-delete">🗑️ Delete</button>
+              <button type="submit" class="btn-action-delete">Sil / Delete</button>
             </form>
           </td>
         </tr>
@@ -125,7 +125,7 @@ class AdminView {
         <td><code>${escapeAttr(a.date || '—')}</code></td>
         <td>
           <form action="/admin/announcements/${a.id}/delete" method="POST" class="action-form" onsubmit="return confirm('Delete announcement #${a.id}?');">
-            <button type="submit" class="btn-action-delete">🗑️ Delete</button>
+            <button type="submit" class="btn-action-delete">Sil / Delete</button>
           </form>
         </td>
       </tr>

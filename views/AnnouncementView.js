@@ -29,10 +29,10 @@ class AnnouncementView {
         <td>${a.date}</td>
         <td>
           <div class="actions-cell">
-            <a href="/announcements/${a.id}" class="btn-sm btn-view">👁️ View</a>
-            <a href="/announcements/${a.id}/edit" class="btn-sm btn-edit">✏️ Edit</a>
+            <a href="/announcements/${a.id}" class="btn-sm btn-view">İncele / View</a>
+            <a href="/announcements/${a.id}/edit" class="btn-sm btn-edit">Düzenle / Edit</a>
             <form action="/announcements/${a.id}/delete" method="POST" style="display:inline; margin:0;" onsubmit="return confirm('Delete this announcement?');">
-              <button type="submit" class="btn-sm btn-delete">🗑️ Delete</button>
+              <button type="submit" class="btn-sm btn-delete">Sil / Delete</button>
             </form>
           </div>
         </td>

@@ -131,16 +131,22 @@ flowchart TD
 
 ---
 
-## 6. Brand Voice & Tone Guidelines
+## 6. Brand Voice & Tone Guidelines (Official Government Standard)
 
-The Istanbul University Alumni Tracking System communicates with a distinct voice that honors history while embracing modernity:
+The Istanbul University Alumni Tracking System communicates with a formal, authoritative, and dignified voice fitting a prestigious Turkish state university (**T.C. İstanbul Üniversitesi AKSİS & ÖYS standardı**). It strictly eschews casual internet jargon, decorative emojis, and informal abbreviations:
 
 | Dimension | Our Tone | What We Avoid | Example Copy |
 | :--- | :--- | :--- | :--- |
 | **Authority** | Prestigious, academic, dignified | Stuffy, bureaucratic, archaic | *"Honoring 1453 heritage through modern graduate connectivity."* |
+| **Institutional Standard** | Formal state university dignity | Casual emojis, internet slang | *"T.C. İstanbul Üniversitesi Mezun Takip Sistemi"* |
 | **Warmth** | Welcoming, collegial, inclusive | Impersonal, corporate, cold | *"Welcome back to your alma mater community."* |
 | **Clarity** | Direct, functional, unambiguous | Tech jargon, vague promises | *"Application received. Review status: Pending."* |
 | **Error Handling** | Helpful, diagnostic, solution-oriented | Cryptic stack traces, dead-ends | *"No page matched '/usres'. Did you mean '/users'?"* |
+
+### Formal Government Portal Tone Principles:
+1. **Emoji-Free User Interface:** All casual emojis (e.g., 🎓, 👑, 💼, 📢, 📝, ⚡, 🔍) have been removed from user-facing screens, buttons, navigation pills, and headings. Visual clarity is provided through clean typography, precise vector SVGs, and consistent structural badges.
+2. **Official Nomenclature:** Standardized terminology aligned with the Higher Education Council (YÖK) and Istanbul University Rectorate standards (*Öğrenci İşleri Daire Başkanlığı*, *Mezunlar Koordinatörlüğü*).
+3. **Institutional Dignity:** All instructions, button titles, and field placeholders are phrased respectfully, clearly, and concisely in both Turkish and English.
 
 ---
 
@@ -151,6 +157,22 @@ The front-end design system reflects the official corporate, fresh, and modern d
 ### Institutional Vector Emblem & Identity
 - **Official Emblem (`/images/iu-logo.png`):** Scalable vector seal featuring the historical founding year (**1453**), the iconic Beyazıt campus entrance gate arch, and gold & deep navy academic accents.
 - **Sidebar Brand Header:** Prominently placed in the upper-left sidebar with the official emblem and uppercase institutional title: `"İSTANBUL ÜNİVERSİTESİ - Mezun Takip Sistemi"`.
+
+### Dark / Light Mode Theme System
+The platform features native, high-performance dark and light themes controlled via CSS custom properties and the `data-theme` attribute on `<html>`:
+- **Light Theme (`[data-theme="light"]`):** Fresh, corporate white surfaces (`#FFFFFF`), cool gray canvas (`#F4F6F9`), soft gray inputs (`#F5F7FA`), and anthracite text (`#1E293B`).
+- **Dark Theme (`[data-theme="dark"]`):** Deep obsidian canvas (`#0B0F19`), rich dark slate card surfaces (`#151D2C`), input surfaces (`#0F172A`), high-contrast borders (`#243044`), and legible light typography (`#F8FAFC`, `#CBD5E1`).
+- **Zero-Flicker Pre-render Bootstrap:** An inline script in the `<head>` of every view executes before CSS parsing, retrieving the user's preference from `localStorage.getItem('alumni_theme')` or system `prefers-color-scheme`, preventing flash-of-light-theme.
+
+### Bilingual Internationalization Engine (TR / EN)
+An integrated client-side internationalization engine (`public/js/portal.js`) provides seamless, real-time language toggling between **Türkçe** and **English**:
+- **Comprehensive Coverage:** Translates page headings, breadcrumbs, descriptions, navigation menus, KPI cards, form labels, input placeholders (`ph.fullname`, `ph.email`, `ph.password`, `ph.department`, `ph.title`, `ph.company`, `ph.search_general`, `ph.search_jobs`, `ph.search_announcements`, `ph.search_applications`), select options, table headers, status pills, and action buttons (`Kaydet`/`Save`, `Güncelle`/`Update`, `Giriş Yap`/`Sign In`, `Kayıt Ol`/`Register`, `Oturumu Kapat`/`Sign Out`).
+- **State Persistence:** User language selection is persisted in `localStorage.getItem('alumni_lang')` and automatically applied across all page loads.
+
+### Top-Right Header Quick Tools
+In accordance with modern portal design standards, two minimalist, non-intrusive tool buttons are placed on the top-right header:
+1. **Language Switcher (`#langToggleBtn`):** Clean vector Globe SVG with a simple `TR` or `EN` pill badge. Clicking toggles instantly between Turkish and English without page reload.
+2. **Theme Switcher (`#themeToggleBtn`):** Minimal vector Sun / Moon SVG that dynamically transforms and toggles between Light and Dark mode.
 
 ### Corporate Color Palette
 

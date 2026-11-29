@@ -6,6 +6,15 @@
   <title>{{NAME}} — Kullanıcı Profili &amp; Kişisel Çalışma Alanı | İstanbul Üniversitesi</title>
   <meta name="description" content="İstanbul Üniversitesi Mezun Bilgi Sistemi kullanıcı profili, kişisel çalışma alanı, ilan ve başvuru yönetim paneli.">
   <link rel="stylesheet" href="/css/portal.css">
+  <script>
+    (function(){
+      var t=localStorage.getItem("alumni_theme");
+      if(t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)){
+        document.documentElement.setAttribute("data-theme","dark");
+      }
+    })();
+  </script>
+
   <style>
     .profile-hero-card {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
@@ -115,7 +124,7 @@
     <div class="app-main-wrapper">
       <header class="app-header">
         <div class="header-left">
-          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü">☰</button>
+          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Menüyü Aç/Kapat" title="Menü"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
           <div class="header-title-box">
             <h1 class="page-header-title">Kişisel Profil &amp; Çalışma Alanı</h1>
             <span class="page-header-desc">Kullanıcı Bilgileri, Başvurular ve Kariyer Yönetimi</span>
@@ -148,9 +157,9 @@
               <div>
                 <h1>{{NAME}}</h1>
                 <div class="profile-hero-sub">
-                  <span>📧 {{EMAIL}}</span>
+                  <span>{{EMAIL}}</span>
                   <span>&bull;</span>
-                  <span>🎓 {{DEPARTMENT}} ({{GRADUATION_YEAR}})</span>
+                  <span>{{DEPARTMENT}} ({{GRADUATION_YEAR}})</span>
                 </div>
                 <div class="profile-badges-row">
                   {{ROLE_BADGE}}
@@ -161,27 +170,27 @@
               </div>
             </div>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-              <a href="/users/{{ID}}" class="btn btn-outline btn-sm" style="background: rgba(255,255,255,0.1); color: #ffffff; border-color: rgba(255,255,255,0.3);">👁️ Kamusal Görünüm (/users/{{ID}})</a>
-              <a href="/logout" class="btn btn-danger btn-sm">🚪 Çıkış Yap</a>
+              <a href="/users/{{ID}}" class="btn btn-outline btn-sm" style="background: rgba(255,255,255,0.1); color: #ffffff; border-color: rgba(255,255,255,0.3);">Kamusal Görünüm (/users/{{ID}})</a>
+              <a href="/logout" class="btn btn-danger btn-sm">Oturumu Kapat</a>
             </div>
           </div>
 
           <!-- Yatay Sekmeler (Horizontal Tabs) -->
           <div class="portal-tabs" role="tablist">
             <button class="tab-item active" data-tab="tab-overview" role="tab" aria-selected="true">
-              📋 Profil Bilgileri &amp; Düzenleme
+              Profil Bilgileri &amp; Düzenleme
             </button>
             <button class="tab-item" data-tab="tab-jobs" role="tab" aria-selected="false">
-              💼 İlanlarım <span class="badge badge-info" style="margin-left: 6px; font-size: 0.72rem;">{{JOBS_COUNT}}</span>
+              İlanlarım <span class="badge badge-info" style="margin-left: 6px; font-size: 0.72rem;">{{JOBS_COUNT}}</span>
             </button>
             <button class="tab-item" data-tab="tab-applications" role="tab" aria-selected="false">
-              📝 Başvurularım <span class="badge badge-success" style="margin-left: 6px; font-size: 0.72rem;">{{APPLICATIONS_COUNT}}</span>
+              Başvurularım <span class="badge badge-success" style="margin-left: 6px; font-size: 0.72rem;">{{APPLICATIONS_COUNT}}</span>
             </button>
             <button class="tab-item" data-tab="tab-security" role="tab" aria-selected="false">
-              🔐 Güvenlik &amp; Şifre
+              Güvenlik &amp; Şifre
             </button>
             <button class="tab-item" data-tab="tab-role-tools" role="tab" aria-selected="false">
-              ⚡ Rol Araçları &amp; Eylemler
+              Yetki ve Kurumsal İşlemler
             </button>
           </div>
 
@@ -191,7 +200,7 @@
             <!-- TAB 1: Profil Bilgileri & Düzenleme -->
             <div class="tab-pane active" id="tab-overview" role="tabpanel">
               <div class="card-header" style="margin-bottom: 24px;">
-                <h2 class="card-title">📋 Kişisel Bilgiler &amp; Profil Güncelleme</h2>
+                <h2 class="card-title">Kişisel Bilgiler ve Profil Güncelleme</h2>
                 <p class="card-subtitle">Profil ayrıntılarınızı güncel tutarak İstanbul Üniversitesi kariyer ve mentorluk ağında görünürlüğünüzü artırın.</p>
               </div>
 
@@ -242,17 +251,17 @@
                   <div class="form-group full-width" style="background: var(--surface-input); border: 1px solid var(--border-subtle); padding: 18px 22px; border-radius: var(--radius-md);">
                     <label class="form-checkbox-label">
                       <input type="checkbox" id="isMentor" name="isMentor" value="true" {{IS_MENTOR_CHECKED}}>
-                      <span>🤝 <strong>Öğrenci ve Genç Mezunlara Mentorluk Vermek İstiyorum</strong></span>
+                      <span><strong>Öğrenci ve Genç Mezunlara Mentorluk Vermek İstiyorum</strong></span>
                     </label>
                     <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 6px; padding-left: 28px;">
-                      İşaretlendiğinde profilinizde <strong>🌟 Verified Mentor</strong> rozeti görüntülenir ve öğrenciler kariyer tavsiyesi için sizinle iletişime geçebilir.
+                      İşaretlendiğinde profilinizde <strong>Verified Mentor</strong> rozeti görüntülenir ve öğrenciler kariyer tavsiyesi için sizinle iletişime geçebilir.
                     </div>
                   </div>
                 </div>
 
                 <div class="form-actions" style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
                   <a href="/profile" class="btn btn-secondary">Vazgeç</a>
-                  <button type="submit" class="btn btn-primary">💾 Değişiklikleri Kaydet</button>
+                  <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
                 </div>
               </form>
             </div>
@@ -261,10 +270,10 @@
             <div class="tab-pane" id="tab-jobs" role="tabpanel">
               <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <div>
-                  <h2 class="card-title">💼 Yayınladığım Kariyer &amp; Staj İlanları</h2>
+                  <h2 class="card-title">Yayınlanan Kariyer ve Staj İlanları</h2>
                   <p class="card-subtitle">Şirketiniz veya kurumunuz adına mezunlar ve öğrenciler için açtığınız tüm pozisyonlar.</p>
                 </div>
-                <a href="/jobs#post-job-form" class="btn btn-primary btn-sm">📢 Yeni İlan Yayınla</a>
+                <a href="/jobs#post-job-form" class="btn btn-primary btn-sm">Yeni İlan Bildirimi</a>
               </div>
 
               {{MY_JOBS_CONTENT}}
@@ -274,10 +283,10 @@
             <div class="tab-pane" id="tab-applications" role="tabpanel">
               <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <div>
-                  <h2 class="card-title">📝 Yapılan İş &amp; Staj Başvurularım</h2>
+                  <h2 class="card-title">Yapılan İş ve Staj Başvuruları</h2>
                   <p class="card-subtitle">Alumni Kariyer Panosu üzerinden gönderdiğiniz başvuruların anlık değerlendirme durumları.</p>
                 </div>
-                <a href="/jobs" class="btn btn-primary btn-sm">💼 Açık İlanları Keşfet</a>
+                <a href="/jobs" class="btn btn-primary btn-sm">Açık İlanları İncele</a>
               </div>
 
               {{MY_APPLICATIONS_CONTENT}}
@@ -286,7 +295,7 @@
             <!-- TAB 4: Güvenlik & Şifre Değiştir -->
             <div class="tab-pane" id="tab-security" role="tabpanel">
               <div class="card-header" style="margin-bottom: 24px;">
-                <h2 class="card-title">🔐 Hesap Güvenliği &amp; Şifre Değiştirme</h2>
+                <h2 class="card-title">Hesap Güvenliği ve Şifre Değiştirme</h2>
                 <p class="card-subtitle">Hesabınız PBKDF2 SHA-512 şifreleme ve HMAC-SHA256 oturum anahtarlarıyla korunmaktadır.</p>
               </div>
 
@@ -307,7 +316,7 @@
                   <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" required minlength="8" placeholder="Yeni şifrenizi tekrar girin">
                 </div>
 
-                <button type="submit" class="btn btn-primary">🔑 Şifreyi Güncelle</button>
+                <button type="submit" class="btn btn-primary">Şifreyi Güncelle</button>
               </form>
 
               <div style="margin-top: 32px; padding: 20px; background: var(--surface-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
@@ -324,7 +333,7 @@
             <div class="tab-pane" id="tab-role-tools" role="tabpanel">
               <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <div>
-                  <h2 class="card-title">⚡ Rolünüze Özel Hızlı Erişim &amp; Araçlar</h2>
+                  <h2 class="card-title">Rolünüze Özel Kurumsal Erişim Araçları</h2>
                   <p class="card-subtitle">Sistemdeki rolünüze (<strong>{{ROLE_NAME_TR}}</strong>) göre özelleştirilmiş eylemler ve kısayollar.</p>
                 </div>
                 {{ROLE_BADGE}}
@@ -399,5 +408,6 @@
       }
     })();
   </script>
+  <script src="/js/portal.js"></script>
 </body>
 </html>
