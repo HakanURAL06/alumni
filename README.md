@@ -381,38 +381,42 @@ The Istanbul University Alumni Tracking System implements a hardened, production
 ### 4. Role-Based Access Control (RBAC) Matrix
 The system enforces 6 canonical actor personas with strictly segregated domain capabilities:
 
-| Role Identifier | Icon & Title | Primary Responsibilities | Access Privileges |
+| Role Identifier | Başlık / Tanım | Temel Sorumluluklar & Yetki Alanı | Erişim & Güvenlik Seviyesi |
 | :--- | :--- | :--- | :--- |
-| **`guest`** | 🌐 Ziyaretçi | Prospective students, public visitors, health probes | Read-only browsing (`/`, `/about`, `/users`, `/jobs`, `/announcements`), member registration (`/register`), and portal sign-in (`/login`). Cannot mutate state. |
-| **`student`** | 🎓 Öğrenci | Currently enrolled undergraduate & graduate students | Browse Alumni Directory for mentors, apply to active jobs/internships (`POST /applications`), track personal applications (`/users/:id/applications`), view personal student workspace. |
-| **`alumni`** | 🎓 Mezun | Verified graduates of Istanbul University | Maintain alumni profile dossier, publish career opportunities (`POST /jobs`), review candidate applications to own jobs, apply to peer postings, opt into mentorship (`isMentor=true`). |
-| **`employer`** | 💼 İşveren | Partner recruiters, corporate hiring managers | Post and manage corporate job listings (`/jobs#post-job-form`), review applicant dossiers (`/applications`), search verified talent pool (`/users`). |
-| **`moderator`** | ⚖️ Moderatör | Academic & faculty coordinators | Oversight and moderation of public announcements and job listings across the ecosystem. |
-| **`admin`** | 👑 Yönetici | System superusers and platform administrators | Full governance authority, user role reassignment, account status mutation (`active`, `pending_verification`, `suspended`, `archived`), user deletion, direct entity field manipulation (`/admin`, `/api/admin/*`). |
+| **`guest`** | Ziyaretçi | Ziyaretçiler, kamuya açık bilgi arayanlar | Yalnızca herkese açık sayfaları görüntüleme (`/`, `/about`, `/announcements`, `/jobs`), üye kaydı (`/register`) ve sisteme giriş (`/login`). Mezunlar rehberine erişemez. |
+| **`student`** | Öğrenci | İstanbul Üniversitesi kayıtlı lisans / lisansüstü öğrencileri | Kişisel çalışma alanı (`/profile`), iş & staj ilanlarına başvuru (`POST /applications`), kişisel başvuruları izleme (`/applications`), şifre/profil güncelleme. |
+| **`alumni`** | Mezun | İstanbul Üniversitesi doğrulanmış mezunları | Kişisel mezuniyet dosyası (`/profile`), kariyer fırsatı yayınlama (`POST /jobs`), kendi ilanlarına gelen adayları inceleme, mentorluk sağlama. |
+| **`employer`** | İşveren | Kurumsal partnerler, şirket insan kaynakları yöneticileri | Kurumsal iş/staj ilanı verme (`/jobs#post-job-form`), başvuran aday dosyalarını değerlendirme (`/applications`), şirket profili yönetimi. |
+| **`moderator`** | Moderatör | Akademik ve idari fakülte koordinatörleri | Ekosistem genelindeki duyuruların ve ilanların denetimi, içerik inceleme. |
+| **`admin`** | Sistem Yöneticisi (Admin) | Platform ve sistem süper kullanıcıları | **Mezun Rehberi ve Mezun CRUD İşlemleri Yetkisi (`/users`, `/users/:id`, `/users/:id/edit`, `/users/:id/delete`)**, Merkezi Yönetim Konsolu (`/admin`), rol atama, hesap askıya alma/arşivleme, doğrudan alan manipülasyonu. |
+
+> [!IMPORTANT]
+> **Kritik Güvenlik Koruması (Admin-Only Mezun Yönetimi):**
+> Mezun veri tabanının gizliliğini korumak amacıyla mezun listeleme (`GET /users`), detay görüntüleme (`GET /users/:id`), yeni kayıt ekleme (`POST /users`), düzenleme (`GET/POST /users/:id/edit`) ve silme (`POST/DELETE /users/:id/delete`) işlemleri **yalnızca Sistem Yöneticisi (`requireRole('admin')`)** erişimine bağlanmıştır. Giriş yapmamış kullanıcılar otomatik olarak `/login?returnUrl=...` adresine yönlendirilirken, yetkisiz roller resmi Türkçe `403 Yetkisiz Erişim` ekranı ile engellenir.
 
 ### 5. Authentication & Authorization Middleware Suite ([`middleware/auth.js`](./middleware/auth.js))
 - **`authMiddleware`:** Global request hydrator mounted after body parsers in `index.js`. Inspects cookies and Bearer headers, verifies HMAC signatures, and populates `req.user`, `res.locals.currentUser`, and `res.locals.isAuthenticated`.
 - **`requireAuth`:** Route guard for protected endpoints. Web requests receive a `302 Found` redirect to `/login?returnUrl=<originalUrl>`; API requests receive `401 Unauthorized` JSON.
-- **`requireRole(...roles)`:** Enforces role permissions. Returns `403 Forbidden` (`{"error": "Forbidden: Requires one of [roles]"}`) if the user's role is not authorized.
+- **`requireRole(...roles)`:** Enforces role permissions. Returns `403 Forbidden` (`{"error": "Forbidden: Requires one of [roles]"}`) if the user's role is not authorized. Web requests render an institutional Turkish 403 access denial screen.
 - **`requireActive`:** Enforces `accountStatus === 'active'` (`USR-R7`), preventing suspended or unverified accounts from mutating data.
 - **`requireOwnershipOrAdmin(getOwnerIdFn)`:** Ensures members can only edit or delete their own resources unless holding administrative privileges.
-- **`guestOnly`:** Anti-reauthentication guard on `/login` and `/register`, redirecting logged-in users to `/users`.
+- **`guestOnly`:** Anti-reauthentication guard on `/login` and `/register`, redirecting logged-in users to `/profile` (or `/users` for admin).
 
 ---
 
-## 👤 User-Specific Pages & Personal Workspaces
+## User-Specific Pages & Personal Workspaces
 
 The platform provides tailored, user-specific pages and personalized workspaces based on the viewing member's identity and active role (`student`, `alumni`, `employer`, `moderator`, `admin`):
 
 ### 1. Dedicated User Profile & Personal Workspace (`/profile`, `/me`, `views/profile.html`)
-- **Universal Access & Navigation:** Every authenticated user sees a prominent **`👤 Profilim`** link in the sticky main header navigation and top utility bar pointing to `/profile`. Unauthenticated visitors accessing `/profile` are redirected to `/login?returnUrl=/profile` (or receive `401 Unauthorized` for JSON API requests).
+- **Universal Access & Navigation:** Every authenticated user sees a prominent **`Profilim`** link in the sticky main header navigation and top utility bar pointing to `/profile`. Unauthenticated visitors accessing `/profile` are redirected to `/login?returnUrl=/profile` (or receive `401 Unauthorized` for JSON API requests).
 - **Interactive 5-Tab Workspace Architecture:**
-  - **Tab 1: 📋 Profil Bilgileri & Düzenleme (Profile Info & Inline Edit):** Displays full academic and career metadata (Name, locked Email, Department, Graduation Cohort, Student Number, Title, Company, LinkedIn URL, and verified Mentorship status). Includes an inline update form submitting to `POST /profile/edit` with real-time feedback and session re-signing.
-  - **Tab 2: 💼 İlanlarım (My Job Postings):** Real-time table and metrics of all career and internship positions posted by the logged-in member (`JobPosting.findByPostedBy(user.id)`), with status badges (`Active` / `Closed`), deadlines, candidate review shortcuts, and a prominent "📢 Yeni İlan Yayınla" button.
-  - **Tab 3: 📝 Başvurularım (My Applications):** Comprehensive candidate tracking table showing all submitted job applications (`Application.findByUser(user.id)`), featuring semantic status pills (`Submitted`, `Pending`, `Under Review`, `Accepted`, `Rejected`), cover note excerpts, resume document links, and direct links to job postings.
-  - **Tab 4: 🔐 Güvenlik & Şifre Değiştir (Security & Password Update):** Secure password modification form submitting to `POST /profile/password`, requiring the verified current password and validating that new passwords are at least 8 characters long, protected by PBKDF2 with SHA-512 and cryptographic salt.
-  - **Tab 5: ⚡ Rol Araçları & Eylemler (Role Quick Actions):** Role-tailored action cards customized for the user's canonical role (`student`, `employer`, `alumni`, or `admin`).
-- **Profile Header Hero:** Featuring high-contrast dark indigo styling, role-emblem avatar (`👑`, `⚖️`, `💼`, `🎓`), live badges for Role, Account Status (`● Aktif Hesap`, `⏳ Onay Bekliyor`, `⚠️ Askıya Alındı`), Verified Mentor indicator (`🌟 Verified Mentor`), and professional headline (`🏢 Senior Software Engineer at Google`).
+  - **Tab 1: Profil Bilgileri & Düzenleme (Profile Info & Inline Edit):** Displays full academic and career metadata (Name, locked Email, Department, Graduation Cohort, Student Number, Title, Company, LinkedIn URL, and verified Mentorship status). Includes an inline update form submitting to `POST /profile/edit` with real-time feedback and session re-signing.
+  - **Tab 2: İlanlarım (My Job Postings):** Real-time table and metrics of all career and internship positions posted by the logged-in member (`JobPosting.findByPostedBy(user.id)`), with status badges (`Active` / `Closed`), deadlines, candidate review shortcuts, and a prominent "Yeni İlan Yayınla" button.
+  - **Tab 3: Başvurularım (My Applications):** Comprehensive candidate tracking table showing all submitted job applications (`Application.findByUser(user.id)`), featuring semantic status pills (`Submitted`, `Pending`, `Under Review`, `Accepted`, `Rejected`), cover note excerpts, resume document links, and direct links to job postings.
+  - **Tab 4: Güvenlik & Şifre Değiştir (Security & Password Update):** Secure password modification form submitting to `POST /profile/password`, requiring the verified current password and validating that new passwords are at least 8 characters long, protected by PBKDF2 with SHA-512 and cryptographic salt.
+  - **Tab 5: Rol Araçları & Eylemler (Role Quick Actions):** Role-tailored action cards customized for the user's canonical role (`student`, `employer`, `alumni`, or `admin`).
+- **Profile Header Hero:** Featuring high-contrast dark indigo styling, clean initial monogram avatar (e.g. `HU`, `AY`), live badges for Role, Account Status (`● Aktif Hesap`, `Onay Bekliyor`, `Askıya Alındı`), Verified Mentor indicator (`Verified Mentor`), and professional headline.
 - **RESTful Profile API (`GET /api/profile`, `GET /api/me`):** Returns complete JSON payload containing `{ user, jobs, applications }` for modern front-end clients.
 
 ### 2. Public Alumni Directory Profile Dossier (`/users/:id`, `views/userDetail.html`)
@@ -489,7 +493,7 @@ Express 5 mounts a centralized observability and fault-handling pipeline via [`m
 
 7. **Dynamic Role-Based Navigation & Menu Generator ([`views/navHelper.js`](./views/navHelper.js))**:
    - Centralized Single Source of Truth for role-specific navigation menus, user identity badges, and authentication/exit actions based on user role (`guest`, `student`, `alumni`, `employer`, `moderator`, `admin`).
-   - Guarantees `🛡️ Admin Panel` visibility exclusively for administrators, student/employer specific career shortcuts, and an always-available `🚪 Çıkış Yap` (logout) button for all authenticated sessions.
+   - Guarantees `Admin Paneli` visibility exclusively for administrators, student/employer specific career shortcuts, and an always-available `Çıkış Yap` (logout) button for all authenticated sessions. Zero informal emojis across all navigation elements.
    - Integrates seamlessly with all server-side rendered HTML views (`UserView`, `JobPostingView`, `AnnouncementView`, `ApplicationView`, `AdminView`) and hydrates static landing pages (`index.html`, `about.html`) via client-side `/api/me` probing.
 
 ---

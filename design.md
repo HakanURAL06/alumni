@@ -154,25 +154,25 @@ All visual tokens are defined as CSS Custom Properties in `:root` and overridden
 
 ## 8. Complete Page-by-Page Design Specification (All 18 Front-End Screens)
 
-All 18 views across `public/` and `views/` implement the bilingual internationalization engine, dark/light theme switching, and formal institutional standards:
+All 18 views across `public/` and `views/` implement the official Turkish language standard, formal state university portal typography, and strict role-based access security:
 
-| Screen / Route | Template / View | Design & Internationalization Features |
+| Screen / Route | Template / View | Design & Security Standards |
 | :--- | :--- | :--- |
-| **Home Portal** (`/`) | [`public/index.html`](./public/index.html) | Top-right language and theme switchers + SVG vector metric cards + searchable module grid + live API health latency tool + `initDynamicNav`. |
-| **About & Heritage** (`/about`) | [`public/about.html`](./public/about.html) | Top-right switchers + 1453 institutional history + DDD architecture specifications + tech stack overview. |
-| **Member Login** (`/login`) | [`views/login.html`](./views/login.html) | Institutional login portal + bilingual credentials inputs + password show/hide SVG toggle + Quick Demo testing credentials. |
-| **Member Register** (`/register`) | [`views/register.html`](./views/register.html) | Formal role selection + 2-column input grid with bilingual placeholders + validation guidelines. |
-| **User Profile** (`/profile`, `/me`) | [`views/profile.html`](./views/profile.html) | Profile header + 5 formal horizontal tabs (Profil, İlanlarım, Başvurularım, Güvenlik, Yetki Araçları) + bilingual inline edit form. |
-| **Alumni Directory** (`/users`) | [`views/users.html`](./views/users.html) | Instant search bar with SVG icon + spacious data table with hover highlight + alumni enrollment form. |
-| **Alumni Detail** (`/users/:id`) | [`views/userDetail.html`](./views/userDetail.html) | Verified academic dossier + role-tailored activity card + right-aligned action buttons. |
-| **Alumni Edit** (`/users/:id/edit`) | [`views/userEdit.html`](./views/userEdit.html) | Pre-filled 2-column form card with bilingual placeholders + right-aligned Save/Cancel buttons. |
-| **Job Postings** (`/jobs`) | [`views/jobs.html`](./views/jobs.html) | Filter chips + career opportunities table + 2-column job posting creation form. |
-| **Job Detail** (`/jobs/:id`) | [`views/jobDetail.html`](./views/jobDetail.html) | Formal opportunity specification + Quick Apply with Alumni Profile card + applicant review link. |
-| **Job Edit** (`/jobs/:id/edit`) | [`views/jobEdit.html`](./views/jobEdit.html) | Opportunity editor card + pre-filled form fields. |
-| **Announcements** (`/announcements`) | [`views/announcements.html`](./views/announcements.html) | Category filter chips + institutional bulletin table + publishing form card. |
-| **Announcement Detail** (`/announcements/:id`) | [`views/announcementDetail.html`](./views/announcementDetail.html) | Editorial bulletin article + publishing department metadata + management action bar. |
-| **Announcement Edit** (`/announcements/:id/edit`) | [`views/announcementEdit.html`](./views/announcementEdit.html) | Structured bulletin editor card enforcing `ANN-R1`–`ANN-R2` rules. |
-| **Applications ATS** (`/applications`) | [`views/applications.html`](./views/applications.html) | 4 SVG metric cards + evaluation status switcher + direct candidate submission form. |
+| **Home Portal** (`/`) | [`public/index.html`](./public/index.html) | İstanbul Üniversitesi Aksis/ÖYS resmi teması + SVG vektör istatistik kartları + modül ızgarası + `initDynamicNav`. |
+| **About & Heritage** (`/about`) | [`public/about.html`](./public/about.html) | 1453 kurumsal miras + DDD mimari spesifikasyonları + teknik standartlar genel bakışı. |
+| **Member Login** (`/login`) | [`views/login.html`](./views/login.html) | Kurumsal üye giriş ekranı + parola göster/gizle SVG butonu + Hızlı Demo test hesapları. |
+| **Member Register** (`/register`) | [`views/register.html`](./views/register.html) | Resmi rol seçimi (Mezun, Öğrenci, İşveren) + 2 sütunlu form ızgarası + validasyon kuralları. |
+| **User Profile** (`/profile`, `/me`) | [`views/profile.html`](./views/profile.html) | Kişisel monogram avatar + 5 yatay sekme (Profil, İlanlarım, Başvurularım, Güvenlik, Rol Araçları) + satır içi düzenleme. |
+| **Alumni Directory** (`/users`) | [`views/users.html`](./views/users.html) | **Sistem Yöneticisi (Admin) Özel Erişim:** Arama çubuğu + ferah veri tablosu + yeni mezun kayıt formu. |
+| **Alumni Detail** (`/users/:id`) | [`views/userDetail.html`](./views/userDetail.html) | **Sistem Yöneticisi (Admin) Özel Erişim:** Akademik dosya + rol ve mentorluk durumu rozetleri + sağa hizalı aksiyonlar. |
+| **Alumni Edit** (`/users/:id/edit`) | [`views/userEdit.html`](./views/userEdit.html) | **Sistem Yöneticisi (Admin) Özel Erişim:** Önceden doldurulmuş 2 sütunlu düzenleme formu + Kaydet/İptal butonları. |
+| **Job Postings** (`/jobs`) | [`views/jobs.html`](./views/jobs.html) | Kategori filtreleri + kariyer fırsatları tablosu + 2 sütunlu iş ilanı verme formu. |
+| **Job Detail** (`/jobs/:id`) | [`views/jobDetail.html`](./views/jobDetail.html) | Resmi pozisyon detayları + Mezun Profili ile Hızlı Başvuru formu + aday değerlendirme linki. |
+| **Job Edit** (`/jobs/:id/edit`) | [`views/jobEdit.html`](./views/jobEdit.html) | Pozisyon düzenleme kartı + doğrulanmış form alanları. |
+| **Announcements** (`/announcements`) | [`views/announcements.html`](./views/announcements.html) | Kategori filtreleri + kurumsal duyuru bülteni tablosu + yeni duyuru formu. |
+| **Announcement Detail** (`/announcements/:id`) | [`views/announcementDetail.html`](./views/announcementDetail.html) | Editöryel duyuru makalesi + yayınlayan birim bilgisi + yönetim aksiyon çubuğu. |
+| **Announcement Edit** (`/announcements/:id/edit`) | [`views/announcementEdit.html`](./views/announcementEdit.html) | Yapılandırılmış duyuru düzenleme formu (`ANN-R1`–`ANN-R2` kuralları). |
+| **Applications ATS** (`/applications`) | [`views/applications.html`](./views/applications.html) | 4 SVG metrik kartı + değerlendirme durumu filtreleme + doğrudan başvuru formu. |
 | **Application Detail** (`/applications/:id`) | [`views/applicationDetail.html`](./views/applicationDetail.html) | Candidate academic review dossier + resume document link + evaluation status updater. |
 | **Admin Panel** (`/admin`) | [`views/admin.html`](./views/admin.html) | Executive console + Fast Direct Data Manipulation console + member RBAC governance table. |
 | **404 / 5xx Guardian** (`/404`) | [`views/404.html`](./views/404.html) | Diagnostic card + incident telemetry + safe navigation pills. |

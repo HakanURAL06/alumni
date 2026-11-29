@@ -156,9 +156,10 @@ class UserView {
 
     const role = String(user.role || 'alumni').toLowerCase();
     const roleMeta = getRoleMeta(role);
-    const avatarIcon = roleMeta.icon || '👤';
+    const nameInitial = String(user.name || 'M').trim().charAt(0).toUpperCase() || 'M';
+    const avatarIcon = `<span style="font-size:1.6rem; font-weight:800; color:#FFFFFF;">${nameInitial}</span>`;
 
-    const roleBadge = `<span class="badge" style="background:${roleMeta.pillBg}; color:${roleMeta.pillColor}; border:1px solid ${roleMeta.pillBorder}; margin:0;">${roleMeta.icon} ${roleMeta.label}</span>`;
+    const roleBadge = `<span class="badge" style="background:${roleMeta.pillBg}; color:${roleMeta.pillColor}; border:1px solid ${roleMeta.pillBorder}; margin:0;">${roleMeta.label}</span>`;
 
     const status = String(user.accountStatus || 'active').toLowerCase();
     let statusBadge = '<span class="badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; margin:0;">● Active</span>';
@@ -365,9 +366,10 @@ class UserView {
 
     const role = String(user.role || 'alumni').toLowerCase();
     const roleMeta = getRoleMeta(role);
-    const avatarIcon = roleMeta.icon || '👤';
+    const nameInitial = String(user.name || 'M').trim().charAt(0).toUpperCase() || 'M';
+    const avatarIcon = `<span style="font-size:1.6rem; font-weight:800; color:#FFFFFF;">${nameInitial}</span>`;
 
-    const roleBadge = `<span class="badge" style="background:${roleMeta.pillBg}; color:${roleMeta.pillColor}; border:1px solid ${roleMeta.pillBorder};">${roleMeta.icon} ${roleMeta.label}</span>`;
+    const roleBadge = `<span class="badge" style="background:${roleMeta.pillBg}; color:${roleMeta.pillColor}; border:1px solid ${roleMeta.pillBorder};">${roleMeta.label}</span>`;
 
     const status = String(user.accountStatus || 'active').toLowerCase();
     let statusBadge = '<span class="badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;">● Aktif Hesap</span>';

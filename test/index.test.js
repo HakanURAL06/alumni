@@ -307,13 +307,26 @@ test('GET /apiuser returns list of users via apiUser router and status 200', asy
   }
 });
 
-test('GET /users returns HTML alumni directory with View layer and form', async () => {
+test('GET /users returns HTML alumni directory with View layer and form (Admin-Only)', async () => {
   const server = app.listen(0);
   const { port } = server.address();
 
   try {
+    // 1. Unauthenticated request redirects to /login (security enforcement)
+    const unauthRes = await fetch(`http://127.0.0.1:${port}/users`, {
+      headers: { 'Accept': 'text/html' },
+      redirect: 'manual'
+    });
+    assert.strictEqual(unauthRes.status, 302);
+    assert.ok(unauthRes.headers.get('location').includes('/login'));
+
+    // 2. Authenticated Admin request returns 200 and directory view
+    const adminToken = User.createSessionToken({ id: 1, role: 'admin', accountStatus: 'active' });
     const res = await fetch(`http://127.0.0.1:${port}/users`, {
-      headers: { 'Accept': 'text/html' }
+      headers: {
+        'Accept': 'text/html',
+        Cookie: `session=${adminToken}`
+      }
     });
     assert.strictEqual(res.status, 200);
     const body = await res.text();
@@ -325,7 +338,7 @@ test('GET /users returns HTML alumni directory with View layer and form', async 
   }
 });
 
-test('POST /users creates alumni and redirects to /users with View layer', async () => {
+test('POST /users creates alumni and redirects to /users with View layer (Admin-Only)', async () => {
   const server = app.listen(0);
   const { port } = server.address();
 
@@ -337,11 +350,27 @@ test('POST /users creates alumni and redirects to /users with View layer', async
       email: 'ece@alumni.edu'
     });
 
-    const res = await fetch(`http://127.0.0.1:${port}/users`, {
+    // 1. Unauthenticated request redirects to /login
+    const unauthRes = await fetch(`http://127.0.0.1:${port}/users`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         'Accept': 'text/html'
+      },
+      body: params.toString(),
+      redirect: 'manual'
+    });
+    assert.strictEqual(unauthRes.status, 302);
+    assert.ok(unauthRes.headers.get('location').includes('/login'));
+
+    // 2. Authenticated Admin request creates and redirects to /users
+    const adminToken = User.createSessionToken({ id: 1, role: 'admin', accountStatus: 'active' });
+    const res = await fetch(`http://127.0.0.1:${port}/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Accept': 'text/html',
+        Cookie: `session=${adminToken}`
       },
       body: params.toString(),
       redirect: 'manual'
@@ -354,13 +383,26 @@ test('POST /users creates alumni and redirects to /users with View layer', async
   }
 });
 
-test('GET /users/:id renders HTML detail profile view', async () => {
+test('GET /users/:id renders HTML detail profile view (Admin-Only)', async () => {
   const server = app.listen(0);
   const { port } = server.address();
 
   try {
+    // 1. Unauthenticated request redirects to /login
+    const unauthRes = await fetch(`http://127.0.0.1:${port}/users/1`, {
+      headers: { 'Accept': 'text/html' },
+      redirect: 'manual'
+    });
+    assert.strictEqual(unauthRes.status, 302);
+    assert.ok(unauthRes.headers.get('location').includes('/login'));
+
+    // 2. Authenticated Admin request returns 200 with detail view
+    const adminToken = User.createSessionToken({ id: 1, role: 'admin', accountStatus: 'active' });
     const res = await fetch(`http://127.0.0.1:${port}/users/1`, {
-      headers: { 'Accept': 'text/html' }
+      headers: {
+        'Accept': 'text/html',
+        Cookie: `session=${adminToken}`
+      }
     });
     assert.strictEqual(res.status, 200);
     const body = await res.text();
@@ -373,13 +415,26 @@ test('GET /users/:id renders HTML detail profile view', async () => {
   }
 });
 
-test('GET /users/:id/edit renders HTML edit form pre-filled with data', async () => {
+test('GET /users/:id/edit renders HTML edit form pre-filled with data (Admin-Only)', async () => {
   const server = app.listen(0);
   const { port } = server.address();
 
   try {
+    // 1. Unauthenticated request redirects to /login
+    const unauthRes = await fetch(`http://127.0.0.1:${port}/users/1/edit`, {
+      headers: { 'Accept': 'text/html' },
+      redirect: 'manual'
+    });
+    assert.strictEqual(unauthRes.status, 302);
+    assert.ok(unauthRes.headers.get('location').includes('/login'));
+
+    // 2. Authenticated Admin request returns 200 with edit form
+    const adminToken = User.createSessionToken({ id: 1, role: 'admin', accountStatus: 'active' });
     const res = await fetch(`http://127.0.0.1:${port}/users/1/edit`, {
-      headers: { 'Accept': 'text/html' }
+      headers: {
+        'Accept': 'text/html',
+        Cookie: `session=${adminToken}`
+      }
     });
     assert.strictEqual(res.status, 200);
     const body = await res.text();
@@ -391,7 +446,7 @@ test('GET /users/:id/edit renders HTML edit form pre-filled with data', async ()
   }
 });
 
-test('POST /users/:id/edit updates user and redirects to /users?updated=1', async () => {
+test('POST /users/:id/edit updates user and redirects to /users?updated=1 (Admin-Only)', async () => {
   const server = app.listen(0);
   const { port } = server.address();
 
@@ -403,11 +458,27 @@ test('POST /users/:id/edit updates user and redirects to /users?updated=1', asyn
       email: 'hakan.updated@alumni.edu'
     });
 
-    const res = await fetch(`http://127.0.0.1:${port}/users/1/edit`, {
+    // 1. Unauthenticated request redirects to /login
+    const unauthRes = await fetch(`http://127.0.0.1:${port}/users/1/edit`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         'Accept': 'text/html'
+      },
+      body: params.toString(),
+      redirect: 'manual'
+    });
+    assert.strictEqual(unauthRes.status, 302);
+    assert.ok(unauthRes.headers.get('location').includes('/login'));
+
+    // 2. Authenticated Admin request updates user
+    const adminToken = User.createSessionToken({ id: 1, role: 'admin', accountStatus: 'active' });
+    const res = await fetch(`http://127.0.0.1:${port}/users/1/edit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Accept': 'text/html',
+        Cookie: `session=${adminToken}`
       },
       body: params.toString(),
       redirect: 'manual'
@@ -427,7 +498,7 @@ test('POST /users/:id/edit updates user and redirects to /users?updated=1', asyn
   }
 });
 
-test('POST /users/:id/delete deletes user and redirects to /users?deleted=1', async () => {
+test('POST /users/:id/delete deletes user and redirects to /users?deleted=1 (Admin-Only)', async () => {
   const server = app.listen(0);
   const { port } = server.address();
 
@@ -440,9 +511,35 @@ test('POST /users/:id/delete deletes user and redirects to /users?deleted=1', as
     });
     const { user } = await createRes.json();
 
-    const deleteRes = await fetch(`http://127.0.0.1:${port}/users/${user.id}/delete`, {
+    // 1. Unauthenticated delete request redirects to /login (security enforcement)
+    const unauthDeleteRes = await fetch(`http://127.0.0.1:${port}/users/${user.id}/delete`, {
       method: 'POST',
       headers: { 'Accept': 'text/html' },
+      redirect: 'manual'
+    });
+    assert.strictEqual(unauthDeleteRes.status, 302);
+    assert.ok(unauthDeleteRes.headers.get('location').includes('/login'));
+
+    // 2. Non-admin request receives 403 Forbidden
+    const studentToken = User.createSessionToken({ id: 2, role: 'student', accountStatus: 'active' });
+    const forbiddenDeleteRes = await fetch(`http://127.0.0.1:${port}/users/${user.id}/delete`, {
+      method: 'POST',
+      headers: {
+        'Accept': 'text/html',
+        Cookie: `session=${studentToken}`
+      },
+      redirect: 'manual'
+    });
+    assert.strictEqual(forbiddenDeleteRes.status, 403);
+
+    // 3. Authenticated Admin request deletes user successfully
+    const adminToken = User.createSessionToken({ id: 1, role: 'admin', accountStatus: 'active' });
+    const deleteRes = await fetch(`http://127.0.0.1:${port}/users/${user.id}/delete`, {
+      method: 'POST',
+      headers: {
+        'Accept': 'text/html',
+        Cookie: `session=${adminToken}`
+      },
       redirect: 'manual'
     });
 

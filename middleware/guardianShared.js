@@ -25,16 +25,16 @@ const KNOWN_ROUTES = [
 ];
 
 const QUICK_NAV_LINKS = [
-  { label: '🏠 Home', href: '/' },
-  { label: '🔑 Login', href: '/login' },
-  { label: '➕ Register', href: '/register' },
-  { label: '👥 Alumni Directory', href: '/users' },
-  { label: '📢 Announcements', href: '/announcements' },
-  { label: '💼 Job Board', href: '/jobs' },
-  { label: '📝 Applications', href: '/applications' },
-  { label: '🛡️ Admin Panel', href: '/admin' },
-  { label: '📖 Swagger API Docs', href: '/api/swagger' },
-  { label: '🩺 Health Check', href: '/api/health' }
+  { label: 'Ana Sayfa (Home)', href: '/' },
+  { label: 'Giriş Yap (Login)', href: '/login' },
+  { label: 'Kayıt Ol (Register)', href: '/register' },
+  { label: 'Mezun Rehberi (Alumni Directory)', href: '/users' },
+  { label: 'Duyurular (Announcements)', href: '/announcements' },
+  { label: 'Kariyer Olanakları (Job Board)', href: '/jobs' },
+  { label: 'Başvuru Süreçleri (Applications)', href: '/applications' },
+  { label: 'Admin Paneli', href: '/admin' },
+  { label: 'Swagger API Docs', href: '/api/swagger' },
+  { label: 'Sistem Sağlığı (Health Check)', href: '/api/health' }
 ];
 
 /**
@@ -374,27 +374,27 @@ function renderGuardianScreen({
 <body>
   <div class="top-bar">
     <div class="top-bar-inner">
-      <div style="color:#fda4af; font-weight:600;">🛡️ Istanbul University Guardian Pipeline &bull; ${safeStatusCode} Diagnostic Screen</div>
-      <div><a href="/api/health" style="color:#cbd5e1; text-decoration:none;">System Health (/api/health) &rarr;</a></div>
+      <div style="color:#fda4af; font-weight:600;">İstanbul Üniversitesi Guardian Güvenlik &bull; ${safeStatusCode} Tanı Ekranı</div>
+      <div><a href="/api/health" style="color:#cbd5e1; text-decoration:none;">Sistem Sağlığı (/api/health) &rarr;</a></div>
     </div>
   </div>
 
   <header class="main-nav">
     <div class="nav-container">
       <a href="/" class="brand-logo">
-        <div class="logo-emblem">🎓</div>
+        <img src="/images/iu-logo.png" alt="İÜ" style="width:34px; height:34px; object-fit:contain; margin-right:8px;">
         <div class="brand-text">
-          <span class="brand-title">Alumni Tracking System</span>
-          <span class="brand-subtitle">İstanbul Üniversitesi &bull; Mezun Portalı</span>
+          <span class="brand-title">İSTANBUL ÜNİVERSİTESİ</span>
+          <span class="brand-subtitle">Mezun Takip Sistemi</span>
         </div>
       </a>
       <nav>
         <ul class="nav-links">
-          <li><a href="/" class="nav-link">Home</a></li>
-          <li><a href="/users" class="nav-link">Alumni Directory</a></li>
-          <li><a href="/announcements" class="nav-link">Announcements</a></li>
-          <li><a href="/jobs" class="nav-link">Job Board</a></li>
-          <li><a href="/applications" class="nav-link">Applications</a></li>
+          <li><a href="/" class="nav-link">Ana Sayfa</a></li>
+          <li><a href="/users" class="nav-link">Mezun Rehberi</a></li>
+          <li><a href="/announcements" class="nav-link">Duyurular</a></li>
+          <li><a href="/jobs" class="nav-link">Kariyer Olanakları</a></li>
+          <li><a href="/applications" class="nav-link">Başvuru Süreçleri</a></li>
           <li><a href="/api/swagger" class="nav-link">Swagger Docs</a></li>
         </ul>
       </nav>
@@ -412,22 +412,22 @@ function renderGuardianScreen({
         <h1>${safeStatusCode} — ${safeTitle}</h1>
 
         <div class="reason-box">
-          <div class="reason-label">Diagnostic Reason</div>
+          <div class="reason-label">Tanı Nedeni (Diagnostic Reason)</div>
           <p class="reason-text">${safeReason}</p>
         </div>
 
         <div class="suggestion-box">
           <div>
-            <strong>Recommended Action:</strong>
+            <strong>Önerilen İşlem:</strong>
             <span>${safeSuggestionLabel}</span>
           </div>
-          <a href="${safeSuggestionHref}" class="btn btn-primary">${safeSuggestionLabel} ➔</a>
+          <a href="${safeSuggestionHref}" class="btn btn-primary">${safeSuggestionLabel} &rarr;</a>
         </div>
 
         <div class="btn-row">
           ${showDistinctBackBtn ? `<a href="${safeBackHref}" class="btn btn-primary">${safeBackLabel}</a>` : ''}
-          <a href="/" class="btn btn-secondary">🏠 Home Portal</a>
-          <button type="button" class="btn btn-secondary" onclick="window.history.back()">↩ Go Back</button>
+          <a href="/" class="btn btn-secondary">Ana Sayfa Portalı</a>
+          <button type="button" class="btn btn-secondary" onclick="window.history.back()">Geri Dön</button>
         </div>
 
         <div class="diag-grid">

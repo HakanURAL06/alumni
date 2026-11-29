@@ -373,37 +373,37 @@
 
         const role = String(user.role || 'alumni').toLowerCase();
         const roleMeta = {
-          admin: { icon: '👑', label: 'Admin', pillBg: '#FEE2E2', pillColor: '#991B1B', border: '#FECACA' },
-          moderator: { icon: '⚖️', label: 'Moderatör', pillBg: '#FEF3C7', pillColor: '#92400E', border: '#FDE68A' },
-          employer: { icon: '💼', label: 'İşveren', pillBg: '#FAF5FF', pillColor: '#6B21A8', border: '#E9D5FF' },
-          student: { icon: '🎓', label: 'Öğrenci', pillBg: '#ECFDF5', pillColor: '#065F46', border: '#A7F3D0' },
-          alumni: { icon: '🎓', label: 'Mezun', pillBg: '#EFF6FF', pillColor: '#1E40AF', border: '#BFDBFE' }
-        }[role] || { icon: '🎓', label: 'Mezun', pillBg: '#EFF6FF', pillColor: '#1E40AF', border: '#BFDBFE' };
+          admin: { icon: '', label: 'Yönetici (Admin)', pillBg: '#FEE2E2', pillColor: '#991B1B', border: '#FECACA' },
+          moderator: { icon: '', label: 'Moderatör', pillBg: '#FEF3C7', pillColor: '#92400E', border: '#FDE68A' },
+          employer: { icon: '', label: 'İşveren', pillBg: '#FAF5FF', pillColor: '#6B21A8', border: '#E9D5FF' },
+          student: { icon: '', label: 'Öğrenci', pillBg: '#ECFDF5', pillColor: '#065F46', border: '#A7F3D0' },
+          alumni: { icon: '', label: 'Mezun', pillBg: '#EFF6FF', pillColor: '#1E40AF', border: '#BFDBFE' }
+        }[role] || { icon: '', label: 'Mezun', pillBg: '#EFF6FF', pillColor: '#1E40AF', border: '#BFDBFE' };
 
         // 1. Update Top Bar Right
         const topBarRight = document.querySelector('.top-bar-right');
         if (topBarRight) {
           let roleAction = '';
           if (role === 'admin') {
-            roleAction = '<a href="/admin" style="color:#D97706; font-weight:700; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); font-size:0.8rem;">🛡️ Admin Paneli &rarr;</a>';
+            roleAction = '<a href="/admin" style="color:#D97706; font-weight:700; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); font-size:0.8rem;">Admin Paneli &rarr;</a>';
           } else if (role === 'employer') {
-            roleAction = '<a href="/jobs#post-job-form" style="color:#7C3AED; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.2); font-size:0.8rem;">📢 İlan Ver &rarr;</a>';
+            roleAction = '<a href="/jobs#post-job-form" style="color:#7C3AED; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.2); font-size:0.8rem;">İlan Ver &rarr;</a>';
           } else if (role === 'student') {
-            roleAction = '<a href="/applications" style="color:#059669; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(5,150,105,0.08); border:1px solid rgba(5,150,105,0.2); font-size:0.8rem;">Başvuru Süreçleriım &rarr;</a>';
+            roleAction = '<a href="/applications" style="color:#059669; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(5,150,105,0.08); border:1px solid rgba(5,150,105,0.2); font-size:0.8rem;">Başvurularım &rarr;</a>';
           }
 
-          const profileLink = '<a href="/profile" style="color:#1D8CF8; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(29,140,248,0.08); font-size:0.8rem;">👤 Profilim &rarr;</a>';
+          const profileLink = '<a href="/profile" style="color:#1D8CF8; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(29,140,248,0.08); font-size:0.8rem;">Profilim &rarr;</a>';
 
           topBarRight.innerHTML = `
             <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:8px;">
               <span style="color:#334155; font-weight:600; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
-                ${roleMeta.icon} Hoş geldiniz, <strong>${user.name || user.email}</strong>
+                Hoş geldiniz, <strong>${user.name || user.email}</strong>
                 <span style="background:${roleMeta.pillBg}; color:${roleMeta.pillColor}; border:1px solid ${roleMeta.border}; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">${roleMeta.label}</span>
               </span>
               <span style="color:#E2E8F0;">|</span>
               ${roleAction}
               ${profileLink}
-              <a href="/logout" style="color:#DC2626; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:#FEE2E2; border:1px solid #FECACA; font-size:0.8rem;">🚪 Çıkış Yap</a>
+              <a href="/logout" style="color:#DC2626; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:#FEE2E2; border:1px solid #FECACA; font-size:0.8rem;">Çıkış Yap</a>
             </div>
           `;
         }
@@ -413,26 +413,34 @@
         if (navList) {
           let lis = '';
           if (role === 'admin') {
-            lis += '<li><a href="/admin" class="nav-link" style="color:#D97706; font-weight:700; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:8px;">🛡️ Admin Panel</a></li>';
-          }
-          lis += '<li><a href="/" class="nav-link active">Ana Sayfa</a></li>';
-          if (role === 'employer') {
-            lis += '<li><a href="/users" class="nav-link">👥 Yetenek Havuzu</a></li>';
-            lis += '<li><a href="/jobs" class="nav-link">💼 İlan Panosu</a></li>';
-            lis += '<li><a href="/jobs#post-job-form" class="nav-link">📢 İlan Ver</a></li>';
-            lis += '<li><a href="/applications" class="nav-link">📋 Adaylar & Başvurular</a></li>';
-          } else if (role === 'student') {
-            lis += '<li><a href="/users" class="nav-link">🎓 Rehber & Mentorlar</a></li>';
-            lis += '<li><a href="/jobs" class="nav-link">💼 Açık İlanlar</a></li>';
-            lis += '<li><a href="/applications" class="nav-link">Başvuru Süreçleriım</a></li>';
-          } else {
+            lis += '<li><a href="/admin" class="nav-link" style="color:#D97706; font-weight:700; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:8px;">Admin Paneli</a></li>';
+            lis += '<li><a href="/" class="nav-link active">Ana Sayfa</a></li>';
             lis += '<li><a href="/users" class="nav-link">Mezun Rehberi</a></li>';
+            lis += '<li><a href="/profile" class="nav-link">Profilim</a></li>';
+            lis += '<li><a href="/announcements" class="nav-link">Duyurular</a></li>';
+            lis += '<li><a href="/jobs" class="nav-link">Kariyer Olanakları</a></li>';
+            lis += '<li><a href="/applications" class="nav-link">Başvuru Süreçleri</a></li>';
+          } else if (role === 'employer') {
+            lis += '<li><a href="/" class="nav-link active">Ana Sayfa</a></li>';
+            lis += '<li><a href="/profile" class="nav-link">Profilim</a></li>';
+            lis += '<li><a href="/announcements" class="nav-link">Duyurular</a></li>';
+            lis += '<li><a href="/jobs" class="nav-link">Kariyer Olanakları</a></li>';
+            lis += '<li><a href="/jobs#post-job-form" class="nav-link">İlan Ver</a></li>';
+            lis += '<li><a href="/applications" class="nav-link">Adaylar & Başvurular</a></li>';
+          } else if (role === 'student') {
+            lis += '<li><a href="/" class="nav-link active">Ana Sayfa</a></li>';
+            lis += '<li><a href="/profile" class="nav-link">Profilim</a></li>';
+            lis += '<li><a href="/announcements" class="nav-link">Duyurular</a></li>';
+            lis += '<li><a href="/jobs" class="nav-link">İş & Staj</a></li>';
+            lis += '<li><a href="/applications" class="nav-link">Başvurularım</a></li>';
+          } else {
+            lis += '<li><a href="/" class="nav-link active">Ana Sayfa</a></li>';
+            lis += '<li><a href="/profile" class="nav-link">Profilim</a></li>';
+            lis += '<li><a href="/announcements" class="nav-link">Duyurular</a></li>';
             lis += '<li><a href="/jobs" class="nav-link">Kariyer Olanakları</a></li>';
             lis += '<li><a href="/applications" class="nav-link">Başvuru Süreçleri</a></li>';
           }
-          lis += '<li><a href="/profile" class="nav-link">👤 Profilim</a></li>';
-          lis += '<li><a href="/announcements" class="nav-link">Duyurular</a></li>';
-          lis += '<li><a href="/logout" class="nav-link" style="color:#DC2626; font-weight:700;">🚪 Çıkış Yap</a></li>';
+          lis += '<li><a href="/logout" class="nav-link" style="color:#DC2626; font-weight:700;">Çıkış Yap</a></li>';
           lis += '<li><a href="/api/swagger" target="_blank" rel="noopener" class="nav-link" style="color:var(--iu-primary); font-weight:700;">Swagger API</a></li>';
           navList.innerHTML = lis;
         }

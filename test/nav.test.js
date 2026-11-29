@@ -12,27 +12,27 @@ const {
 
 test('navHelper - getRoleMeta returns proper icons and semantic Turkish labels for all roles', () => {
   const adminMeta = getRoleMeta('admin');
-  assert.strictEqual(adminMeta.icon, '👑');
+  assert.strictEqual(adminMeta.icon, '');
   assert.ok(adminMeta.label.includes('Admin'));
 
   const modMeta = getRoleMeta('moderator');
-  assert.strictEqual(modMeta.icon, '⚖️');
+  assert.strictEqual(modMeta.icon, '');
   assert.ok(modMeta.label.includes('Moderatör'));
 
   const empMeta = getRoleMeta('employer');
-  assert.strictEqual(empMeta.icon, '💼');
+  assert.strictEqual(empMeta.icon, '');
   assert.ok(empMeta.label.includes('İşveren'));
 
   const stuMeta = getRoleMeta('student');
-  assert.strictEqual(stuMeta.icon, '🎓');
+  assert.strictEqual(stuMeta.icon, '');
   assert.ok(stuMeta.label.includes('Öğrenci'));
 
   const almMeta = getRoleMeta('alumni');
-  assert.strictEqual(almMeta.icon, '🎓');
+  assert.strictEqual(almMeta.icon, '');
   assert.ok(almMeta.label.includes('Mezun'));
 
   const defaultMeta = getRoleMeta('unknown_custom_role');
-  assert.strictEqual(defaultMeta.icon, '🎓');
+  assert.strictEqual(defaultMeta.icon, '');
   assert.ok(defaultMeta.label.includes('Mezun'));
 });
 
@@ -40,17 +40,17 @@ test('navHelper - getNavItems for Guest (unauthenticated) provides public direct
   const items = getNavItems(null, 'home');
   const labels = items.map(i => i.label);
 
-  assert.ok(labels.includes('Home'));
-  assert.ok(labels.includes('Alumni Directory'));
-  assert.ok(labels.includes('Announcements'));
-  assert.ok(labels.includes('Job Board'));
-  assert.ok(labels.includes('Applications'));
-  assert.ok(labels.includes('➕ Register'));
-  assert.ok(labels.includes('🔑 Login'));
+  assert.ok(labels.includes('Ana Sayfa'));
+  assert.ok(labels.includes('Duyurular'));
+  assert.ok(labels.includes('Kariyer Olanakları'));
+  assert.ok(labels.includes('Başvuru Süreçleri'));
+  assert.ok(labels.includes('Kayıt Ol'));
+  assert.ok(labels.includes('Giriş Yap'));
 
-  // Guests MUST NOT see admin or logout actions
+  // Guests MUST NOT see admin or logout actions or restricted alumni management
   assert.ok(!labels.some(l => l.includes('Admin')));
   assert.ok(!labels.some(l => l.includes('Çıkış')));
+  assert.ok(!labels.some(l => /[👑🛡️👤🚪🔑➕]/.test(l)));
 });
 
 test('navHelper - getNavItems for Admin role injects prominent Admin Panel and user pill', () => {
@@ -58,29 +58,33 @@ test('navHelper - getNavItems for Admin role injects prominent Admin Panel and u
   const items = getNavItems(adminUser, 'admin');
   const labels = items.map(i => i.label);
 
-  assert.ok(labels.includes('🛡️ Admin Panel'));
-  assert.ok(items.find(i => i.label === '🛡️ Admin Panel').highlight);
-  assert.ok(labels.includes('👤 Profilim'));
-  assert.strictEqual(items.find(i => i.label === '👤 Profilim').href, '/profile');
-  assert.ok(labels.includes('Home'));
-  assert.ok(labels.includes('Alumni Directory'));
-  assert.ok(labels.includes('Announcements'));
-  assert.ok(labels.includes('Job Board'));
+  assert.ok(labels.includes('Admin Paneli'));
+  assert.ok(items.find(i => i.label === 'Admin Paneli').highlight);
+  assert.ok(labels.includes('Profilim'));
+  assert.strictEqual(items.find(i => i.label === 'Profilim').href, '/profile');
+  assert.ok(labels.includes('Ana Sayfa'));
+  assert.ok(labels.includes('Mezun Rehberi'));
+  assert.ok(labels.includes('Duyurular'));
+  assert.ok(labels.includes('Kariyer Olanakları'));
+  assert.ok(labels.includes('Başvuru Süreçleri'));
   assert.ok(labels.some(l => l.includes('Hakan Ural')));
-  assert.ok(labels.includes('🚪 Çıkış Yap'));
+  assert.ok(labels.includes('Çıkış Yap'));
 
   // Must not have guest auth links
-  assert.ok(!labels.includes('🔑 Login'));
-  assert.ok(!labels.includes('➕ Register'));
+  assert.ok(!labels.includes('Giriş Yap'));
+  assert.ok(!labels.includes('Kayıt Ol'));
+
+  // Must not contain informal emojis
+  assert.ok(!labels.some(l => /[👑🛡️👤🚪]/.test(l)));
 });
 
-test('navHelper - getNavItems provides universal 👤 Profilim (/profile) link for all authenticated roles', () => {
+test('navHelper - getNavItems provides universal Profilim (/profile) link for all authenticated roles', () => {
   const roles = ['student', 'alumni', 'employer', 'moderator', 'admin'];
   for (const role of roles) {
     const user = { id: 99, name: `Test ${role}`, email: `${role}@istanbul.edu.tr`, role };
     const items = getNavItems(user, 'home');
-    const profileItem = items.find(i => i.label === '👤 Profilim');
-    assert.ok(profileItem, `Role ${role} must have '👤 Profilim' nav link`);
+    const profileItem = items.find(i => i.label === 'Profilim');
+    assert.ok(profileItem, `Role ${role} must have 'Profilim' nav link`);
     assert.strictEqual(profileItem.href, '/profile');
   }
 });
@@ -90,52 +94,53 @@ test('navHelper - getNavItems for Student role contains student-tailored menu la
   const items = getNavItems(studentUser, 'jobs');
   const labels = items.map(i => i.label);
 
-  assert.ok(labels.includes('Rehber & Mentorlar'));
-  assert.ok(labels.includes('👤 Profilim'));
-  assert.strictEqual(items.find(i => i.label === '👤 Profilim').href, '/profile');
-  assert.ok(labels.includes('💼 İş & Staj'));
-  assert.ok(labels.includes('📝 Başvurularım'));
+  assert.ok(labels.includes('Profilim'));
+  assert.strictEqual(items.find(i => i.label === 'Profilim').href, '/profile');
+  assert.ok(labels.includes('İş & Staj'));
+  assert.ok(labels.includes('Başvurularım'));
   assert.ok(labels.some(l => l.includes('Ayşe Yılmaz')));
-  assert.ok(labels.includes('🚪 Çıkış Yap'));
+  assert.ok(labels.includes('Çıkış Yap'));
 
-  // Students must not see admin panel
+  // Students must not see admin panel or emojis
   assert.ok(!labels.some(l => l.includes('Admin Panel')));
+  assert.ok(!labels.some(l => /[👑🎓💼📝👤🚪]/.test(l)));
 });
 
 test('navHelper - getNavItems for Employer role includes talent pool and candidate review shortcuts', () => {
   const employerUser = { id: 3, name: 'Bosphorus Tech', email: 'hr@bosphorustech.com', role: 'employer' };
-  const items = getNavItems(employerUser, 'users');
+  const items = getNavItems(employerUser, 'jobs');
   const labels = items.map(i => i.label);
 
-  assert.ok(labels.includes('Yetenek Havuzu (Alumni)'));
-  assert.ok(labels.includes('👤 Profilim'));
-  assert.strictEqual(items.find(i => i.label === '👤 Profilim').href, '/profile');
-  assert.ok(labels.includes('Job Board'));
-  assert.ok(labels.includes('📢 İlan Ver'));
-  assert.ok(labels.includes('📋 Adaylar & Başvurular'));
+  assert.ok(labels.includes('Profilim'));
+  assert.strictEqual(items.find(i => i.label === 'Profilim').href, '/profile');
+  assert.ok(labels.includes('Kariyer Olanakları'));
+  assert.ok(labels.includes('İlan Ver'));
+  assert.ok(labels.includes('Adaylar & Başvurular'));
   assert.ok(labels.some(l => l.includes('Bosphorus Tech')));
-  assert.ok(labels.includes('🚪 Çıkış Yap'));
+  assert.ok(labels.includes('Çıkış Yap'));
 
   assert.ok(!labels.some(l => l.includes('Admin Panel')));
+  assert.ok(!labels.some(l => /[👑💼📢📋👤🚪]/.test(l)));
 });
 
 test('navHelper - getNavItems for Alumni role includes profile and personal jobs/applications shortcuts', () => {
   const alumniUser = { id: 4, userId: 4, name: 'Can Demir', email: 'can@alumni.edu', role: 'alumni' };
-  const items = getNavItems(alumniUser, 'users');
+  const items = getNavItems(alumniUser, 'jobs');
   const labels = items.map(i => i.label);
 
-  assert.ok(labels.includes('Alumni Directory'));
-  assert.ok(labels.includes('👤 Profilim'));
-  assert.ok(labels.includes('💼 İlanlarım'));
-  assert.ok(labels.includes('📝 Başvurularım'));
+  assert.ok(labels.includes('Profilim'));
+  assert.ok(labels.includes('İlanlarım'));
+  assert.ok(labels.includes('Başvurularım'));
   assert.ok(labels.some(l => l.includes('Can Demir')));
-  assert.ok(labels.includes('🚪 Çıkış Yap'));
+  assert.ok(labels.includes('Çıkış Yap'));
 
-  const profileItem = items.find(i => i.label === '👤 Profilim');
+  const profileItem = items.find(i => i.label === 'Profilim');
   assert.strictEqual(profileItem.href, '/profile');
 
-  const jobsItem = items.find(i => i.label === '💼 İlanlarım');
+  const jobsItem = items.find(i => i.label === 'İlanlarım');
   assert.strictEqual(jobsItem.href, '/users/4/jobs');
+
+  assert.ok(!labels.some(l => /[👑🎓💼📝👤🚪]/.test(l)));
 });
 
 test('navHelper - renderNavLinksHtml produces accessible HTML markup and active indicator', () => {
@@ -144,21 +149,27 @@ test('navHelper - renderNavLinksHtml produces accessible HTML markup and active 
   assert.ok(html.endsWith('</ul>'));
   assert.ok(html.includes('href="/announcements" class="nav-link active"'));
   assert.ok(html.includes('href="/login"'));
+  assert.ok(!html.includes('👑'));
+  assert.ok(!html.includes('👤'));
 });
 
 test('navHelper - renderTopBarRightHtml renders login buttons for guests and user pill + logout for members', () => {
   const guestHtml = renderTopBarRightHtml(null);
   assert.ok(guestHtml.includes('/login'));
   assert.ok(guestHtml.includes('/register'));
-  assert.ok(!guestHtml.includes('🚪 Çıkış Yap'));
+  assert.ok(!guestHtml.includes('Çıkış Yap'));
+  assert.ok(!guestHtml.includes('👑'));
 
   const memberUser = { id: 5, name: 'Zeynep Kaya', email: 'zeynep@alumni.edu', role: 'alumni' };
   const memberHtml = renderTopBarRightHtml(memberUser);
   assert.ok(memberHtml.includes('Zeynep Kaya'));
   assert.ok(memberHtml.includes('Mezun'));
   assert.ok(memberHtml.includes('/profile'));
-  assert.ok(memberHtml.includes('🚪 Çıkış Yap'));
+  assert.ok(memberHtml.includes('Çıkış Yap'));
   assert.ok(memberHtml.includes('/logout'));
+  assert.ok(!memberHtml.includes('👑'));
+  assert.ok(!memberHtml.includes('👤'));
+  assert.ok(!memberHtml.includes('🚪'));
 });
 
 test('navHelper - injectDynamicNav updates navigation and top bar in HTML template strings', () => {
@@ -179,11 +190,14 @@ test('navHelper - injectDynamicNav updates navigation and top bar in HTML templa
     activePage: 'users'
   });
 
-  assert.ok(injected.includes('🛡️ Admin Panel'));
+  assert.ok(injected.includes('Admin Paneli'));
   assert.ok(injected.includes('Hakan Ural'));
-  assert.ok(injected.includes('🚪 Çıkış Yap'));
+  assert.ok(injected.includes('Çıkış Yap'));
   assert.ok(!injected.includes('OLD_TOP_BAR'));
   assert.ok(!injected.includes('Old Home'));
+  assert.ok(!injected.includes('👑'));
+  assert.ok(!injected.includes('🛡️'));
+  assert.ok(!injected.includes('🚪'));
 });
 
 test('Integration - Web requests dynamically reflect authentication state and user roles', async () => {
@@ -191,18 +205,27 @@ test('Integration - Web requests dynamically reflect authentication state and us
   const { port } = server.address();
 
   try {
-    // 1. Guest request to /users: sees Login and Register, no Admin Panel, no Logout button
-    const guestRes = await fetch(`http://127.0.0.1:${port}/users`, {
+    // 1. Guest request to /: sees Giriş Yap and Kayıt Ol, no Admin Paneli link, no Çıkış Yap link
+    const guestRes = await fetch(`http://127.0.0.1:${port}/`, {
       headers: { Accept: 'text/html' }
     });
     assert.strictEqual(guestRes.status, 200);
     const guestHtml = await guestRes.text();
-    assert.ok(guestHtml.includes('🔑 Login') || guestHtml.includes('Giriş Yap'));
-    assert.ok(guestHtml.includes('➕ Register') || guestHtml.includes('Kayıt Ol'));
-    assert.ok(!guestHtml.includes('🛡️ Admin Panel'));
-    assert.ok(!guestHtml.includes('🚪 Çıkış Yap'));
+    const guestMarkup = guestHtml.split('<script>')[0];
+    assert.ok(guestMarkup.includes('Giriş Yap'));
+    assert.ok(guestMarkup.includes('Kayıt Ol'));
+    assert.ok(!guestMarkup.includes('href="/admin"'));
+    assert.ok(!guestMarkup.includes('href="/logout"'));
 
-    // 2. Authenticated Admin request to /users: sees 🛡️ Admin Panel, 👑 icon, and 🚪 Çıkış Yap
+    // 2. Unauthenticated request to /users: redirects to /login (Admin-only alumni directory)
+    const unauthUsersRes = await fetch(`http://127.0.0.1:${port}/users`, {
+      headers: { Accept: 'text/html' },
+      redirect: 'manual'
+    });
+    assert.strictEqual(unauthUsersRes.status, 302);
+    assert.ok(unauthUsersRes.headers.get('location').includes('/login'));
+
+    // 3. Authenticated Admin request to /users: sees Admin Paneli, Çıkış Yap, and NO emojis
     const adminUser = { id: 4, name: 'Admin User', email: 'admin@istanbul.edu.tr', role: 'admin', accountStatus: 'active' };
     const adminToken = User.createSessionToken(adminUser);
 
@@ -214,11 +237,13 @@ test('Integration - Web requests dynamically reflect authentication state and us
     });
     assert.strictEqual(adminRes.status, 200);
     const adminHtml = await adminRes.text();
-    assert.ok(adminHtml.includes('🛡️ Admin Panel'));
-    assert.ok(adminHtml.includes('🚪 Çıkış Yap'));
-    assert.ok(adminHtml.includes('👑'));
+    assert.ok(adminHtml.includes('Admin Paneli'));
+    assert.ok(adminHtml.includes('Çıkış Yap'));
+    assert.ok(!adminHtml.includes('👑'));
+    assert.ok(!adminHtml.includes('🛡️'));
+    assert.ok(!adminHtml.includes('🚪'));
 
-    // 3. Authenticated Student request to /jobs: sees 💼 İş & Staj, 📝 Başvurularım, and 🎓 icon
+    // 4. Authenticated Student request to /jobs: sees İş & Staj, Başvurularım, and NO emojis
     const studentUser = { id: 2, name: 'Ayşe Yılmaz', email: 'ayse@alumni.edu', role: 'student', accountStatus: 'active' };
     const studentToken = User.createSessionToken(studentUser);
 
@@ -230,12 +255,14 @@ test('Integration - Web requests dynamically reflect authentication state and us
     });
     assert.strictEqual(studentRes.status, 200);
     const studentHtml = await studentRes.text();
-    assert.ok(studentHtml.includes('💼 İş & Staj'));
-    assert.ok(studentHtml.includes('📝 Başvurularım'));
-    assert.ok(studentHtml.includes('🚪 Çıkış Yap'));
-    assert.ok(!studentHtml.includes('🛡️ Admin Panel'));
+    assert.ok(studentHtml.includes('İş & Staj'));
+    assert.ok(studentHtml.includes('Başvurularım'));
+    assert.ok(studentHtml.includes('Çıkış Yap'));
+    assert.ok(!studentHtml.includes('Admin Paneli'));
+    assert.ok(!studentHtml.includes('👑'));
+    assert.ok(!studentHtml.includes('🎓'));
 
-    // 4. Authenticated Employer request to /jobs: sees 📢 İlan Ver, 📋 Adaylar & Başvurular, and 💼 icon
+    // 5. Authenticated Employer request to /jobs: sees İlan Ver, Adaylar & Başvurular, and NO emojis
     const employerUser = { id: 3, name: 'Tech Employer', email: 'hr@techcorp.com', role: 'employer', accountStatus: 'active' };
     const employerToken = User.createSessionToken(employerUser);
 
@@ -247,12 +274,14 @@ test('Integration - Web requests dynamically reflect authentication state and us
     });
     assert.strictEqual(employerRes.status, 200);
     const employerHtml = await employerRes.text();
-    assert.ok(employerHtml.includes('📢 İlan Ver'));
-    assert.ok(employerHtml.includes('📋 Adaylar & Başvurular'));
-    assert.ok(employerHtml.includes('🚪 Çıkış Yap'));
-    assert.ok(!employerHtml.includes('🛡️ Admin Panel'));
+    assert.ok(employerHtml.includes('İlan Ver'));
+    assert.ok(employerHtml.includes('Adaylar & Başvurular'));
+    assert.ok(employerHtml.includes('Çıkış Yap'));
+    assert.ok(!employerHtml.includes('Admin Paneli'));
+    assert.ok(!employerHtml.includes('👑'));
+    assert.ok(!employerHtml.includes('💼'));
 
-    // 5. Static landing pages contain client-side hydration logic
+    // 6. Static landing pages contain client-side hydration logic
     const indexRes = await fetch(`http://127.0.0.1:${port}/`);
     assert.strictEqual(indexRes.status, 200);
     const indexHtml = await indexRes.text();
@@ -282,7 +311,7 @@ test('User-Specific Pages - GET /profile renders dedicated personal workspace an
     assert.ok(unauthRes.headers.get('location').includes('/login'));
 
     // 2. Authenticated GET /profile renders dedicated personal profile workspace (200 OK)
-    const user = { id: 2, name: 'Ayşe Yılmaz', email: 'ayse@alumni.edu', role: 'student', department: 'Industrial Engineering', graduationYear: 2023 };
+    const user = { id: 2, name: 'Ayşe Yılmaz', email: 'ayse@alumni.edu', role: 'student', department: 'Industrial Engineering', graduationYear: 2023, accountStatus: 'active' };
     const token = User.createSessionToken(user);
 
     const authRes = await fetch(`http://127.0.0.1:${port}/profile`, {
@@ -340,15 +369,25 @@ test('User-Specific Pages - GET /profile renders dedicated personal workspace an
     assert.strictEqual(pwdRes.status, 302);
     assert.ok(pwdRes.headers.get('location').includes('passwordUpdated=1'));
 
-    // 5. User viewing directory profile /users/2 still works smoothly
-    const directoryRes = await fetch(`http://127.0.0.1:${port}/users/2`, {
+    // 5. Non-admin student viewing alumni profile /users/2 receives 403 Forbidden (Admin-Only security)
+    const studentViewRes = await fetch(`http://127.0.0.1:${port}/users/2`, {
       headers: {
         Accept: 'text/html',
         Cookie: `session=${token}`
       }
     });
-    assert.strictEqual(directoryRes.status, 200);
-    const directoryHtml = await directoryRes.text();
+    assert.strictEqual(studentViewRes.status, 403);
+
+    // 6. Admin viewing alumni profile /users/2 succeeds with 200 OK
+    const adminToken = User.createSessionToken({ id: 1, role: 'admin', accountStatus: 'active' });
+    const adminViewRes = await fetch(`http://127.0.0.1:${port}/users/2`, {
+      headers: {
+        Accept: 'text/html',
+        Cookie: `session=${adminToken}`
+      }
+    });
+    assert.strictEqual(adminViewRes.status, 200);
+    const directoryHtml = await adminViewRes.text();
     assert.ok(directoryHtml.includes('Detail View'));
   } finally {
     await new Promise((resolve) => server.close(resolve));

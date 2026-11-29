@@ -25,16 +25,16 @@ function escapeHtml(str) {
 function getRoleMeta(role) {
   switch (String(role || '').toLowerCase()) {
     case 'admin':
-      return { icon: '👑', label: 'Yönetici (Admin)', pillBg: '#FEE2E2', pillColor: '#991B1B', pillBorder: '#FECACA' };
+      return { icon: '', label: 'Yönetici (Admin)', pillBg: '#FEE2E2', pillColor: '#991B1B', pillBorder: '#FECACA' };
     case 'moderator':
-      return { icon: '⚖️', label: 'Moderatör', pillBg: '#FEF3C7', pillColor: '#92400E', pillBorder: '#FDE68A' };
+      return { icon: '', label: 'Moderatör', pillBg: '#FEF3C7', pillColor: '#92400E', pillBorder: '#FDE68A' };
     case 'employer':
-      return { icon: '💼', label: 'İşveren', pillBg: '#FAF5FF', pillColor: '#6B21A8', pillBorder: '#E9D5FF' };
+      return { icon: '', label: 'İşveren', pillBg: '#FAF5FF', pillColor: '#6B21A8', pillBorder: '#E9D5FF' };
     case 'student':
-      return { icon: '🎓', label: 'Öğrenci', pillBg: '#ECFDF5', pillColor: '#065F46', pillBorder: '#A7F3D0' };
+      return { icon: '', label: 'Öğrenci', pillBg: '#ECFDF5', pillColor: '#065F46', pillBorder: '#A7F3D0' };
     case 'alumni':
     default:
-      return { icon: '🎓', label: 'Mezun', pillBg: '#EFF6FF', pillColor: '#1E40AF', pillBorder: '#BFDBFE' };
+      return { icon: '', label: 'Mezun', pillBg: '#EFF6FF', pillColor: '#1E40AF', pillBorder: '#BFDBFE' };
   }
 }
 
@@ -55,24 +55,24 @@ function getNavItems(currentUser = null, activePage = '') {
   // 1. ADMIN PANEL (Prominently first for Admin users)
   if (role === 'admin') {
     items.push({
-      label: '🛡️ Admin Panel',
+      label: 'Admin Paneli',
       href: '/admin',
       active: normActive === 'admin',
       highlight: true
     });
   }
 
-  // 2. HOME
+  // 2. HOME (Ana Sayfa)
   items.push({
-    label: 'Home',
+    label: 'Ana Sayfa',
     href: '/',
     active: normActive === 'home' || normActive === ''
   });
 
-  // 3. ROLE-SPECIFIC DIRECTORY LINK
+  // 3. ROLE-SPECIFIC DIRECTORY LINK (Mezun Rehberi)
   if (role === 'employer') {
     items.push({
-      label: 'Yetenek Havuzu (Alumni)',
+      label: 'Yetenek Havuzu',
       href: '/users',
       active: normActive === 'users'
     });
@@ -84,82 +84,82 @@ function getNavItems(currentUser = null, activePage = '') {
     });
   } else {
     items.push({
-      label: 'Alumni Directory',
+      label: 'Mezun Rehberi',
       href: '/users',
       active: normActive === 'users'
     });
   }
 
-  // 4. DEDICATED USER PROFILE & WORKSPACE (For all authenticated users: student, alumni, employer, moderator, admin)
+  // 4. DEDICATED USER PROFILE & WORKSPACE
   if (isAuthenticated) {
     items.push({
-      label: '👤 Profilim',
+      label: 'Profilim',
       href: '/profile',
       active: normActive === 'profile' || normActive === 'me'
     });
   }
 
-  // 5. ANNOUNCEMENTS
+  // 5. ANNOUNCEMENTS (Duyurular)
   items.push({
-    label: 'Announcements',
+    label: 'Duyurular',
     href: '/announcements',
     active: normActive === 'announcements'
   });
 
-  // 6. JOBS
+  // 6. JOBS (Kariyer Olanakları)
   if (role === 'student') {
     items.push({
-      label: '💼 İş & Staj',
+      label: 'İş & Staj',
       href: '/jobs',
       active: normActive === 'jobs'
     });
   } else {
     items.push({
-      label: 'Job Board',
+      label: 'Kariyer Olanakları',
       href: '/jobs',
       active: normActive === 'jobs'
     });
   }
 
-  // 7. ROLE-SPECIFIC ACTIONS (Post Job for Employer / My Jobs for Alumni)
+  // 7. ROLE-SPECIFIC ACTIONS
   if (role === 'employer') {
     items.push({
-      label: '📢 İlan Ver',
+      label: 'İlan Ver',
       href: '/jobs#post-job-form',
       active: false
     });
     items.push({
-      label: '📋 Adaylar & Başvurular',
+      label: 'Adaylar & Başvurular',
       href: '/applications',
       active: normActive === 'applications'
     });
   } else if (role === 'alumni' && userId) {
     items.push({
-      label: '💼 İlanlarım',
+      label: 'İlanlarım',
       href: `/users/${userId}/jobs`,
       active: normActive === 'userjobs'
     });
     items.push({
-      label: '📝 Başvurularım',
+      label: 'Başvurularım',
       href: `/users/${userId}/applications`,
       active: normActive === 'applications'
     });
   } else if (role === 'student') {
     items.push({
-      label: '📝 Başvurularım',
+      label: 'Başvurularım',
       href: '/applications',
       active: normActive === 'applications'
     });
   } else if (role === 'admin' || role === 'moderator') {
     items.push({
-      label: 'Applications',
+      label: 'Başvuru Süreçleri',
       href: '/applications',
       active: normActive === 'applications'
     });
   } else {
     // Guest
     items.push({
-      label: 'Applications',
+      label: 'Başvuru Süreçleri',
       href: '/applications',
       active: normActive === 'applications'
     });
@@ -168,12 +168,12 @@ function getNavItems(currentUser = null, activePage = '') {
   // 8. AUTHENTICATION CONTROLS
   if (!isAuthenticated) {
     items.push({
-      label: '➕ Register',
+      label: 'Kayıt Ol',
       href: '/register',
       active: normActive === 'register'
     });
     items.push({
-      label: '🔑 Login',
+      label: 'Giriş Yap',
       href: '/login',
       active: normActive === 'login',
       isButton: true
@@ -181,9 +181,9 @@ function getNavItems(currentUser = null, activePage = '') {
   } else {
     // Authenticated User Identity Pill
     const meta = getRoleMeta(role);
-    const displayName = currentUser.name || currentUser.email || 'Member';
+    const displayName = currentUser.name || currentUser.email || 'Üye';
     items.push({
-      label: `${meta.icon} ${escapeHtml(displayName)}`,
+      label: escapeHtml(displayName),
       subLabel: meta.label,
       href: '/profile',
       isPill: true,
@@ -192,7 +192,7 @@ function getNavItems(currentUser = null, activePage = '') {
 
     // Logout Action
     items.push({
-      label: '🚪 Çıkış Yap',
+      label: 'Çıkış Yap',
       href: '/logout',
       isLogout: true
     });
@@ -213,7 +213,6 @@ function renderNavLinksHtml(currentUser = null, activePage = '') {
       return `
         <li style="margin-top:6px; margin-bottom:4px;">
           <a href="/profile" class="nav-link user-pill-link" style="text-decoration:none; padding:8px 12px; background:var(--surface-input,#F5F7FA); border:1px solid var(--border-subtle,#E5E7EB); border-radius:8px; display:flex; align-items:center; gap:8px;">
-            <span style="font-size:1.1rem;">${roleMeta.icon}</span>
             <div style="display:flex; flex-direction:column; line-height:1.2; overflow:hidden;">
               <span style="font-size:0.82rem; font-weight:700; color:var(--text-primary,#1E293B); text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">${item.label}</span>
               <span style="font-size:0.7rem; font-weight:600; color:var(--text-muted,#64748B);">${item.subLabel}</span>
@@ -261,27 +260,27 @@ function renderTopBarRightHtml(currentUser = null) {
   if (isAuthenticated) {
     let roleAction = '';
     if (role === 'admin') {
-      roleAction = '<a href="/admin" style="color:#D97706; font-weight:700; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); font-size:0.8rem;">🛡️ Admin Paneli &rarr;</a>';
+      roleAction = '<a href="/admin" style="color:#D97706; font-weight:700; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); font-size:0.8rem;">Admin Paneli &rarr;</a>';
     } else if (role === 'employer') {
-      roleAction = '<a href="/jobs#post-job-form" style="color:#7C3AED; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.2); font-size:0.8rem;">📢 İlan Ver &rarr;</a>';
+      roleAction = '<a href="/jobs#post-job-form" style="color:#7C3AED; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.2); font-size:0.8rem;">İlan Ver &rarr;</a>';
     } else if (role === 'student') {
-      roleAction = '<a href="/applications" style="color:#059669; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(5,150,105,0.08); border:1px solid rgba(5,150,105,0.2); font-size:0.8rem;">📝 Başvurularım &rarr;</a>';
+      roleAction = '<a href="/applications" style="color:#059669; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(5,150,105,0.08); border:1px solid rgba(5,150,105,0.2); font-size:0.8rem;">Başvurularım &rarr;</a>';
     }
 
-    const profileLink = '<a href="/profile" style="color:#1D8CF8; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(29,140,248,0.08); font-size:0.8rem;">👤 Profilim &rarr;</a>';
+    const profileLink = '<a href="/profile" style="color:#1D8CF8; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(29,140,248,0.08); font-size:0.8rem;">Profilim &rarr;</a>';
 
     return `
       <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:8px;">
         ${iuHeritageBadge}
         <span style="color:#E2E8F0;">|</span>
         <span style="color:var(--text-regular,#334155); font-weight:600; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
-          ${meta.icon} Hoş geldiniz, <strong>${displayName}</strong>
+          Hoş geldiniz, <strong>${displayName}</strong>
           <span style="background:${meta.pillBg}; color:${meta.pillColor}; border:1px solid ${meta.pillBorder}; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">${meta.label}</span>
         </span>
         <span style="color:#E2E8F0;">|</span>
         ${roleAction}
         ${profileLink}
-        <a href="/logout" style="color:#DC2626; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:#FEE2E2; border:1px solid #FECACA; font-size:0.8rem;">🚪 Çıkış Yap</a>
+        <a href="/logout" style="color:#DC2626; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:#FEE2E2; border:1px solid #FECACA; font-size:0.8rem;">Çıkış Yap</a>
       </div>
     `;
   }
@@ -290,8 +289,8 @@ function renderTopBarRightHtml(currentUser = null) {
     <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:10px;">
       ${iuHeritageBadge}
       <span style="color:#E2E8F0;">|</span>
-      <a href="/login" style="color:var(--text-regular,#334155); text-decoration:none; font-weight:600; font-size:0.82rem; padding:5px 12px; border-radius:6px; border:1px solid var(--border-subtle,#CBD5E1); background:var(--surface-card,#FFFFFF);">🔑 Giriş Yap (Login)</a>
-      <a href="/register" style="color:#1E293B; text-decoration:none; font-weight:700; font-size:0.82rem; padding:6px 14px; border-radius:6px; background:#F5B800; border:1px solid #E5A800; box-shadow:0 1px 2px rgba(245,184,0,0.25);">➕ Kayıt Ol (Register)</a>
+      <a href="/login" style="color:var(--text-regular,#334155); text-decoration:none; font-weight:600; font-size:0.82rem; padding:5px 12px; border-radius:6px; border:1px solid var(--border-subtle,#CBD5E1); background:var(--surface-card,#FFFFFF);">Giriş Yap</a>
+      <a href="/register" style="color:#1E293B; text-decoration:none; font-weight:700; font-size:0.82rem; padding:6px 14px; border-radius:6px; background:#F5B800; border:1px solid #E5A800; box-shadow:0 1px 2px rgba(245,184,0,0.25);">Kayıt Ol</a>
       <span style="color:#E2E8F0;">|</span>
       <a href="/api/swagger" target="_blank" rel="noopener" style="color:var(--text-muted,#64748B); text-decoration:none; font-size:0.8rem; font-weight:500;">Swagger API &rarr;</a>
     </div>

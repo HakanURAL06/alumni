@@ -163,22 +163,22 @@
             </div>
 
             <div class="spec-card">
-              <h3>🔐 Kurumsal Kimlik &amp; RBAC</h3>
+              <h3>Kurumsal Kimlik &amp; RBAC</h3>
               <p>Rol bazlı erişim denetimi (Öğrenci, Mezun, İşveren, Moderatör, Admin) ile dinamik menü yönetimi, PBKDF2 SHA-512 şifreleme ve kriptografik oturum güvenliği.</p>
             </div>
 
             <div class="spec-card">
-              <h3>💼 Kariyer &amp; ATS Entegrasyonu</h3>
+              <h3>Kariyer &amp; ATS Entegrasyonu</h3>
               <p>Mezunların doğrudan iş ve staj ilanı yayınlayabildiği, öğrencilerin alumni profilleriyle anında başvurabildiği tam entegre Aday Takip Sistemi (ATS).</p>
             </div>
 
             <div class="spec-card">
-              <h3>⚡ OpenAPI &amp; Swagger Entegrasyonu</h3>
+              <h3>OpenAPI &amp; Swagger Entegrasyonu</h3>
               <p>Tüm platform kaynakları (Kullanıcılar, İlanlar, Duyurular, Başvurular) için RFC uyumlu RESTful JSON uç noktaları ve Swagger arayüzü.</p>
             </div>
 
             <div class="spec-card">
-              <h3>🛡️ 404 &amp; 500 Guardian Güvenlik</h3>
+              <h3>404 &amp; 500 Guardian Güvenlik</h3>
               <p>Güçlendirilmiş hata yakalama ve tanı hattı: XSS korumalı tanı ekranları, olay kimliği (Incident ID) ve otomatik yönlendirme önerileri.</p>
             </div>
           </div>
@@ -224,24 +224,24 @@
 
         const role = String(user.role || 'alumni').toLowerCase();
         const roleMeta = {
-          admin: { icon: '👑', label: 'Admin', pillBg: '#FEE2E2', pillColor: '#991B1B', border: '#FECACA' },
-          moderator: { icon: '⚖️', label: 'Moderatör', pillBg: '#FEF3C7', pillColor: '#92400E', border: '#FDE68A' },
-          employer: { icon: '💼', label: 'İşveren', pillBg: '#FAF5FF', pillColor: '#6B21A8', border: '#E9D5FF' },
-          student: { icon: '🎓', label: 'Öğrenci', pillBg: '#ECFDF5', pillColor: '#065F46', border: '#A7F3D0' },
-          alumni: { icon: '🎓', label: 'Mezun', pillBg: '#EFF6FF', pillColor: '#1E40AF', border: '#BFDBFE' }
-        }[role] || { icon: '🎓', label: 'Mezun', pillBg: '#EFF6FF', pillColor: '#1E40AF', border: '#BFDBFE' };
+          admin: { icon: '', label: 'Yönetici (Admin)', pillBg: '#FEE2E2', pillColor: '#991B1B', border: '#FECACA' },
+          moderator: { icon: '', label: 'Moderatör', pillBg: '#FEF3C7', pillColor: '#92400E', border: '#FDE68A' },
+          employer: { icon: '', label: 'İşveren', pillBg: '#FAF5FF', pillColor: '#6B21A8', border: '#E9D5FF' },
+          student: { icon: '', label: 'Öğrenci', pillBg: '#ECFDF5', pillColor: '#065F46', border: '#A7F3D0' },
+          alumni: { icon: '', label: 'Mezun', pillBg: '#EFF6FF', pillColor: '#1E40AF', border: '#BFDBFE' }
+        }[role] || { icon: '', label: 'Mezun', pillBg: '#EFF6FF', pillColor: '#1E40AF', border: '#BFDBFE' };
 
         const topBarRight = document.querySelector('.top-bar-right');
         if (topBarRight) {
           topBarRight.innerHTML = `
             <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:8px;">
               <span style="color:#334155; font-weight:600; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
-                ${roleMeta.icon} Hoş geldiniz, <strong>${user.name || user.email}</strong>
+                Hoş geldiniz, <strong>${user.name || user.email}</strong>
                 <span style="background:${roleMeta.pillBg}; color:${roleMeta.pillColor}; border:1px solid ${roleMeta.border}; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">${roleMeta.label}</span>
               </span>
               <span style="color:#E2E8F0;">|</span>
-              <a href="/profile" style="color:#1D8CF8; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(29,140,248,0.08); font-size:0.8rem;">👤 Profilim &rarr;</a>
-              <a href="/logout" style="color:#DC2626; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:#FEE2E2; border:1px solid #FECACA; font-size:0.8rem;">🚪 Çıkış Yap</a>
+              <a href="/profile" style="color:#1D8CF8; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(29,140,248,0.08); font-size:0.8rem;">Profilim &rarr;</a>
+              <a href="/logout" style="color:#DC2626; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:#FEE2E2; border:1px solid #FECACA; font-size:0.8rem;">Çıkış Yap</a>
             </div>
           `;
         }
@@ -250,16 +250,18 @@
         if (navList) {
           let lis = '';
           if (role === 'admin') {
-            lis += '<li><a href="/admin" class="nav-link" style="color:#D97706; font-weight:700; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:8px;">🛡️ Admin Panel</a></li>';
+            lis += '<li><a href="/admin" class="nav-link" style="color:#D97706; font-weight:700; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:8px;">Admin Paneli</a></li>';
+            lis += '<li><a href="/" class="nav-link">Ana Sayfa</a></li>';
+            lis += '<li><a href="/users" class="nav-link">Mezun Rehberi</a></li>';
+          } else {
+            lis += '<li><a href="/" class="nav-link">Ana Sayfa</a></li>';
           }
-          lis += '<li><a href="/" class="nav-link">Ana Sayfa</a></li>';
-          lis += '<li><a href="/users" class="nav-link">Mezun Rehberi</a></li>';
+          lis += '<li><a href="/profile" class="nav-link">Profilim</a></li>';
+          lis += '<li><a href="/announcements" class="nav-link">Duyurular</a></li>';
           lis += '<li><a href="/jobs" class="nav-link">Kariyer Olanakları</a></li>';
           lis += '<li><a href="/applications" class="nav-link">Başvuru Süreçleri</a></li>';
-          lis += '<li><a href="/announcements" class="nav-link">Duyurular</a></li>';
           lis += '<li><a href="/about" class="nav-link active">Hakkında</a></li>';
-          lis += '<li><a href="/profile" class="nav-link">👤 Profilim</a></li>';
-          lis += '<li><a href="/logout" class="nav-link" style="color:#DC2626; font-weight:700;">🚪 Çıkış Yap</a></li>';
+          lis += '<li><a href="/logout" class="nav-link" style="color:#DC2626; font-weight:700;">Çıkış Yap</a></li>';
           lis += '<li><a href="/api/swagger" target="_blank" rel="noopener" class="nav-link" style="color:var(--iu-primary); font-weight:700;">Swagger API</a></li>';
           navList.innerHTML = lis;
         }

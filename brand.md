@@ -144,9 +144,11 @@ The Istanbul University Alumni Tracking System communicates with a formal, autho
 | **Error Handling** | Helpful, diagnostic, solution-oriented | Cryptic stack traces, dead-ends | *"No page matched '/usres'. Did you mean '/users'?"* |
 
 ### Formal Government Portal Tone Principles:
-1. **Emoji-Free User Interface:** All casual emojis (e.g., 🎓, 👑, 💼, 📢, 📝, ⚡, 🔍) have been removed from user-facing screens, buttons, navigation pills, and headings. Visual clarity is provided through clean typography, precise vector SVGs, and consistent structural badges.
-2. **Official Nomenclature:** Standardized terminology aligned with the Higher Education Council (YÖK) and Istanbul University Rectorate standards (*Öğrenci İşleri Daire Başkanlığı*, *Mezunlar Koordinatörlüğü*).
-3. **Institutional Dignity:** All instructions, button titles, and field placeholders are phrased respectfully, clearly, and concisely in both Turkish and English.
+1. **Emoji-Free User Interface:** All casual emojis (e.g., 🎓, 👑, 💼, 📢, 📝, ⚡, 🔍, 👤, 🛡️, 🚪) have been completely removed from user-facing screens, buttons, navigation pills, and headings. Visual clarity is provided through clean typography, precise vector SVGs, and consistent structural badges.
+2. **Official Turkish Language Standard (Resmi Türkçe Dil Standardı):** The entire user interface, navigation items, buttons, form fields, and messages are rendered in fluent, grammatically flawless Turkish, reserving English purely for essential technical specifications or standard acronyms (e.g., ATS, OpenAPI, Swagger API) in parenthetical subtitles.
+3. **Admin-Only Alumni Directory Governance (Mezun Veri Güvenliği):** To safeguard graduate privacy and prevent unauthorized data deletion or snooping, viewing alumni profiles and executing CRUD mutations are restricted exclusively to administrators (`requireRole('admin')`), rendering institutional 403 access denial screens to unauthorized actors.
+4. **Official Nomenclature:** Standardized terminology aligned with the Higher Education Council (YÖK) and Istanbul University Rectorate standards (*Öğrenci İşleri Daire Başkanlığı*, *Mezunlar Koordinatörlüğü*).
+5. **Institutional Dignity:** All instructions, button titles, and field placeholders are phrased respectfully, clearly, and concisely in official state university standards.
 
 ---
 

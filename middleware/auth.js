@@ -146,23 +146,25 @@ function requireRole(...roles) {
     if (wantsHtml(req)) {
       return res.status(403).send(`
         <!DOCTYPE html>
-        <html lang="en">
+        <html lang="tr">
         <head>
           <meta charset="UTF-8">
-          <title>403 Forbidden — Istanbul University Alumni Portal</title>
+          <title>403 Yetkisiz Erişim — İstanbul Üniversitesi Mezun Takip Sistemi</title>
+          <link rel="stylesheet" href="/css/portal.css">
           <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
-            .card { background: #1e293b; border: 1px solid #334155; border-top: 4px solid #ef4444; border-radius: 12px; padding: 36px; max-width: 520px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.4); text-align: center; }
-            h1 { font-size: 1.8rem; margin: 0 0 12px; color: #f87171; }
-            p { color: #cbd5e1; font-size: 0.95rem; line-height: 1.5; margin-bottom: 24px; }
-            .btn { display: inline-block; background: #2563eb; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #F4F6F9; color: #1E293B; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; }
+            .access-denied-card { background: #FFFFFF; border: 1px solid #E5E7EB; border-top: 4px solid #F5B800; border-radius: 12px; padding: 36px 40px; max-width: 540px; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.06); text-align: center; }
+            h1 { font-size: 1.6rem; margin: 0 0 12px; color: #DC2626; font-weight: 800; }
+            p { color: #334155; font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px; }
+            .btn-home { display: inline-flex; align-items: center; justify-content: center; background: #1D8CF8; color: #FFFFFF; padding: 10px 22px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+            .btn-home:hover { background: #0F7AE5; }
           </style>
         </head>
         <body>
-          <div class="card">
-            <h1>⛔ 403 Forbidden</h1>
-            <p>Your account role (<strong>${userRole || 'member'}</strong>) does not have sufficient permission to access this resource. Required role: <strong>${allowedRoles.join(', ')}</strong>.</p>
-            <a href="/users" class="btn">← Return to Alumni Directory</a>
+          <div class="access-denied-card">
+            <h1>403 Yetkisiz Erişim</h1>
+            <p>Bu alana erişim yetkiniz bulunmamaktadır. Mezunları listeleme, ekleme, düzenleme ve silme işlemleri yalnızca <strong>Sistem Yöneticisi (Admin)</strong> yetkisine sahip kullanıcılar tarafından gerçekleştirilebilir.</p>
+            <a href="/" class="btn-home">Ana Sayfaya Dön</a>
           </div>
         </body>
         </html>
