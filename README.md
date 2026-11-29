@@ -98,23 +98,16 @@ A comprehensive, production-grade UI design specification modeled on the corpora
 
 ### Key Highlights Covered in `design.md`:
 1. **İÜ AKSİS & ÖYS Visual Identity:** Clean corporate architecture featuring the official Istanbul University vector seal emblem ([`public/images/iu-logo.png`](./public/images/iu-logo.png)), 1453 founding heritage, and high data-ink layout standards.
-2. **Dark & Light Mode Theme Support (`public/css/portal.css` & `public/js/portal.js`):**
-   - **Light Mode (`[data-theme="light"]`):** Fresh corporate white card surfaces (`#FFFFFF`), cool gray canvas (`#F4F6F9`), soft gray inputs (`#F5F7FA`), and dark anthracite headings (`#1E293B`).
-   - **Dark Mode (`[data-theme="dark"]`):** High-contrast obsidian canvas (`#0B0F19`), deep slate cards (`#151D2C`), dark inputs (`#0F172A`), structural borders (`#243044`), and legible light typography (`#F8FAFC`, `#CBD5E1`).
-   - **Zero-Flicker Pre-render Bootstrap:** Immediate script execution in `<head>` inspecting `localStorage.getItem('alumni_theme')` and OS color scheme before initial paint.
-3. **Bilingual Internationalization Engine (TR / EN):**
-   - **Dynamic Bidirectional Switching:** Seamless toggle between Turkish (*Türkçe*) and English (*EN*) without page reloads.
-   - **Deep Input & View Coverage:** Translates page titles, descriptions, navigation links, KPI cards, form labels, input placeholders (`ph.fullname`, `ph.email`, `ph.password`, `ph.department`, `ph.title`, `ph.company`, search inputs), select options, table headers, and action buttons (`Kaydet`/`Save`, `Güncelle`/`Update`, `Giriş Yap`/`Sign In`, `Kayıt Ol`/`Register`, `Oturumu Kapat`/`Sign Out`).
-   - **Persistence:** Saved in `localStorage.getItem('alumni_lang')` across sessions.
-4. **Top-Right Header Quick Tools:**
-   - **Minimalist SVG Controls:** Positioned discretely on the top-right header:
-     - `#langToggleBtn`: Vector Globe icon + `TR`/`EN` pill badge for 1-click language toggling.
-     - `#themeToggleBtn`: Vector Sun / Moon icon with smooth rotational animation for 1-click dark/light switching.
-5. **Formal Government Portal Tone (T.C. Devlet Standardı):**
-   - **Zero Informal Emojis:** Completely purged casual emojis (🎓, 👑, 💼, 📢, 📝, ⚡, 🔍, etc.) across all production user-facing interfaces, replaced by crisp vector SVGs and clean typography.
-   - **Dignified Institutional Copy:** Standardized, respectful, and authoritative phrasing aligned with Istanbul University Rectorate and AKSİS/ÖYS standards.
-6. **Corporate Design Tokens (`public/css/portal.css`):**
-   - **Primary Brand Accent:** Corporate Blue (`#1D8CF8` / `#0F7AE5`) for active navigation, active tabs, and primary action buttons.
+2. **Official Istanbul University Gold Accent System (`#F5B800`):**
+   - **Signature Emblem Yellow:** Modeled directly after the golden yellow outer ring of the official Istanbul University seal (`#F5B800`).
+   - **Applied Touchpoints:** 3.5px solid gold top borders on both Sidebar and Top Header, golden ring framing the seal emblem (`#FDE68A`), gold indicator for active sidebar navigation links and active tabs, gold registration/action buttons (`.btn-gold`), and 1453 institutional heritage badges.
+3. **Institutional Top Header Bar (`.app-header`):**
+   - Clean white bar with thin bottom border, mobile hamburger toggle, current page title, authenticated user role badge, logout action, and prestigious `T.C. İÜ • 1453` golden heritage seal badge (`.portal-badge-1453`).
+4. **Formal Government Portal Tone (T.C. Devlet Standardı):**
+   - **Zero Informal Emojis:** Completely purged casual internet emojis across all production user-facing interfaces, replaced by crisp vector SVGs and clean typography.
+   - **Dignified Institutional Copy:** Standardized, respectful, and authoritative phrasing in the official state language (Türkçe), fully aligned with Istanbul University Rectorate and AKSİS/ÖYS standards.
+5. **Corporate Design Tokens (`public/css/portal.css`):**
+   - **Primary Brand Accent:** Corporate Blue (`#1D8CF8` / `#0F7AE5`) and IU Heritage Gold (`#F5B800` / `#FEF3C7` / `#92400E`).
    - **Surfaces & Canvas:** Cool light gray canvas (`#F4F6F9`), pure white card surfaces (`#FFFFFF`), and soft gray input backgrounds (`#F5F7FA`).
    - **Typography Palette:** Dark anthracite headings (`#1E293B`), readable body copy (`#334155`), and muted metadata (`#64748B`).
    - **Balanced Accents:** Emerald Green (`#2E7D32`), Golden Amber (`#F59E0B`), Royal Purple (`#7C3AED`), Deep Navy (`#1E293B`), Crimson Red (`#DC2626`), Sky Blue (`#0284C7`), and Coral Pink (`#F88379`).

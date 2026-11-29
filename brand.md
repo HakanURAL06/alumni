@@ -158,21 +158,16 @@ The front-end design system reflects the official corporate, fresh, and modern d
 - **Official Emblem (`/images/iu-logo.png`):** Scalable vector seal featuring the historical founding year (**1453**), the iconic Beyazıt campus entrance gate arch, and gold & deep navy academic accents.
 - **Sidebar Brand Header:** Prominently placed in the upper-left sidebar with the official emblem and uppercase institutional title: `"İSTANBUL ÜNİVERSİTESİ - Mezun Takip Sistemi"`.
 
-### Dark / Light Mode Theme System
-The platform features native, high-performance dark and light themes controlled via CSS custom properties and the `data-theme` attribute on `<html>`:
-- **Light Theme (`[data-theme="light"]`):** Fresh, corporate white surfaces (`#FFFFFF`), cool gray canvas (`#F4F6F9`), soft gray inputs (`#F5F7FA`), and anthracite text (`#1E293B`).
-- **Dark Theme (`[data-theme="dark"]`):** Deep obsidian canvas (`#0B0F19`), rich dark slate card surfaces (`#151D2C`), input surfaces (`#0F172A`), high-contrast borders (`#243044`), and legible light typography (`#F8FAFC`, `#CBD5E1`).
-- **Zero-Flicker Pre-render Bootstrap:** An inline script in the `<head>` of every view executes before CSS parsing, retrieving the user's preference from `localStorage.getItem('alumni_theme')` or system `prefers-color-scheme`, preventing flash-of-light-theme.
+### Istanbul University Emblem Yellow & Gold Accent System (1453 Heritage)
+The platform prominently incorporates the signature golden yellow of the official Istanbul University seal emblem (`/images/iu-logo.png`):
+- **Header & Sidebar Gold Stripe:** A distinct 3.5px solid gold top border (`#F5B800`) crowning the fixed sidebar and top header bar.
+- **Emblem Frame:** The IU seal in the brand header is highlighted with a delicate gold ring (`box-shadow: 0 0 0 2px #FDE68A`).
+- **Sidebar Active Indicator & Subtitle:** Active navigation items feature a warm gold background tint (`#FFFBEB`) and gold indicator border (`#F5B800`). The institutional subtitle is rendered in rich gold amber (`#B45309`).
+- **Tab Indicators & CTAs:** Active tab navigation underlines and primary registration action buttons (`.btn-gold`) utilize the authentic university gold (`#F5B800`).
+- **1453 Heritage Badges:** Prominent `T.C. İÜ • 1453` badges in the top utility bar and hero cards are styled in rich gold (`#FEF3C7` / `#92400E`).
 
-### Bilingual Internationalization Engine (TR / EN)
-An integrated client-side internationalization engine (`public/js/portal.js`) provides seamless, real-time language toggling between **Türkçe** and **English**:
-- **Comprehensive Coverage:** Translates page headings, breadcrumbs, descriptions, navigation menus, KPI cards, form labels, input placeholders (`ph.fullname`, `ph.email`, `ph.password`, `ph.department`, `ph.title`, `ph.company`, `ph.search_general`, `ph.search_jobs`, `ph.search_announcements`, `ph.search_applications`), select options, table headers, status pills, and action buttons (`Kaydet`/`Save`, `Güncelle`/`Update`, `Giriş Yap`/`Sign In`, `Kayıt Ol`/`Register`, `Oturumu Kapat`/`Sign Out`).
-- **State Persistence:** User language selection is persisted in `localStorage.getItem('alumni_lang')` and automatically applied across all page loads.
-
-### Top-Right Header Quick Tools
-In accordance with modern portal design standards, two minimalist, non-intrusive tool buttons are placed on the top-right header:
-1. **Language Switcher (`#langToggleBtn`):** Clean vector Globe SVG with a simple `TR` or `EN` pill badge. Clicking toggles instantly between Turkish and English without page reload.
-2. **Theme Switcher (`#themeToggleBtn`):** Minimal vector Sun / Moon SVG that dynamically transforms and toggles between Light and Dark mode.
+### Official State University Linguistic Standard
+In accordance with public institution portal guidelines, the application operates strictly in the official language (**Türkçe**), maintaining a dignified, emoji-free, professional institutional tone across all views, forms, badges, and notifications.
 
 ### Corporate Color Palette
 

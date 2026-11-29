@@ -97,9 +97,17 @@ All visual tokens are defined as CSS Custom Properties in `:root` and overridden
 | `--text-regular` | `#334155` | `#CBD5E1` | Standard body prose and form labels |
 | `--text-muted` | `#64748B` | `#94A3B8` | Secondary metadata, dates, breadcrumbs |
 | `--iu-green` | `#2E7D32` | `#2E7D32` | Career listings, success indicators |
-| `--iu-orange` | `#F59E0B` | `#F59E0B` | Announcements, events, warning alerts |
-| `--iu-purple` | `#7C3AED` | `#7C3AED` | ATS candidate applications, academic tools |
-| `--iu-red` | `#DC2626` | `#DC2626` | Delete actions, session logout, error badges |
+| Token | Hex Value (Light) | Role & Usage |
+| :--- | :--- | :--- |
+| `--iu-primary` | `#1D8CF8` | Primary active tabs, action buttons |
+| `--iu-gold` | `#F5B800` | Official IU seal gold: Header stripe, active nav, primary CTAs |
+| `--iu-gold-dark` | `#B45309` | High-contrast gold text, subtitle accent |
+| `--iu-gold-subtle` | `#FFFBEB` | Active sidebar nav background, soft gold canvas |
+| `--iu-gold-badge` | `#FEF3C7` | 1453 Heritage badges, status pill backgrounds |
+| `--iu-green` | `#2E7D32` | Verified career listings, active opportunities |
+| `--iu-orange` | `#F59E0B` | Announcements, events, warning alerts |
+| `--iu-purple` | `#7C3AED` | ATS candidate applications, academic tools |
+| `--iu-red` | `#DC2626` | Delete actions, session logout, error badges |
 
 ### 2.2 Typography Hierarchy & Scale
 
@@ -113,47 +121,34 @@ All visual tokens are defined as CSS Custom Properties in `:root` and overridden
 ## 3. Page Skeleton & Layout Architecture
 
 ### 3.1 Collapsible Left Sidebar (`#appSidebar`)
+- **Top Accent Stripe:** `3.5px solid var(--iu-gold)` matching the official university seal.
 - **Background & Border:** `var(--surface-card)` with a subtle right border `var(--border-subtle)`.
-- **Brand Header:** Official Istanbul University circular seal (`/images/iu-logo.png`) paired with "İSTANBUL ÜNİVERSİTESİ" and "Mezun Takip Sistemi".
-- **Navigation:** Vertical navigation links styled with formal corporate blue active state.
+- **Brand Header:** Official Istanbul University circular seal (`/images/iu-logo.png`) framed with a delicate gold ring (`box-shadow: 0 0 0 2px var(--iu-gold-border)`), paired with "İSTANBUL ÜNİVERSİTESİ" and "Mezun Takip Sistemi".
+- **Navigation:** Vertical navigation links with gold-accented active state (`border-left: 3.5px solid var(--iu-gold); background: var(--iu-gold-subtle);`).
 
-### 3.2 Top Header Bar with Quick Switchers (`.app-header`)
+### 3.2 Top Header Bar (`.app-header`)
+- **Top Accent Stripe:** `3.5px solid var(--iu-gold)` creating a prestigious institutional banner.
 - **Left Section:** Mobile hamburger button (`#sidebarToggleBtn`) with clean SVG lines, current page title, and contextual breadcrumb.
-- **Right Section (`.portal-header-tools`):**
-  - **Language Switcher (`#langToggleBtn`):** Minimalist SVG globe icon with language badge (`TR` / `EN`). Toggles all page text, labels, and input placeholders.
-  - **Theme Switcher (`#themeToggleBtn`):** Minimalist SVG Moon icon in light mode, SVG Sun icon in dark mode. Toggles instant dark/light themes.
-  - **User Pill & Action Controls:** Role badge, user name, quick profile link, and official sign-out button.
+- **Right Section:**
+  - **1453 Heritage Badge (`.portal-badge-1453`):** Official institutional seal pill (`T.C. İÜ • 1453`) in rich gold (`#FEF3C7` / `#92400E`).
+  - **User Pill & Action Controls:** Role badge, user name, quick profile link, gold registration CTA (`.btn-gold`), and official sign-out button.
 
 ---
 
 ## 4. Component Architecture & Specifications
 
-### 4.8 Dark & Light Mode Theme Engine (`portal.js` & `portal.css`)
-- **Persistence:** Stored in `localStorage.getItem('alumni_theme')`.
-- **Zero-Flicker Pre-Render Script:** Embedded in the `<head>` of all pages to apply `data-theme="dark"` before the DOM paints:
-  ```html
-  <script>
-    (function(){
-      var t=localStorage.getItem("alumni_theme");
-      if(t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)){
-        document.documentElement.setAttribute("data-theme","dark");
-      }
-    })();
-  </script>
-  ```
-- **Live Switching:** Instantly swaps all CSS Custom Properties without page reloads.
+### 4.8 Istanbul University Gold Accent System
+- **Signature IU Yellow:** Modeled directly after the outer ring of the official Istanbul University emblem (`#F5B800`).
+- **Applied Touchpoints:**
+  - `3.5px` solid gold top border on Header and Sidebar.
+  - Active sidebar navigation link indicator and background.
+  - Active tab underline indicator (`.tab-btn.active::after`).
+  - Hero card top border and badge on landing screens.
+  - Primary registration and action buttons (`.btn-gold`).
 
-### 4.9 Bilingual Internationalization Engine (TR / EN i18n)
-- **Central Dictionary:** Centralized in [`public/js/portal.js`](./public/js/portal.js) with 100+ translation mappings covering:
-  - Input placeholders (search fields, names, emails, passwords, student IDs, titles, descriptions, URLs).
-  - Form field labels and hints.
-  - Action buttons (`Kaydet` / `Save`, `Güncelle` / `Update`, `Giriş Yap` / `Sign In`, etc.).
-  - Navigation menus, dashboard cards, table column headers, and system alerts.
-- **Persistence:** Stored in `localStorage.getItem('alumni_lang')` and reflected on `document.documentElement.setAttribute('lang', lang)`.
-
-### 4.10 Official Government & University Tone (Emoji-Free Standard)
+### 4.9 Official Government & University Tone (Emoji-Free Standard)
 - All informal emojis (`🎓`, `👑`, `💼`, `📢`, `📝`, `⚡`, `🔍`, `✨`, `🔑`, `🌟`, `🍪`, `🚪`, `📥`, `📨`, `📊`, `🎯`, `💰`, `⏳`, `🏢`, `👤`, `🔖`, `🏛`, `🤝`, `📚`) have been eliminated from visible templates.
-- Replaced with crisp, minimalist vector SVG icons and dignified, formal Republic of Türkiye university terminology.
+- Replaced with crisp, minimalist vector SVG icons and dignified, formal Republic of Türkiye university terminology in the official state language (Türkçe).
 
 ---
 

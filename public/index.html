@@ -6,14 +6,6 @@
   <title>Alumni Tracking System — Istanbul University Portal</title>
   <meta name="description" content="Official Istanbul University Alumni Tracking System portal (live portal and temporary home page) for graduate networking, verified campus announcements, career opportunities, and job application tracking.">
   <link rel="stylesheet" href="/css/portal.css">
-  <script>
-    (function(){
-      var t=localStorage.getItem("alumni_theme");
-      if(t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)){
-        document.documentElement.setAttribute("data-theme","dark");
-      }
-    })();
-  </script>
 
   <style>
     .portal-hero {
@@ -25,6 +17,7 @@
       box-shadow: var(--shadow-md);
       position: relative;
       overflow: hidden;
+      border-top: 4px solid var(--iu-gold, #F5B800);
     }
     .portal-hero::after {
       content: "";
@@ -33,7 +26,7 @@
       bottom: -40px;
       width: 240px;
       height: 240px;
-      background: radial-gradient(circle, rgba(29, 140, 248, 0.25) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(245, 184, 0, 0.25) 0%, transparent 70%);
       border-radius: 50%;
       pointer-events: none;
     }
@@ -41,9 +34,9 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(29, 140, 248, 0.18);
-      border: 1px solid rgba(29, 140, 248, 0.35);
-      color: #93c5fd;
+      background: rgba(245, 184, 0, 0.18);
+      border: 1px solid rgba(245, 184, 0, 0.4);
+      color: #FCD34D;
       padding: 4px 12px;
       border-radius: var(--radius-full);
       font-size: 0.8rem;
@@ -139,20 +132,10 @@
         </div>
         <div class="header-right top-bar-right">
           <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div class="portal-header-tools">
-            <button type="button" id="langToggleBtn" class="portal-tool-btn" aria-label="Dili Değiştir / Switch Language" title="Türkçe / English">
-              <svg class="portal-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-              <span id="langIndicator" class="portal-tool-badge">EN</span>
-            </button>
-            <button type="button" id="themeToggleBtn" class="portal-tool-btn" aria-label="Temayı Değiştir / Toggle Theme" title="Koyu / Aydınlık Tema">
-              <svg id="themeIconMoon" class="portal-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-              <svg id="themeIconSun" class="portal-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-            </button>
-          </div>
-          <span style="color:var(--border-subtle);">|</span>
-
+            <span class="portal-badge-1453" style="background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; padding:3px 10px; border-radius:999px; font-size:0.75rem; font-weight:750; letter-spacing:0.02em; display:inline-flex; align-items:center; gap:5px;"><span style="width:7px; height:7px; background:#F5B800; border-radius:50%; display:inline-block;"></span>T.C. İÜ • 1453</span>
+            <span style="color:var(--border-subtle);">|</span>
             <a href="/login" class="btn btn-outline btn-sm">Giriş Yap (Login)</a>
-            <a href="/register" class="btn btn-primary btn-sm">Kayıt Ol (Register)</a>
+            <a href="/register" class="btn btn-gold btn-sm">Kayıt Ol (Register)</a>
             <span style="color:var(--border-subtle);">|</span>
             <a href="/api/swagger" target="_blank" rel="noopener" style="color:var(--text-muted); text-decoration:none; font-size:0.8rem; font-weight:600;">Swagger API &rarr;</a>
           </div>
@@ -169,6 +152,7 @@
             <p>1453'ten günümüze uzanan akademik geleneğin küresel mezun ağı. Fakülteler arası iletişim, doğrulanmış mezun profilleri, doğrudan kariyer ilanları ve mentorluk imkanları tek bir kurumsal çatıda buluşuyor. (Portal Overview &bull; temporary home page)</p>
             <div class="portal-hero-actions">
               <a href="/users" class="btn btn-primary">Mezun Rehberini Keşfet</a>
+              <a href="/register" class="btn btn-gold">Yeni Mezun Kaydı (1453)</a>
               <a href="/jobs" class="btn btn-outline" style="background:rgba(255,255,255,0.12); color:#ffffff; border-color:rgba(255,255,255,0.3);">Kariyer İlanları</a>
               <a href="/about" class="btn btn-outline" style="background:rgba(255,255,255,0.08); color:#ffffff; border-color:rgba(255,255,255,0.2);">Sistem Hakkında</a>
             </div>
