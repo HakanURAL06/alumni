@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const User = require('../models/User');
 const { injectDynamicNav } = require('./navHelper');
+const { mailService } = require('../services/mail');
+const { storageService } = require('../services/storage');
 
 const adminTemplatePath = path.join(__dirname, 'admin.html');
 
@@ -146,8 +148,20 @@ class AdminView {
     }, {});
     const jobsBreakdown = Object.entries(jobsCount).map(([s, c]) => `${c} ${s}`).join(' &bull; ');
 
+    const activeProvider = mailService.getProvider();
+    const mailProviderBadge = activeProvider?.name === 'mailtrap'
+      ? `Mailtrap (${activeProvider.useSandbox ? `Sandbox #${activeProvider.inboxId || '—'}` : 'Live Sending'})`
+      : `Mock (${activeProvider?.name || 'mock'})`;
+
+    const activeStorage = storageService.getProvider();
+    const storageProviderBadge = activeStorage?.name === 'cloudinary'
+      ? `Cloudinary (${activeStorage.cloudName || '—'})`
+      : `Mock (${activeStorage?.name || 'mock'})`;
+
     const output = template
       .replace('{{MESSAGE}}', messageHtml)
+      .replace('{{MAIL_PROVIDER_STATUS}}', escapeAttr(mailProviderBadge))
+      .replace('{{STORAGE_PROVIDER_STATUS}}', escapeAttr(storageProviderBadge))
       .replace('{{CURRENT_ADMIN_NAME}}', escapeAttr(currentUser.name || 'Administrator'))
       .replace('{{CURRENT_ADMIN_EMAIL}}', escapeAttr(currentUser.email || 'admin@istanbul.edu.tr'))
       .replace('{{METRIC_USERS_COUNT}}', String(users.length))

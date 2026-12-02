@@ -339,7 +339,7 @@ test('User-Specific Pages - GET /profile renders dedicated personal workspace an
         Cookie: `session=${token}`
       },
       body: new URLSearchParams({
-        name: 'Ayşe Yılmaz (Updated)',
+        name: 'Ayşe Yılmaz',
         department: 'Advanced Industrial Engineering',
         graduationYear: '2023',
         title: 'Operations Analyst',
@@ -390,6 +390,13 @@ test('User-Specific Pages - GET /profile renders dedicated personal workspace an
     const directoryHtml = await adminViewRes.text();
     assert.ok(directoryHtml.includes('Detail View'));
   } finally {
+    await User.update(2, {
+      name: 'Ayşe Yılmaz',
+      department: 'Industrial Engineering',
+      graduationYear: 2023,
+      email: 'ayse@alumni.edu'
+    });
+    await User.updatePassword(2, 'Alumni2024!');
     await new Promise((resolve) => server.close(resolve));
   }
 });

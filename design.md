@@ -160,8 +160,10 @@ All 18 views across `public/` and `views/` implement the official Turkish langua
 | :--- | :--- | :--- |
 | **Home Portal** (`/`) | [`public/index.html`](./public/index.html) | İstanbul Üniversitesi Aksis/ÖYS resmi teması + SVG vektör istatistik kartları + modül ızgarası + `initDynamicNav`. |
 | **About & Heritage** (`/about`) | [`public/about.html`](./public/about.html) | 1453 kurumsal miras + DDD mimari spesifikasyonları + teknik standartlar genel bakışı. |
-| **Member Login** (`/login`) | [`views/login.html`](./views/login.html) | Kurumsal üye giriş ekranı + parola göster/gizle SVG butonu + Hızlı Demo test hesapları. |
-| **Member Register** (`/register`) | [`views/register.html`](./views/register.html) | Resmi rol seçimi (Mezun, Öğrenci, İşveren) + 2 sütunlu form ızgarası + validasyon kuralları. |
+| **Member Login** (`/login`) | [`views/login.html`](./views/login.html) | Kurumsal üye giriş ekranı + parola göster/gizle SVG butonu + Şifremi Unuttum (`/forgot-password`) bağlantısı + Hızlı Demo test hesapları. |
+| **Forgot Password** (`/forgot-password`) | [`views/forgotPassword.html`](./views/forgotPassword.html) | Parola sıfırlama talep ekranı (Mailtrap üzerinden 15 dakikalık HMAC imzalı sıfırlama bağlantısı gönderir). |
+| **Reset Password** (`/reset-password`) | [`views/resetPassword.html`](./views/resetPassword.html) | İmzalı sıfırlama anahtarı doğrulama ve yeni parola belirleme ekranı (PBKDF2 SHA-512 + güvenlik bildirim e-postası). |
+| **Member Register** (`/register`) | [`views/register.html`](./views/register.html) | Resmi rol seçimi (Mezun, Öğrenci, İşveren) + 2 sütunlu form ızgarası + otomatik Mailtrap Hoş Geldiniz e-postası. |
 | **User Profile** (`/profile`, `/me`) | [`views/profile.html`](./views/profile.html) | Kişisel monogram avatar + 5 yatay sekme (Profil, İlanlarım, Başvurularım, Güvenlik, Rol Araçları) + satır içi düzenleme. |
 | **Alumni Directory** (`/users`) | [`views/users.html`](./views/users.html) | **Sistem Yöneticisi (Admin) Özel Erişim:** Arama çubuğu + ferah veri tablosu + yeni mezun kayıt formu. |
 | **Alumni Detail** (`/users/:id`) | [`views/userDetail.html`](./views/userDetail.html) | **Sistem Yöneticisi (Admin) Özel Erişim:** Akademik dosya + rol ve mentorluk durumu rozetleri + sağa hizalı aksiyonlar. |
@@ -174,7 +176,7 @@ All 18 views across `public/` and `views/` implement the official Turkish langua
 | **Announcement Edit** (`/announcements/:id/edit`) | [`views/announcementEdit.html`](./views/announcementEdit.html) | Yapılandırılmış duyuru düzenleme formu (`ANN-R1`–`ANN-R2` kuralları). |
 | **Applications ATS** (`/applications`) | [`views/applications.html`](./views/applications.html) | 4 SVG metrik kartı + değerlendirme durumu filtreleme + doğrudan başvuru formu. |
 | **Application Detail** (`/applications/:id`) | [`views/applicationDetail.html`](./views/applicationDetail.html) | Candidate academic review dossier + resume document link + evaluation status updater. |
-| **Admin Panel** (`/admin`) | [`views/admin.html`](./views/admin.html) | Executive console + Fast Direct Data Manipulation console + member RBAC governance table. |
+| **Admin Panel** (`/admin`) | [`views/admin.html`](./views/admin.html) | Executive console + Fast Direct Data Manipulation + **Mailtrap Test Gönderimi** kartı + **Cloudinary Medya & Dosya Test Yükleme** kartı + member RBAC governance table. |
 | **404 / 5xx Guardian** (`/404`) | [`views/404.html`](./views/404.html) | Diagnostic card + incident telemetry + safe navigation pills. |
 
 ---

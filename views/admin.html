@@ -201,6 +201,89 @@
             </form>
           </div>
 
+          <!-- Outbound E-posta Servisi & Mailtrap Test Kartı -->
+          <div class="card" style="margin-bottom: 24px; border-top: 3px solid var(--iu-primary);">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <h3 class="card-title" style="font-size: 1.12rem;">E-posta Servisi &amp; Mailtrap Test Gönderimi</h3>
+                <p class="card-subtitle">Outbound MailService ve Mailtrap API entegrasyonunu doğrudan yönetim panelinden test edin.</p>
+              </div>
+              <span class="badge-pill badge-alumni" style="text-transform: none; font-size: 0.78rem; padding: 5px 12px;">
+                Aktif Sağlayıcı: {{MAIL_PROVIDER_STATUS}}
+              </span>
+            </div>
+            <form action="/admin/mail/test" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end; margin-top: 12px;">
+              <div class="form-group">
+                <label for="mail-to" class="form-label required">Alıcı E-posta *</label>
+                <input type="email" name="to" id="mail-to" class="form-input" value="hakan@alumni.edu" placeholder="ornek@alumni.edu" required>
+              </div>
+              <div class="form-group">
+                <label for="mail-template" class="form-label required">Şablon Türü</label>
+                <select name="templateType" id="mail-template" class="form-select">
+                  <option value="welcome" selected>Hoş Geldiniz (Kurumsal Şablon)</option>
+                  <option value="custom">Özel Test Mesajı</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="mail-subject" class="form-label">Konu (Özel Mesaj İçin)</label>
+                <input type="text" name="subject" id="mail-subject" class="form-input" placeholder="Test E-postası Konusu">
+              </div>
+              <div class="form-group">
+                <label for="mail-message" class="form-label">Mesaj İçeriği (Opsiyonel)</label>
+                <input type="text" name="message" id="mail-message" class="form-input" placeholder="Mailtrap test mesajı...">
+              </div>
+              <button type="submit" class="btn btn-primary" style="height: 42px;">
+                Test E-postası Gönder
+              </button>
+            </form>
+          </div>
+
+          <!-- Outbound Depolama Servisi & Cloudinary Test Kartı -->
+          <div class="card" style="margin-bottom: 24px; border-top: 3px solid var(--iu-green);">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <h3 class="card-title" style="font-size: 1.12rem;">Medya &amp; Dosya Depolama Servisi (Cloudinary) Test Yükleme</h3>
+                <p class="card-subtitle">Outbound StorageService ve Cloudinary API entegrasyonunu dosya seçerek veya örnek görsel URL'si ile test edin.</p>
+              </div>
+              <span class="badge-pill badge-student" style="text-transform: none; font-size: 0.78rem; padding: 5px 12px;">
+                Aktif Sağlayıcı: {{STORAGE_PROVIDER_STATUS}}
+              </span>
+            </div>
+            <form action="/admin/storage/test" method="POST" id="cloudinary-test-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; align-items: end; margin-top: 12px;">
+              <input type="hidden" name="fileData" id="storage-file-data">
+              <div class="form-group">
+                <label for="storage-file-input" class="form-label">Bilgisayardan Dosya Seç (Görsel / PDF)</label>
+                <input type="file" id="storage-file-input" class="form-input" accept="image/*,.pdf" style="padding: 7px;">
+              </div>
+              <div class="form-group">
+                <label for="storage-file-url" class="form-label">veya Örnek Görsel URL</label>
+                <input type="url" name="fileUrl" id="storage-file-url" class="form-input" value="https://res.cloudinary.com/demo/image/upload/getting-started/shoes.jpg" placeholder="https://...">
+              </div>
+              <div class="form-group">
+                <label for="storage-folder" class="form-label">Hedef Klasör</label>
+                <input type="text" name="folder" id="storage-folder" class="form-input" value="alumni-portal/admin-test">
+              </div>
+              <button type="submit" class="btn btn-primary" style="height: 42px; background: var(--iu-green); border-color: var(--iu-green);">
+                Cloudinary'ye Test Yükle
+              </button>
+            </form>
+            <script>
+              (function() {
+                var fileInput = document.getElementById('storage-file-input');
+                var hiddenData = document.getElementById('storage-file-data');
+                if (fileInput && hiddenData) {
+                  fileInput.addEventListener('change', function() {
+                    var file = fileInput.files && fileInput.files[0];
+                    if (!file) { hiddenData.value = ''; return; }
+                    var reader = new FileReader();
+                    reader.onload = function(e) { hiddenData.value = e.target.result || ''; };
+                    reader.readAsDataURL(file);
+                  });
+                }
+              })();
+            </script>
+          </div>
+
           <!-- Kullanıcı Yönetimi Tablo Kartı -->
           <div class="card" style="margin-bottom: 28px;">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">

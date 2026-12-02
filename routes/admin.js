@@ -28,4 +28,10 @@ router.post('/announcements/:id/delete', AdminController.deleteAnnouncement);
 // 5. Fast Direct Data Manipulation
 router.post('/manipulate', AdminController.manipulate);
 
+// 6. Outbound Mail Service Test Dispatch (Mailtrap)
+router.post('/mail/test', AdminController.sendTestMail);
+
+// 7. Outbound Storage Service Test Upload (Cloudinary)
+router.post('/storage/test', AdminController.testStorageUpload);
+
 module.exports = router;

@@ -8,6 +8,8 @@ const userEditTemplatePath = path.join(__dirname, 'userEdit.html');
 const registerTemplatePath = path.join(__dirname, 'register.html');
 const loginTemplatePath = path.join(__dirname, 'login.html');
 const profileTemplatePath = path.join(__dirname, 'profile.html');
+const forgotPasswordTemplatePath = path.join(__dirname, 'forgotPassword.html');
+const resetPasswordTemplatePath = path.join(__dirname, 'resetPassword.html');
 
 function escapeAttr(val) {
   return String(val ?? '')
@@ -715,6 +717,77 @@ class UserView {
       .replace(/{{ERROR}}/g, errorHtml);
 
     return injectDynamicNav(output, { currentUser: options.currentUser || user, activePage: 'profile' });
+  }
+
+  /**
+   * Renders the Forgot Password request view (/forgot-password).
+   */
+  static renderForgotPassword(options = {}) {
+    let template = fs.readFileSync(forgotPasswordTemplatePath, 'utf-8');
+    let messageHtml = '';
+
+    if (options.error) {
+      messageHtml = `<div class="alert alert-danger" style="margin-bottom: 18px;">${escapeAttr(options.error)}</div>`;
+    } else if (options.message) {
+      messageHtml = `<div class="alert alert-success" style="margin-bottom: 18px;">${escapeAttr(options.message)}</div>`;
+    }
+
+    const output = template
+      .replace(/{{MESSAGE}}/g, messageHtml)
+      .replace(/{{FORM_EMAIL}}/g, escapeAttr(options.email || ''));
+
+    return injectDynamicNav(output, { currentUser: options.currentUser || null, activePage: 'login' });
+  }
+
+  /**
+   * Renders the Reset Password view (/reset-password?token=...).
+   */
+  static renderResetPassword(options = {}) {
+    let template = fs.readFileSync(resetPasswordTemplatePath, 'utf-8');
+    let messageHtml = '';
+
+    if (options.error) {
+      messageHtml = `<div class="alert alert-danger" style="margin-bottom: 18px;">${escapeAttr(options.error)}</div>`;
+    } else if (options.message) {
+      messageHtml = `<div class="alert alert-success" style="margin-bottom: 18px;">${escapeAttr(options.message)}</div>`;
+    }
+
+    let formContent = '';
+    if (options.invalidToken) {
+      formContent = `
+        <div style="margin-top: 16px;">
+          <a href="/forgot-password" class="btn btn-primary">Yeni Sıfırlama Bağlantısı İste &rarr;</a>
+          <a href="/login" class="btn btn-outline" style="margin-left: 8px;">Giriş Ekranına Dön</a>
+        </div>
+      `;
+    } else {
+      formContent = `
+        <form action="/reset-password" method="POST" id="reset-password-form">
+          <input type="hidden" name="token" value="${escapeAttr(options.token || '')}">
+
+          <div class="form-group" style="margin-bottom: 18px;">
+            <label for="newPassword" class="form-label required">Yeni Parola *</label>
+            <input type="password" id="newPassword" name="newPassword" class="form-input" placeholder="En az 8 karakter" required minlength="8" autocomplete="new-password">
+          </div>
+
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label for="confirmPassword" class="form-label required">Yeni Parola (Tekrar) *</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" placeholder="Yeni parolanızı tekrar giriniz" required minlength="8" autocomplete="new-password">
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px;">
+            <a href="/login" class="btn btn-outline">İptal</a>
+            <button type="submit" class="btn btn-primary">Parolayı Güncelle &rarr;</button>
+          </div>
+        </form>
+      `;
+    }
+
+    const output = template
+      .replace(/{{MESSAGE}}/g, messageHtml)
+      .replace(/{{RESET_FORM_CONTENT}}/g, formContent);
+
+    return injectDynamicNav(output, { currentUser: options.currentUser || null, activePage: 'login' });
   }
 }
 

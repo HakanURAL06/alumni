@@ -1,3 +1,13 @@
+// Load local .env automatically in non-test environments (Node.js 20.12+/24 built-in)
+const isTestRunner = process.env.NODE_ENV === 'test' || process.execArgv.includes('--test') || Boolean(process.env.NODE_TEST_CONTEXT);
+if (!isTestRunner && typeof process.loadEnvFile === 'function') {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // Ignore when .env does not exist (e.g. Docker or CI environments with injected env vars)
+  }
+}
+
 const express = require('express');
 const path = require('path');
 const swaggerUi = require('swagger-ui-express');
@@ -16,8 +26,8 @@ const PORT = process.env.PORT || 3000;
 
 app.use(logger);
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(authMiddleware);
 
 app.use(express.static(path.join(__dirname, 'public')));
@@ -128,6 +138,10 @@ app.get(['/logout', '/signout'], UserController.logout);
 app.post(['/logout', '/signout'], UserController.logout);
 app.get(['/register', '/signup'], UserController.getRegisterForm);
 app.post(['/register', '/signup', '/api/register'], UserController.register);
+app.get('/forgot-password', UserController.getForgotPasswordForm);
+app.post(['/forgot-password', '/api/forgot-password'], UserController.requestPasswordReset);
+app.get('/reset-password', UserController.getResetPasswordForm);
+app.post(['/reset-password', '/api/reset-password'], UserController.resetPassword);
 app.get(['/profile', '/me'], UserController.getProfile);
 app.post('/profile/edit', UserController.updateProfile);
 app.post('/profile/password', UserController.updatePassword);

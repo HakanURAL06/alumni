@@ -4,6 +4,8 @@ const Announcement = require('../models/Announcement');
 const Application = require('../models/Application');
 const AdminView = require('../views/AdminView');
 const { sendServerError } = require('../middleware');
+const { mailService } = require('../services/mail');
+const { storageService } = require('../services/storage');
 
 function wantsHtml(req) {
   return Boolean(
@@ -56,6 +58,15 @@ class AdminController {
         alertType = 'danger';
       } else if (req.query?.manipulated) {
         message = 'Data manipulation command executed and persisted successfully!';
+      } else if (req.query?.mailSent) {
+        const toAddr = req.query.mailTo || '';
+        const msgId = req.query.mailMsgId ? ` (Mesaj ID: ${req.query.mailMsgId})` : '';
+        const provider = req.query.mailProvider || 'mailtrap';
+        message = `Test e-postası [${provider}] üzerinden "${toAddr}" adresine başarıyla gönderildi!${msgId}`;
+      } else if (req.query?.storageUploaded) {
+        const fileUrl = req.query.fileUrl || '';
+        const provider = req.query.storageProvider || 'cloudinary';
+        message = `Dosya [${provider}] üzerine başarıyla yüklendi! URL: ${fileUrl}`;
       } else if (req.query?.error) {
         message = req.query.error;
         alertType = 'danger';
@@ -365,6 +376,129 @@ class AdminController {
     } catch (error) {
       return sendServerError(req, res, error, {
         operation: 'Admin direct data manipulation',
+        backHref: '/admin',
+        backLabel: '← Back to Admin Panel'
+      });
+    }
+  }
+
+  /**
+   * SEND TEST EMAIL: POST /admin/mail/test or POST /api/admin/mail/test
+   * Dispatches a live test email through MailService (MailtrapProvider / MockMailProvider)
+   * directly from the Administration Console for verification.
+   */
+  static async sendTestMail(req, res) {
+    try {
+      const to = String(req.body?.to || '').trim();
+      const templateType = String(req.body?.templateType || 'welcome').trim().toLowerCase();
+      const subject = String(req.body?.subject || '').trim();
+      const customMessage = String(req.body?.message || '').trim();
+
+      if (!to || !to.includes('@')) {
+        const errMsg = 'Lütfen geçerli bir alıcı e-posta adresi giriniz.';
+        if (wantsHtml(req)) {
+          return res.redirect(`/admin?error=${encodeURIComponent(errMsg)}`);
+        }
+        return res.status(400).json({ error: errMsg });
+      }
+
+      let result;
+      if (templateType === 'welcome') {
+        result = await mailService.sendWelcomeEmail({
+          name: req.body?.recipientName || req.user?.name || 'İstanbul Üniversitesi Üyesi',
+          email: to,
+          role: req.user?.role || 'admin'
+        });
+      } else {
+        const finalSubject = subject || 'İstanbul Üniversitesi Mezun Takip Sistemi — Admin Panel Test E-postası';
+        const finalText = customMessage || 'Bu e-posta İstanbul Üniversitesi Mezun Takip Sistemi Admin Paneli üzerinden Mailtrap entegrasyon testi amacıyla gönderilmiştir.';
+        const html = mailService.renderInstitutionalLayout({
+          title: finalSubject,
+          bodyHtml: `<p>${finalText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')}</p>`
+        });
+        result = await mailService.sendMail({
+          to,
+          subject: finalSubject,
+          text: finalText,
+          html,
+          category: 'admin_test'
+        });
+      }
+
+      if (!result.success) {
+        const errMsg = result.error || 'E-posta gönderimi başarısız oldu.';
+        if (wantsHtml(req)) {
+          return res.redirect(`/admin?error=${encodeURIComponent(errMsg)}`);
+        }
+        return res.status(502).json({ error: errMsg, details: result });
+      }
+
+      const msgId = Array.isArray(result.messageIds) && result.messageIds.length > 0 ? result.messageIds[0] : '';
+      const providerLabel = result.mode ? `${result.provider} (${result.mode})` : result.provider;
+
+      if (wantsHtml(req)) {
+        return res.redirect(
+          `/admin?mailSent=1&mailTo=${encodeURIComponent(to)}&mailMsgId=${encodeURIComponent(msgId)}&mailProvider=${encodeURIComponent(providerLabel)}`
+        );
+      }
+
+      return res.status(200).json({
+        message: 'Test email dispatched successfully',
+        result
+      });
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Admin mail test dispatch',
+        backHref: '/admin',
+        backLabel: '← Back to Admin Panel'
+      });
+    }
+  }
+
+  /**
+   * TEST STORAGE UPLOAD: POST /admin/storage/test or POST /api/admin/storage/test
+   * Uploads a test image/PDF (Data URI or remote URL) via StorageService (Cloudinary / Mock).
+   */
+  static async testStorageUpload(req, res) {
+    try {
+      const filePayload = String(req.body?.fileData || req.body?.fileUrl || req.body?.file || '').trim();
+      const folder = String(req.body?.folder || 'alumni-portal/admin-test').trim();
+
+      if (!filePayload) {
+        const errMsg = 'Lütfen yüklenecek bir dosya seçiniz veya geçerli bir görsel URL giriniz.';
+        if (wantsHtml(req)) {
+          return res.redirect(`/admin?error=${encodeURIComponent(errMsg)}`);
+        }
+        return res.status(400).json({ error: errMsg });
+      }
+
+      const result = await storageService.uploadFile({
+        file: filePayload,
+        folder,
+        resourceType: 'auto'
+      });
+
+      if (!result.success) {
+        const errMsg = result.error || 'Dosya yükleme başarısız oldu.';
+        if (wantsHtml(req)) {
+          return res.redirect(`/admin?error=${encodeURIComponent(errMsg)}`);
+        }
+        return res.status(502).json({ error: errMsg, details: result });
+      }
+
+      if (wantsHtml(req)) {
+        return res.redirect(
+          `/admin?storageUploaded=1&fileUrl=${encodeURIComponent(result.url || '')}&storageProvider=${encodeURIComponent(result.provider || 'cloudinary')}`
+        );
+      }
+
+      return res.status(200).json({
+        message: 'Test file uploaded successfully',
+        result
+      });
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Admin storage test upload',
         backHref: '/admin',
         backLabel: '← Back to Admin Panel'
       });

@@ -4,7 +4,7 @@
 [![Express.js](https://img.shields.io/badge/Express.js-5.x-000000?style=flat&logo=express&logoColor=white)](https://expressjs.com/)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0_Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)](http://localhost:3000/api/swagger)
-[![Architecture](https://img.shields.io/badge/Architecture-MVC_Pattern-blueviolet?style=flat)](#-mvc-model-view-controller-architecture)
+[![Architecture](https://img.shields.io/badge/Architecture-Layered_MVC_%2B_Services-blueviolet?style=flat)](#️-layered-mvc--service-architecture)
 [![Data Design](https://img.shields.io/badge/Documentation-DDD_Specification-orange?style=flat)](./ddd.md)
 [![Brand & Vision](https://img.shields.io/badge/Brand%20%26%20Vision-Istanbul%20University-c0392b?style=flat)](./brand.md)
 [![Design System](https://img.shields.io/badge/Design%20System-Refero%20%26%20Awesome--Design--MD-0284c7?style=flat)](./design.md)
@@ -24,11 +24,16 @@ A modular, production-ready alumni tracking and management web application desig
 - [🏛️ Brand Identity & Mission (Istanbul University)](#brand-identity-mission)
 - [🎨 Design System & UI Specification (`design.md`)](#design-system-ui-specification)
 - [📚 Data Design & Architecture Documentation (DDD)](#-data-design--architecture-documentation-ddd)
-- [🏛️ MVC (Model-View-Controller) Architecture](#️-mvc-model-view-controller-architecture)
+- [🏛️ Layered MVC & Service Architecture](#️-layered-mvc--service-architecture)
   - [1. 🚦 Routing Layer (`routes/`)](#1--routing-layer-routes)
-  - [2. ⚙️ Controller Layer (`controllers/`)](#2-️-controller-layer-controllers)
-  - [3. 📦 Model Layer (`models/`)](#3--model-layer-models)
-  - [4. 🖥️ View Layer (`views/` & Presentation)](#4-️-view-layer-views--presentation)
+  - [2. 🛡️ Middleware & Security Layer (`middleware/`)](#2-️-middleware--security-layer-middleware)
+  - [3. ⚙️ Controller Layer (`controllers/`)](#3-️-controller-layer-controllers)
+  - [4. 🧩 Service & Outbound Services Layer (`services/`)](#4--service--outbound-services-layer-services)
+  - [5. 📦 Model & Data Access Layer (`models/`)](#5--model--data-access-layer-models)
+  - [6. 🖥️ View & Presentation Layer (`views/` & `public/`)](#6-️-view--presentation-layer-views--public)
+- [📧 Outbound Services: Mailtrap Mailing & Cloudinary Storage](#-outbound-services-mailtrap-mailing--cloudinary-storage)
+  - [1. Outbound Mailing Service (`services/mail/` — Mailtrap)](#architecture--provider-adapter-pattern)
+  - [2. Outbound Media & File Storage Service (`services/storage/` — Cloudinary)](#cloudinary-media--file-storage-service-servicesstorage)
 - [🔐 Authentication, Authorization & Security Architecture](#-authentication-authorization--security-architecture)
 - [👤 User-Specific Pages & Personal Workspaces](#-user-specific-pages--personal-workspaces)
 - [🛡️ Central Administration Console & Governance](#️-central-administration-console--governance)
@@ -144,48 +149,61 @@ A dedicated, comprehensive data architecture specification is maintained in **[`
 
 ---
 
-## 🏛️ MVC (Model-View-Controller) Architecture
+## 🏛️ Layered MVC & Service Architecture
 
-The application strictly implements the **Model-View-Controller (MVC)** design pattern, augmented by dedicated Routing and View Engine layers:
+The application implements a strict **6-Layer MVC + Service Architecture** designed for clean separation of concerns, testability, and decoupled external integrations (such as outbound mailing):
+
+| Layer | Directory | Responsibility |
+| :--- | :--- | :--- |
+| **1. Routing Layer** | [`routes/`](./routes/) | Maps HTTP verbs and URL paths (direct & nested) to middleware guards and controllers. |
+| **2. Middleware & Security Layer** | [`middleware/`](./middleware/) | Cross-cutting concerns: request telemetry logging, HMAC session hydration, RBAC authorization (`requireAuth`, `requireRole`), 404/5xx Guardian error interception. |
+| **3. Controller Layer** | [`controllers/`](./controllers/) | Thin HTTP orchestration layer: parses request parameters/bodies, invokes models and services, handles content negotiation (SSR HTML vs. JSON API), and returns HTTP responses. |
+| **4. Service & Outbound Services Layer** | [`services/`](./services/) | Encapsulates multi-step domain workflows and **outbound (external) service adapters**: **Mailtrap** transactional email (`services/mail/`) and **Cloudinary** cloud media/CV storage (`services/storage/`), keeping controllers and models decoupled from third-party I/O. |
+| **5. Model & Data Access Layer** | [`models/`](./models/) | Encapsulates domain entities, business rules, validation, parameterized PostgreSQL queries (`pg.Pool`), and resilient in-memory fallback stores. |
+| **6. View & Presentation Layer** | [`views/`](./views/), [`public/`](./public/) | Renders institutional İÜ AKSİS/ÖYS HTML templates, role-based dynamic navigation (`navHelper.js`), Swagger UI, and static assets. |
 
 ```mermaid
 flowchart TD
     Client["Client (Browser / Postman / cURL)"]
 
-    subgraph Middleware ["Middleware & Observability Pipeline (middleware/)"]
+    subgraph Middleware ["2. Middleware & Security Layer (middleware/)"]
         ReqLogger["Request Logger (middleware/logger.js)"]
-        NotFoundGuard["404 Guardian Middleware (middleware/notFoundGuardian.js)"]
+        AuthGuard["Auth & RBAC Guards (middleware/auth.js)"]
+        NotFoundGuard["404 Guardian (middleware/notFoundGuardian.js)"]
         ServerGuard["5xx Server Guardian (middleware/serverErrorGuardian.js)"]
         LogWriter["Dual Log Writer (middleware/logWriter.js)"]
         ErrorLogFile[("logs/error.logs")]
     end
 
-    subgraph Routing ["Routing Layer (routes/)"]
+    subgraph Routing ["1. Routing Layer (routes/)"]
         AppIndex["Express App (index.js)"]
-        UserRouter["user Router (routes/user.js)"]
-        ApiUserRouter["apiUser Router (routes/apiUser.js)"]
-        AnnounceRouter["announcement Router (routes/announcement.js)"]
-        ApiAnnounceRouter["apiAnnouncement Router (routes/apiAnnouncement.js)"]
-        JobRouter["jobPosting Router (routes/jobPosting.js)"]
-        ApiJobRouter["apiJobPosting Router (routes/apiJobPosting.js)"]
-        AppRouter["application Router (routes/application.js)"]
-        ApiAppRouter["apiApplication Router (routes/apiApplication.js)"]
+        UserRouter["user / apiUser Routers"]
+        AnnounceRouter["announcement / apiAnnouncement Routers"]
+        JobRouter["jobPosting / apiJobPosting Routers"]
+        AppRouter["application / apiApplication Routers"]
+        AdminRouter["admin / apiAdmin Routers"]
         Generic404Route["Generic 404 Route (/404, /404.html)"]
     end
 
-    subgraph Controller ["Controller Layer (controllers/)"]
-        UserCtrl["UserController (Web / View Layer)"]
-        ApiUserCtrl["ApiUserController (RESTful JSON API)"]
-        AnnounceCtrl["AnnouncementController (Management Interface)"]
-        ApiAnnounceCtrl["ApiAnnouncementController (RESTful JSON API)"]
-        JobCtrl["JobPostingController (Web View)"]
-        ApiJobCtrl["ApiJobPostingController (RESTful JSON API)"]
-        AppCtrl["ApplicationController (Web View)"]
-        ApiAppCtrl["ApiApplicationController (RESTful JSON API)"]
-        UtilHandlers["Utility Handlers (/api/health, /hello, /sum)"]
+    subgraph Controller ["3. Controller Layer (controllers/)"]
+        UserCtrl["UserController / ApiUserController"]
+        AnnounceCtrl["AnnouncementController / ApiAnnouncementController"]
+        JobCtrl["JobPostingController / ApiJobPostingController"]
+        AppCtrl["ApplicationController / ApiApplicationController"]
+        AdminCtrl["AdminController"]
+        UtilHandlers["Utility Handlers (/api/health, /api/swagger)"]
     end
 
-    subgraph Model ["Model Layer (models/)"]
+    subgraph Services ["4. Service & Outbound Services Layer (services/)"]
+        MailService["MailService (services/mail/MailService.js)"]
+        MailProvider["MailtrapProvider / MockMailProvider"]
+        ExternalMail(("Mailtrap Email API"))
+        StorageService["StorageService (services/storage/StorageService.js)"]
+        StorageProvider["CloudinaryProvider / MockStorageProvider"]
+        ExternalCloudinary(("Cloudinary REST API"))
+    end
+
+    subgraph Model ["5. Model & Data Access Layer (models/)"]
         UserModel["UserModel (models/User.js)"]
         AnnounceModel["AnnouncementModel (models/Announcement.js)"]
         JobPostingModel["JobPostingModel (models/JobPosting.js)"]
@@ -195,46 +213,47 @@ flowchart TD
         MemoryStore[("In-Memory Mock Store (Fallback)")]
     end
 
-    subgraph View ["View Layer (Presentation)"]
-        UserViews["User Views (views/users.html, detail, edit)"]
-        AnnounceViews["Announcement Views (views/announcements.html, detail, edit)"]
-        JobViews["Job Views (views/jobs.html, jobDetail.html, jobEdit.html)"]
-        AppViews["Application Views (views/applications.html, applicationDetail.html)"]
+    subgraph View ["6. View & Presentation Layer (views/ & public/)"]
+        NavHelper["Dynamic RBAC Navigation (views/navHelper.js)"]
+        SSRViews["SSR HTML Views (users, profile, jobs, applications, announcements, admin)"]
         NotFoundView["NotFoundView (views/404.html)"]
         SwaggerView["Interactive Swagger UI (/api/swagger)"]
         JSONView["JSON API Responses (application/json)"]
     end
 
     Client -->|"HTTP Request"| ReqLogger
-    ReqLogger --> AppIndex
+    ReqLogger --> AuthGuard
     ReqLogger --> LogWriter
+    AuthGuard --> AppIndex
     AppIndex --> UserRouter
-    AppIndex --> ApiUserRouter
     AppIndex --> AnnounceRouter
-    AppIndex --> ApiAnnounceRouter
     AppIndex --> JobRouter
-    AppIndex --> ApiJobRouter
     AppIndex --> AppRouter
-    AppIndex --> ApiAppRouter
+    AppIndex --> AdminRouter
     AppIndex --> UtilHandlers
     AppIndex --> Generic404Route
     AppIndex -.->|"Unmatched Route"| NotFoundGuard
+
     UserRouter --> UserCtrl
-    ApiUserRouter --> ApiUserCtrl
     AnnounceRouter --> AnnounceCtrl
-    ApiAnnounceRouter --> ApiAnnounceCtrl
     JobRouter --> JobCtrl
-    ApiJobRouter --> ApiJobCtrl
     AppRouter --> AppCtrl
-    ApiAppRouter --> ApiAppCtrl
+    AdminRouter --> AdminCtrl
+
     UserCtrl -->|"Async CRUD"| UserModel
-    ApiUserCtrl -->|"Async CRUD"| UserModel
     AnnounceCtrl -->|"Async CRUD"| AnnounceModel
-    ApiAnnounceCtrl -->|"Async CRUD"| AnnounceModel
     JobCtrl -->|"Async CRUD"| JobPostingModel
-    ApiJobCtrl -->|"Async CRUD"| JobPostingModel
     AppCtrl -->|"Async CRUD"| AppModel
-    ApiAppCtrl -->|"Async CRUD"| AppModel
+    AdminCtrl -->|"Governance CRUD"| UserModel
+
+    UserCtrl -.->|"Welcome / Reset / Security Mail"| MailService
+    AdminCtrl -.->|"Admin Test Mail"| MailService
+    MailService --> MailProvider
+    MailProvider -->|"HTTPS Bearer API"| ExternalMail
+    AdminCtrl -.->|"Admin Test Upload"| StorageService
+    StorageService --> StorageProvider
+    StorageProvider -->|"SHA-1 Signed HTTPS Upload"| ExternalCloudinary
+
     UserModel --> DBPool
     AnnounceModel --> DBPool
     JobPostingModel --> DBPool
@@ -244,30 +263,25 @@ flowchart TD
     AnnounceModel -.->|"Fallback if DB offline"| MemoryStore
     JobPostingModel -.->|"Fallback if DB offline"| MemoryStore
     AppModel -.->|"Fallback if DB offline"| MemoryStore
-    UserCtrl -->|"Render HTML"| UserViews
-    AnnounceCtrl -->|"Render HTML"| AnnounceViews
-    JobCtrl -->|"Render HTML"| JobViews
-    AppCtrl -->|"Render HTML"| AppViews
-    Generic404Route -->|"Render Generic 404"| NotFoundView
+
+    UserCtrl -->|"Render HTML / JSON"| SSRViews
+    AnnounceCtrl -->|"Render HTML / JSON"| SSRViews
+    JobCtrl -->|"Render HTML / JSON"| SSRViews
+    AppCtrl -->|"Render HTML / JSON"| SSRViews
+    AdminCtrl -->|"Render HTML / JSON"| SSRViews
+    NavHelper --> SSRViews
+    Generic404Route --> NotFoundView
     NotFoundGuard -->|"302 Redirect Web to /404"| Generic404Route
     NotFoundGuard -->|"API 404 JSON"| JSONView
     NotFoundGuard --> LogWriter
     UserCtrl -.->|"5xx Exception"| ServerGuard
-    ApiUserCtrl -.->|"5xx Exception"| ServerGuard
     JobCtrl -.->|"5xx Exception"| ServerGuard
     AppCtrl -.->|"5xx Exception"| ServerGuard
     ServerGuard --> LogWriter
     LogWriter --> ErrorLogFile
-    ApiUserCtrl --> JSONView
-    ApiAnnounceCtrl --> JSONView
-    ApiJobCtrl --> JSONView
-    ApiAppCtrl --> JSONView
     UtilHandlers --> SwaggerView
     UtilHandlers --> JSONView
-    UserViews -->|"HTML Response"| Client
-    AnnounceViews -->|"HTML Response"| Client
-    JobViews -->|"HTML Response"| Client
-    AppViews -->|"HTML Response"| Client
+    SSRViews -->|"HTML Response"| Client
     NotFoundView -->|"404 HTML Response"| Client
     SwaggerView -->|"HTML Response"| Client
     JSONView -->|"JSON Response"| Client
@@ -275,7 +289,7 @@ flowchart TD
 
 ### 1. 🚦 Routing Layer (`routes/`)
 Routes decouple URLs and HTTP methods from controller execution, supporting both direct entity endpoints and nested parent-child routing:
-- **`routes/user.js` (`/user`, `/users`)**: Bound to [`UserController`](./controllers/UserController.js) for full SSR web interface navigation and nested `/users/:userId/jobs` and `/users/:userId/applications` listings.
+- **`routes/user.js` (`/user`, `/users`, `/profile`, `/login`, `/register`, `/logout`)**: Bound to [`UserController`](./controllers/UserController.js) for authentication, personal workspace, admin-only alumni CRUD (`requireRole('admin')`), and nested `/users/:userId/jobs` and `/users/:userId/applications` listings.
 - **`routes/apiUser.js` (`/apiuser`, `/api/users`)**: Bound to [`ApiUserController`](./controllers/ApiUserController.js) for RESTful JSON operations, mounting nested `/api/users/:userId/jobs` and `/api/users/:userId/applications` routes.
 - **`routes/announcement.js` (`/announcements`)**: Bound to [`AnnouncementController`](./controllers/AnnouncementController.js) for the web management dashboard.
 - **`routes/apiAnnouncement.js` (`/api/announcements`)**: Bound to [`ApiAnnouncementController`](./controllers/ApiAnnouncementController.js) for JSON API consumption.
@@ -283,24 +297,35 @@ Routes decouple URLs and HTTP methods from controller execution, supporting both
 - **`routes/apiJobPosting.js` (`/api/jobs`, `/api/users/:userId/jobs`)**: Bound to [`ApiJobPostingController`](./controllers/ApiJobPostingController.js) with `mergeParams: true`, handling direct job operations, publisher relationship lookup, and nested `/api/jobs/:jobId/applications` candidate routes.
 - **`routes/application.js` (`/applications`)**: Bound to [`ApplicationController`](./controllers/ApplicationController.js) for direct applications web overview.
 - **`routes/apiApplication.js` (`/api/applications`)**: Bound to [`ApiApplicationController`](./controllers/ApiApplicationController.js) with `mergeParams: true`, handling direct job applications, user-nested applications (`/api/users/:userId/applications`), and job-nested applications (`/api/jobs/:jobId/applications`).
+- **`routes/admin.js` (`/admin`) & `routes/apiAdmin.js` (`/api/admin`)**: Admin-only governance routes protected by `requireRole('admin')`.
 - **`routes/index.js`**: Central router aggregation module.
 
-### 2. ⚙️ Controller Layer (`controllers/`)
-Controllers handle request parsing, invoke model domain logic asynchronously (`await`), format responses, integrate structured 404/5xx guardian helpers (`sendResourceNotFound` and `sendServerError`), and route output to views:
-- **[`controllers/UserController.js`](./controllers/UserController.js)**: Asynchronous web controller for alumni directory, profile detail views, edit forms, creation, and redirection with flash query params; integrates `sendResourceNotFound` and `sendServerError`.
+### 2. 🛡️ Middleware & Security Layer (`middleware/`)
+Cross-cutting request/response interceptors mounted globally or per-route before controllers execute:
+- **[`middleware/logger.js`](./middleware/logger.js) & [`middleware/logWriter.js`](./middleware/logWriter.js)**: Captures request/response telemetry (`[ISO] METHOD route | status | mime | ms | bytes | ip`) and persists audit/error records to `logs/error.logs`.
+- **[`middleware/auth.js`](./middleware/auth.js)**: Hydrates `req.user` / `res.locals.currentUser` from HMAC-SHA256 session cookies or `Authorization: Bearer` headers and enforces `requireAuth`, `requireRole`, `requireActive`, `requireOwnershipOrAdmin`, and `guestOnly`.
+- **[`middleware/notFoundGuardian.js`](./middleware/notFoundGuardian.js) & [`middleware/serverErrorGuardian.js`](./middleware/serverErrorGuardian.js)**: Intercepts unmatched routes (404) and unhandled exceptions (5xx), producing XSS-safe diagnostic screens with `ERR-*` Incident IDs or RFC-style JSON payloads.
+
+### 3. ⚙️ Controller Layer (`controllers/`)
+Controllers handle request parsing, invoke model domain logic asynchronously (`await`), trigger outbound services (such as mailing notifications), format responses, integrate structured 404/5xx guardian helpers (`sendResourceNotFound` and `sendServerError`), and route output to views:
+- **[`controllers/UserController.js`](./controllers/UserController.js)**: Asynchronous web controller for authentication, personal `/profile` workspace, admin-only alumni directory, profile detail views, edit forms, creation, and redirection with flash query params.
 - **[`controllers/ApiUserController.js`](./controllers/ApiUserController.js)**: Asynchronous RESTful controller returning semantic HTTP status codes (`200 OK`, `201 Created`, `400 Bad Request`, `404 Not Found`, and `500`–`504` via `sendServerError`).
-- **[`controllers/AnnouncementController.js`](./controllers/AnnouncementController.js)**: Asynchronous controller for web dashboard, detail cards, edit views, creation, updates, and deletion redirects; integrates `sendResourceNotFound` and `sendServerError`.
-- **[`controllers/ApiAnnouncementController.js`](./controllers/ApiAnnouncementController.js)**: Asynchronous RESTful controller for announcements (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) with `sendServerError` incident tracking.
-- **[`controllers/JobPostingController.js`](./controllers/JobPostingController.js)**: Asynchronous web controller for career opportunities and alumni-nested job views; integrates `sendResourceNotFound` and `sendServerError`.
-- **[`controllers/ApiJobPostingController.js`](./controllers/ApiJobPostingController.js)**: Asynchronous RESTful controller handling direct (`/api/jobs`) and nested (`/api/users/:userId/jobs`) job operations with foreign key integrity and `sendServerError`.
-- **[`controllers/ApplicationController.js`](./controllers/ApplicationController.js)**: Asynchronous web controller for direct job applications (`/applications`), candidate submissions review (`/jobs/:jobId/applications`), and alumni submissions (`/users/:userId/applications`); integrates `sendResourceNotFound` and `sendServerError`.
-- **[`controllers/ApiApplicationController.js`](./controllers/ApiApplicationController.js)**: Asynchronous RESTful controller handling direct applications (`/api/applications`) and nested user/job application lifecycles with foreign key/status checks and `sendServerError`.
+- **[`controllers/AnnouncementController.js`](./controllers/AnnouncementController.js)** & **[`controllers/ApiAnnouncementController.js`](./controllers/ApiAnnouncementController.js)**: Web and RESTful controllers for campus announcements.
+- **[`controllers/JobPostingController.js`](./controllers/JobPostingController.js)** & **[`controllers/ApiJobPostingController.js`](./controllers/ApiJobPostingController.js)**: Web and RESTful controllers for career opportunities (direct and user-nested).
+- **[`controllers/ApplicationController.js`](./controllers/ApplicationController.js)** & **[`controllers/ApiApplicationController.js`](./controllers/ApiApplicationController.js)**: Web and RESTful controllers for direct and nested job applications.
+- **[`controllers/AdminController.js`](./controllers/AdminController.js)**: Centralized governance controller for role reassignment, account status transitions, and direct entity manipulation.
 - **Utility & Fallback Controllers (in `index.js`)**: Handles `/api/health`, `/health`, greetings (`/hello`, `/hello/:name`), arithmetic (`/sum/:number1/:number2`), generic 404 rendering (`/404`, `/404.html`), and guardian middleware error orchestration.
 
-### 3. 📦 Model Layer (`models/`)
+### 4. 🧩 Service & Outbound Services Layer (`services/`)
+To keep Controllers thin and Models focused purely on domain persistence, external I/O and cross-cutting business workflows are isolated in a dedicated **Service Layer (`services/`)**:
+- **Domain Services (Internal Orchestration):** Coordinates multi-model workflows (e.g., registration onboarding, application status transitions + notifications) without bloating HTTP controllers.
+- **Outbound Services (External Adapters):** Encapsulates all communication with external third-party systems behind provider-agnostic interfaces so external libraries or network protocols never leak into controllers or models.
+  - **Outbound Mail Service (`services/mail/`):** Handles transactional and broadcast email dispatch via pluggable providers (SMTP/Nodemailer, SendGrid, Resend, or a zero-network Mock provider for offline/test environments). See [Outbound Services & Mailing Progress](#-outbound-services--mailing-progress) below for full architecture and rollout status.
+
+### 5. 📦 Model & Data Access Layer (`models/`)
 The **Model** encapsulates all domain state, validation, and data mutations with asynchronous interfaces connected to PostgreSQL and resilient in-memory fallback:
 - **[`models/db.js`](./models/db.js)**: Centralized PostgreSQL connection pool using `pg.Pool`, configuring dynamic connection strings (`process.env.DATABASE_URL`), `allowExitOnIdle: true` (ensuring clean test suite termination), and graceful error logging.
-- **[`models/User.js`](./models/User.js) (`UserModel`)**: Asynchronous singleton repository implementing `create`, `findAll`, `findById`, `update`, `delete`, and relational methods (`getJobPostings`, `findByIdWithJobPostings`, `getApplications`, `findByIdWithApplications`). Executes parameterized SQL queries against `users`, handles column aliasing (`graduation_year AS "graduationYear"`), `ON CONFLICT (email)` safety, and falls back to in-memory arrays when running offline.
+- **[`models/User.js`](./models/User.js) (`UserModel`)**: Asynchronous singleton repository implementing `create`, `findAll`, `findById`, `update`, `delete`, PBKDF2 password hashing, HMAC session tokens, and relational methods (`getJobPostings`, `findByIdWithJobPostings`, `getApplications`, `findByIdWithApplications`). Executes parameterized SQL queries against `users`, handles column aliasing (`graduation_year AS "graduationYear"`), `ON CONFLICT (email)` safety, and falls back to in-memory arrays when running offline.
 - **[`models/Announcement.js`](./models/Announcement.js) (`AnnouncementModel`)**: Asynchronous singleton repository implementing `create`, `findAll`, `findById`, `update`, and `delete`. Executes parameterized SQL queries against `announcements`, formats date timestamps (`YYYY-MM-DD`), and provides seamless fallback.
 - **[`models/JobPosting.js`](./models/JobPosting.js) (`JobPostingModel`)**: Asynchronous singleton repository implementing full CRUD and relationship operations (`create`, `findAll`, `findById`, `findByIdWithUser`, `getPostedByUser`, `findByPostedBy`, `findByCompany`, `findByJobType`, `getApplications`, `findByIdWithApplications`, `update`, `delete`). Connects to `job_postings` table with foreign key resolution (`posted_by -> users.id`) and in-memory fallback.
 - **[`models/Application.js`](./models/Application.js) (`ApplicationModel`)**: Asynchronous singleton action entity repository connecting `users` and `job_postings`. Implements `create` (with composite uniqueness `ON CONFLICT (user_id, job_posting_id) DO UPDATE`), `findAll`, `findById`, `findByIdWithDetails` (eager loads candidate profile and job details), `findByUser`, `findByJob`, `update`, and `delete`.
@@ -308,34 +333,125 @@ The **Model** encapsulates all domain state, validation, and data mutations with
 
 > 💡 *Ayrıntılı veri tasarımı, CRUD kontratları, PostgreSQL şemaları ve ER diyagramı için [Data Design Documentation (ddd.md)](./ddd.md) dokümanını inceleyin.*
 
-### 4. 🖥️ View Layer (`views/` & Presentation)
-All 14 front-end screens share the unified **Istanbul University (`İstanbul Üniversitesi • Mezun Portalı`)** design system documented in [`design.md`](./design.md) and [`brand.md`](./brand.md), featuring a top service status bar, sticky backdrop-blur navigation, semantic pillar color accents, client-side instant search/filter toolbars, breadcrumb trails, and responsive layouts:
-- **User Views (Bosphorus Cobalt Theme — `#2563eb`):**
-  - [`views/users.html`](./views/users.html): Alumni Directory with real-time search/cohort filter toolbar, live record counter, CRUD table, and graduate enrollment form (`POST /users`).
-  - [`views/userDetail.html`](./views/userDetail.html): 2-column graduate dossier card with avatar emblem, academic metadata, and nested relational cards (`/users/:id/jobs`, `/users/:id/applications`).
-  - [`views/userEdit.html`](./views/userEdit.html): Breadcrumb-guided pre-populated alumni profile editor (`POST /users/:id/edit`).
-  - [`views/UserView.js`](./views/UserView.js): HTML rendering engine helper for user templates.
-- **Announcement Views (IU Golden Amber Theme — `#d97706`):**
-  - [`views/announcements.html`](./views/announcements.html): Campus & Beyazıt Homecoming bulletin board with interactive category filter chips (*Event, Career, Academic, General*), live search, and publishing form (`POST /announcements`).
-  - [`views/announcementDetail.html`](./views/announcementDetail.html): Editorial bulletin article view with category badge, author metadata, and management actions.
-  - [`views/announcementEdit.html`](./views/announcementEdit.html): Pre-populated announcement editor (`POST /announcements/:id/edit`).
-  - [`views/AnnouncementView.js`](./views/AnnouncementView.js): HTML rendering engine helper for announcement templates.
-- **Job Posting Views (Emerald Green Theme — `#059669`):**
-  - [`views/jobs.html`](./views/jobs.html): Career & Opportunities Board with instant search, employment-type filter chips (*Full-time, Remote, Internship, Contract*), and `JP-R1`–`JP-R7` job creation form (`POST /jobs`).
-  - [`views/jobDetail.html`](./views/jobDetail.html): Role specification card with publisher link, compensation pill, and inline **Quick Apply with Alumni Profile** form (`POST /applications`).
-  - [`views/jobEdit.html`](./views/jobEdit.html): Pre-populated opportunity editor (`POST /jobs/:id/edit`).
-  - [`views/JobPostingView.js`](./views/JobPostingView.js): HTML rendering engine helper for job posting templates.
-- **Application Views (Royal Purple Theme — `#7c3aed`):**
-  - [`views/applications.html`](./views/applications.html): ATS dashboard with 4 KPI metric cards (*Total, Submitted, In Review, Accepted*), status filter chips, live search, inline status switcher, and direct submission form.
-  - [`views/applicationDetail.html`](./views/applicationDetail.html): 2-column candidate review dossier pairing candidate academic info with target job specs, CV link, cover note, and evaluation status updater (`POST /applications/:id/status`).
-  - [`views/ApplicationView.js`](./views/ApplicationView.js): HTML rendering engine helper for application templates.
-- **Guardian Diagnostic Views (Crimson Rose Theme — `#e11d48`):**
-  - [`views/404.html`](./views/404.html) & [`views/NotFoundView.js`](./views/NotFoundView.js): Branded generic `/404` diagnostic template and SSR helper (`NotFoundView.renderNotFound`, `NotFoundView.buildViewModel`, `sanitizeLocalHref`).
-  - [`middleware/guardianShared.js`](./middleware/guardianShared.js): Dynamic 404/5xx Guardian diagnostic screen renderer (`renderGuardianScreen`) with `ERR-*` Incident IDs and route suggestions.
-- **Static Portal Pages (`public/`):**
-  - [`public/index.html`](./public/index.html): Unified Istanbul University homepage with gradient hero, KPI bar, live module search, 4 pillar cards, Guardian banner, and live `/api/health` latency playground.
-  - [`public/about.html`](./public/about.html): Institutional 1453 Beyazıt heritage showcase, 5 platform pillars, and MVC/PostgreSQL/Guardian tech stack manual.
+### 6. 🖥️ View & Presentation Layer (`views/` & `public/`)
+All front-end screens share the unified **Istanbul University (`İstanbul Üniversitesi • Mezun Takip Sistemi`)** design system documented in [`design.md`](./design.md) and [`brand.md`](./brand.md), featuring collapsible sidebar navigation, top utility bar, role-based dynamic navigation ([`views/navHelper.js`](./views/navHelper.js)), and responsive card layouts:
+- **User & Profile Views:**
+  - [`views/users.html`](./views/users.html), [`views/userDetail.html`](./views/userDetail.html), [`views/userEdit.html`](./views/userEdit.html): Admin-only Alumni Directory, graduate dossier, and pre-populated edit form.
+  - [`views/profile.html`](./views/profile.html): Dedicated 5-tab personal workspace (`/profile`, `/me`) for all authenticated roles.
+  - [`views/login.html`](./views/login.html) & [`views/register.html`](./views/register.html): Institutional authentication and member registration screens.
+  - [`views/UserView.js`](./views/UserView.js): HTML rendering engine helper for user & auth templates.
+- **Announcement Views:**
+  - [`views/announcements.html`](./views/announcements.html), [`views/announcementDetail.html`](./views/announcementDetail.html), [`views/announcementEdit.html`](./views/announcementEdit.html), [`views/AnnouncementView.js`](./views/AnnouncementView.js).
+- **Job Posting Views:**
+  - [`views/jobs.html`](./views/jobs.html), [`views/jobDetail.html`](./views/jobDetail.html), [`views/jobEdit.html`](./views/jobEdit.html), [`views/JobPostingView.js`](./views/JobPostingView.js).
+- **Application Views:**
+  - [`views/applications.html`](./views/applications.html), [`views/applicationDetail.html`](./views/applicationDetail.html), [`views/ApplicationView.js`](./views/ApplicationView.js).
+- **Admin & Diagnostic Views:**
+  - [`views/admin.html`](./views/admin.html) & [`views/AdminView.js`](./views/AdminView.js): Central Administration Console.
+  - [`views/404.html`](./views/404.html) & [`views/NotFoundView.js`](./views/NotFoundView.js): Branded generic `/404` diagnostic template.
+- **Static Portal Pages & Assets (`public/`):**
+  - [`public/index.html`](./public/index.html), [`public/about.html`](./public/about.html), [`public/css/portal.css`](./public/css/portal.css), [`public/js/portal.js`](./public/js/portal.js), [`public/images/iu-logo.png`](./public/images/iu-logo.png).
 - **API Documentation:** Interactive Swagger UI rendered at `/api/swagger`.
+
+---
+
+## 📧 Outbound Services: Mailtrap Mailing & Cloudinary Storage
+
+To support institutional communication and cloud media/CV storage across Istanbul University's alumni, students, employers, and administrators without coupling HTTP controllers or domain models to third-party SDKs, the system implements two decoupled outbound services under [`services/`](./services/):
+1. **Outbound Mailing Service (`services/mail/`)** powered by **Mailtrap Email API**
+2. **Outbound Media & File Storage Service (`services/storage/`)** powered by **Cloudinary REST API**
+
+### Architecture & Provider Adapter Pattern
+
+The mailing pipeline follows the **Strategy / Adapter Pattern** so the underlying transport can be swapped via environment variables without changing any controller code:
+
+```mermaid
+flowchart LR
+    Trigger["Controller / Domain Event<br/>(Register, Apply, Status Update, Announce)"]
+    MailSvc["MailService<br/>(services/mail/MailService.js)"]
+    Layout["Institutional Turkish Layout<br/>(İÜ AKSİS / ÖYS Branded HTML)"]
+    Adapter{"Provider Adapter<br/>(MAIL_PROVIDER)"}
+    MailtrapSandbox["MailtrapProvider — Sandbox<br/>(sandbox.api.mailtrap.io/api/send/:inboxId)"]
+    MailtrapProd["MailtrapProvider — Live Sending<br/>(send.api.mailtrap.io/api/send)"]
+    Mock["MockMailProvider<br/>(Console + In-Memory Outbox for Tests)"]
+    Log[("logs/mail.logs<br/>Delivery & Audit Trail")]
+
+    Trigger -->|"sendWelcomeEmail / sendApplicationStatusEmail / ..."| MailSvc
+    MailSvc --> Layout
+    Layout --> MailSvc
+    MailSvc --> Adapter
+    Adapter -->|"mailtrap (sandbox)"| MailtrapSandbox
+    Adapter -->|"mailtrap (production)"| MailtrapProd
+    Adapter -->|"mock (default in test)"| Mock
+    MailtrapSandbox --> Log
+    MailtrapProd --> Log
+    Mock --> Log
+```
+
+- **Official Mailtrap REST API Integration (`MailtrapProvider`):** Built on Node.js native `fetch` with zero extra runtime dependencies, Bearer Token auth, and dual-mode support for **Mailtrap Sandbox** (`https://sandbox.api.mailtrap.io/api/send/{inbox_id}`) and **Mailtrap Live Sending** (`https://send.api.mailtrap.io/api/send`).
+- **Non-Blocking Failure Isolation:** Outbound mail errors are caught, logged with structured metadata (recipient, category, provider, error), and never crash core HTTP transactions.
+- **Zero-Network Testability:** When `NODE_ENV=test` or `MAIL_PROVIDER=mock`, emails are captured in `MockMailProvider`'s in-memory outbox instead of making external network calls, keeping `npm test` fast and deterministic.
+
+### Transactional Email Triggers & Workflows
+
+| Mail Event / Helper Method | Triggering Endpoint | Recipient | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Welcome & Registration Confirmation** (`sendWelcomeEmail`) | `POST /register`, `POST /api/register` | Newly registered member | Confirms account creation, assigned role, and portal login link. |
+| **Account Status Notification** (`sendAccountStatusEmail`) | `POST /admin/users/:id/status`, `PATCH /api/admin/users/:id/status` | Target member | Notifies the member when an administrator activates, verifies, or suspends their account. |
+| **Security & Password Change Alert** (`sendPasswordChangedEmail`) | `POST /profile/password` | Account owner | Immediate security notification confirming a password update. |
+| **Job Application Confirmation** (`sendApplicationReceivedEmail`) | `POST /applications`, `POST /api/applications` | Applicant | Confirms job application submission and directs candidate to `/profile`. |
+| **Application Status Update** (`sendApplicationStatusEmail`) | `POST /applications/:id/status`, `PATCH /api/applications/:id` | Candidate | Informs the candidate when their application moves to `Under Review`, `Accepted`, or `Rejected`. |
+| **Institutional Announcement Broadcast** (`sendAnnouncementEmail`) | `POST /announcements`, `POST /api/announcements` | Subscribed members / cohort | Dispatches official campus, homecoming, or career announcements. |
+
+### Mailing Environment Variables
+
+Outbound mail providers are configured via `.env` (documented in [`.example.env`](./.example.env)):
+
+| Variable | Default / Example | Description |
+| :--- | :--- | :--- |
+| `MAIL_PROVIDER` | `mailtrap` | Active outbound adapter (`mailtrap` or `mock`) |
+| `MAIL_FROM_NAME` | `İstanbul Üniversitesi Mezun Takip Sistemi` | Display name used in the email `From` header |
+| `MAIL_FROM_ADDRESS` | `hello@demomailtrap.co` | Institutional or Mailtrap-verified sender email address |
+| `MAILTRAP_API_TOKEN` | *(secret)* | Mailtrap Bearer API Token from *Mailtrap -> API Tokens / Integrations* |
+| `MAILTRAP_USE_SANDBOX` | `true` | `true` for Mailtrap Email Testing Sandbox; `false` for Live Production Sending |
+| `MAILTRAP_INBOX_ID` | *(numeric ID)* | Mailtrap Sandbox Inbox ID (required when `MAILTRAP_USE_SANDBOX=true`) |
+
+### Mailing Implementation Progress
+
+| Phase | Milestone | Scope & Deliverables | Status |
+| :--- | :--- | :--- | :--- |
+| **Phase 1** | **Architecture & Layer Design** | Define 6-layer MVC + Service boundaries, outbound adapter interface, event trigger matrix, and environment variable contract in `README.md`. | **Completed** |
+| **Phase 2** | **Core `MailService` & `MailtrapProvider`** | Implemented [`services/mail/MailService.js`](./services/mail/MailService.js), [`BaseMailProvider.js`](./services/mail/providers/BaseMailProvider.js), [`MailtrapProvider.js`](./services/mail/providers/MailtrapProvider.js), [`MockMailProvider.js`](./services/mail/providers/MockMailProvider.js), and `.example.env` config. | **Completed** |
+| **Phase 3** | **Institutional Turkish HTML Layout & Unit Tests** | Built İÜ AKSİS/ÖYS branded HTML renderer, `logs/mail.logs` delivery audit trail, and [`test/mail.service.test.js`](./test/mail.service.test.js) unit test suite. | **Completed** |
+| **Phase 4** | **Auth & Admin Controller Integration** | Wired `MailService` into `POST /register` (Welcome), `POST /forgot-password` (15-min HMAC reset token link), `POST /reset-password` & `POST /profile/password` (Security Alert), and `/admin` (`POST /admin/mail/test`). | **Completed** |
+| **Phase 5** | **Live Mailtrap Sandbox & Docker Verification** | Verified live HTTP `200 OK` delivery via Mailtrap Sandbox (`sandbox.api.mailtrap.io`), enabled Docker Compose `env_file: - .env`, and validated automated integration tests in [`test/mail.service.test.js`](./test/mail.service.test.js). | **Completed** |
+
+---
+
+### Cloudinary Media & File Storage Service (`services/storage/`)
+
+The platform integrates **Cloudinary** as a second external outbound service using the exact same **Service + Provider Adapter** pattern (zero extra npm dependencies, built on Node.js native `crypto` SHA-1 signing and native `fetch`):
+
+- **Provider Layer ([`services/storage/providers/`](./services/storage/providers/)):**
+  - [`BaseStorageProvider.js`](./services/storage/providers/BaseStorageProvider.js): Abstract `upload()` and `delete()` contract.
+  - [`CloudinaryProvider.js`](./services/storage/providers/CloudinaryProvider.js): Official Cloudinary REST API adapter (`POST https://api.cloudinary.com/v1_1/{cloud_name}/{resource_type}/upload` and `/destroy`). Computes server-side SHA-1 signed upload signatures using `CLOUDINARY_API_SECRET` (never exposed to browsers), supports both single-string `CLOUDINARY_URL` and granular env vars, and automatically routes PDF files (`data:application/pdf` / `.pdf`) to `raw/upload` so CVs open publicly with HTTP `200 OK` instead of triggering free-tier `image/upload` PDF ACL blocks.
+  - [`MockStorageProvider.js`](./services/storage/providers/MockStorageProvider.js): Zero-network in-memory storage adapter automatically activated during `npm test`.
+  - [`providers/index.js`](./services/storage/providers/index.js): `createStorageProvider()` factory selecting `cloudinary` or `mock`.
+- **Service Layer ([`services/storage/StorageService.js`](./services/storage/StorageService.js)):**
+  - Exposes `uploadFile()`, `uploadAvatar()`, `uploadResume()`, `deleteFile()`, runtime `setProvider()`, and non-blocking audit logging (`logs/storage.logs`).
+- **Admin Panel Live Verification (`POST /admin/storage/test`, `POST /api/admin/storage/test`):**
+  - The Administration Console (`/admin`) includes a dedicated **Cloudinary Test Upload** card supporting both local file uploads (image/PDF converted to Data URI via `FileReader`) and remote image URLs, displaying the active cloud name and returning the live `https://res.cloudinary.com/...` URL.
+- **Cloudinary Environment Variables (`.env` / [`.example.env`](./.example.env)):**
+
+| Variable | Example / Default | Description |
+| :--- | :--- | :--- |
+| `STORAGE_PROVIDER` | `cloudinary` | Active outbound storage adapter (`cloudinary` or `mock`) |
+| `CLOUDINARY_URL` | `cloudinary://<key>:<secret>@<cloud>` | Single-string Cloudinary connection URI (optional alternative to granular keys) |
+| `CLOUDINARY_CLOUD_NAME` | `zmbxqs59` | Cloudinary Product Environment Cloud Name |
+| `CLOUDINARY_API_KEY` | *(secret)* | Cloudinary API Key |
+| `CLOUDINARY_API_SECRET` | *(secret)* | Cloudinary API Secret used server-side for SHA-1 signed uploads |
+
+- **Automated Tests:** [`test/storage.service.test.js`](./test/storage.service.test.js) verifies `CLOUDINARY_URL` parsing, SHA-1 signature calculation, signed upload/destroy endpoints, error handling, and `StorageService` domain helpers (`uploadAvatar`, `uploadResume`, `deleteFile`).
 
 ---
 
@@ -918,6 +1034,9 @@ alumni/
 │   ├── db.js                        # Centralized PostgreSQL connection pool (pg.Pool)
 │   └── index.js                     # Centralized models aggregator export
 ├── public/                          # Static web assets
+│   ├── css/portal.css               # İÜ AKSİS & ÖYS corporate design tokens & styles
+│   ├── images/iu-logo.png           # Official Istanbul University 1453 seal emblem
+│   ├── js/portal.js                 # Shared client-side portal interactions
 │   ├── about.html                   # Static About page
 │   └── index.html                   # Static Home page
 ├── routes/                          # Routing Layer (Path mapping & HTTP verbs)
@@ -938,12 +1057,30 @@ alumni/
 │   ├── index.js                     # Central router aggregator
 │   ├── jobPosting.js                # Job Web routes (/jobs)
 │   ├── jobPostingRoutes.js          # JobPosting alias route module
-│   ├── user.js                      # Users Web routes (/user, /users, /users/:id/jobs)
+│   ├── user.js                      # Users Web routes (/user, /users, /profile, /users/:id/jobs)
 │   └── userRoutes.js                # User alias route module
 ├── scripts/                         # Automation & database operational scripts
 │   ├── migrate.js                   # SQL migration runner (npm run migrate)
 │   └── seed.js                      # Database seeder using factories (npm run seed)
-├── test/                            # Automated test suite (node:test)
+├── services/                        # Service & Outbound Services Layer (Mailtrap + Cloudinary)
+│   ├── index.js                     # Central services barrel export (mailService, storageService)
+│   ├── mail/                        # Outbound Mailing Service (Mailtrap Email API)
+│   │   ├── MailService.js           # Transactional & security email orchestrator (welcome, reset, alerts)
+│   │   ├── index.js                 # Mail module barrel export
+│   │   └── providers/               # Pluggable mail provider adapters
+│   │       ├── BaseMailProvider.js  # Abstract outbound mail provider contract
+│   │       ├── MailtrapProvider.js  # Official Mailtrap Sandbox & Live Sending REST API adapter
+│   │       ├── MockMailProvider.js  # Zero-network in-memory mock provider for tests
+│   │       └── index.js             # createMailProvider() factory
+│   └── storage/                     # Outbound Media & File Storage Service (Cloudinary REST API)
+│       ├── StorageService.js        # Cloud upload/delete orchestrator (avatars, CVs/resumes)
+│       ├── index.js                 # Storage module barrel export
+│       └── providers/               # Pluggable storage provider adapters
+│           ├── BaseStorageProvider.js # Abstract outbound storage provider contract
+│           ├── CloudinaryProvider.js  # Official Cloudinary SHA-1 signed upload/destroy adapter (image & raw PDF)
+│           ├── MockStorageProvider.js # Zero-network in-memory mock storage provider for tests
+│           └── index.js               # createStorageProvider() factory
+├── test/                            # Automated test suite (node:test — 193 tests)
 │   ├── announcement.controller.test.js
 │   ├── announcement.model.test.js
 │   ├── announcement.routes.test.js
@@ -957,10 +1094,12 @@ alumni/
 │   ├── jobPosting.routes.test.js
 │   ├── logWriter.middleware.test.js
 │   ├── logger.middleware.test.js
+│   ├── mail.service.test.js
 │   ├── nav.test.js
 │   ├── notFoundGuardian.middleware.test.js
 │   ├── routes.test.js
 │   ├── serverErrorGuardian.middleware.test.js
+│   ├── storage.service.test.js
 │   ├── user.model.test.js
 │   └── views.test.js
 ├── views/                           # View Layer (HTML templates & View helpers)
@@ -977,12 +1116,15 @@ alumni/
 │   ├── announcements.html           # Announcements management dashboard template
 │   ├── applicationDetail.html       # Candidate application review template
 │   ├── applications.html            # Job applications dashboard template
+│   ├── forgotPassword.html          # Password reset request screen (/forgot-password)
 │   ├── jobDetail.html               # Job opportunity detail & application form template
 │   ├── jobEdit.html                 # Job opportunity edit form template
 │   ├── jobs.html                    # Career board & job postings dashboard template
 │   ├── login.html                   # Member portal authentication template
 │   ├── navHelper.js                 # Central role-based dynamic navigation generator
+│   ├── profile.html                 # Dedicated 5-tab personal workspace template (/profile)
 │   ├── register.html                # Member registration & onboarding template
+│   ├── resetPassword.html           # Token-verified new password screen (/reset-password)
 │   ├── userDetail.html              # Alumni profile & personal workspace template
 │   ├── userEdit.html                # Alumni edit form template
 │   └── users.html                   # Alumni directory list & form template

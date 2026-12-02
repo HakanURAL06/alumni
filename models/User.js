@@ -544,6 +544,43 @@ class UserModel {
   }
 
   /**
+   * PASSWORD RESET: Generates a short-lived signed HMAC-SHA256 password reset token.
+   * @param {Object} user - User entity
+   * @param {number} [ttlMs=900000] - Token lifetime in ms (default: 15 minutes)
+   * @returns {string}
+   */
+  createPasswordResetToken(user = {}, ttlMs = 15 * 60 * 1000) {
+    const iat = Date.now();
+    const exp = iat + ttlMs;
+    const payload = {
+      purpose: 'password_reset',
+      userId: user.id,
+      email: String(user.email || '').trim().toLowerCase(),
+      iat,
+      exp
+    };
+    const payloadBase64 = Buffer.from(JSON.stringify(payload)).toString('base64url');
+    const signature = crypto
+      .createHmac('sha256', SESSION_SECRET)
+      .update(payloadBase64)
+      .digest('base64url');
+    return `${payloadBase64}.${signature}`;
+  }
+
+  /**
+   * PASSWORD RESET: Verifies a signed password reset token and ensures it has not expired.
+   * @param {string} token
+   * @returns {Object|null}
+   */
+  verifyPasswordResetToken(token) {
+    const payload = this.verifySessionToken(token);
+    if (!payload || payload.purpose !== 'password_reset' || !payload.userId || !payload.email) {
+      return null;
+    }
+    return payload;
+  }
+
+  /**
    * UPDATE: Updates user fields in PostgreSQL database
    * @param {number|string} id - User ID
    * @param {Object} updateData - Fields to update

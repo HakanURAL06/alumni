@@ -3,6 +3,7 @@ const JobPosting = require('../models/JobPosting');
 const Application = require('../models/Application');
 const UserView = require('../views/UserView');
 const { sendResourceNotFound, sendServerError, setSessionCookie, clearSessionCookie } = require('../middleware');
+const { mailService } = require('../services/mail');
 
 const USER_NOT_FOUND_OPTS = {
   resourceName: 'User',
@@ -257,6 +258,9 @@ class UserController {
 
       await User.updatePassword(uid, newPassword);
 
+      // Dispatch non-blocking security alert email
+      mailService.sendPasswordChangedEmail(existingUser).catch(() => {});
+
       if (req.accepts('html')) {
         return res.redirect('/profile?passwordUpdated=1#tab-security');
       }
@@ -352,6 +356,9 @@ class UserController {
         alertType = 'success';
       } else if (req.query?.registered) {
         message = 'Registration completed! You can now sign in with your credentials.';
+        alertType = 'success';
+      } else if (req.query?.reset) {
+        message = 'Parolanız başarıyla sıfırlandı. Yeni parolanız ile giriş yapabilirsiniz.';
         alertType = 'success';
       } else if (req.query?.authRequired) {
         message = 'Please sign in to access that protected portal feature.';
@@ -559,6 +566,13 @@ class UserController {
       }
 
       const newUser = await User.create(validation.sanitized);
+
+      // Dispatch welcome / registration confirmation email via MailService (Mailtrap / Mock)
+      const protocol = req.protocol || 'http';
+      const host = (typeof req.get === 'function' && req.get('host')) || `localhost:${process.env.PORT || 3000}`;
+      const loginUrl = `${protocol}://${host}/login`;
+      await mailService.sendWelcomeEmail(newUser, loginUrl).catch(() => {});
+
       if (wantsHtml) {
         return res.redirect('/users?success=1&registered=1');
       }
@@ -658,6 +672,213 @@ class UserController {
         operation: 'Alumni Directory operation',
         backHref: '/users',
         backLabel: '← Back to Alumni Directory'
+      });
+    }
+  }
+
+  /**
+   * FORGOT PASSWORD FORM: GET /forgot-password
+   * Renders the password reset request screen.
+   */
+  static async getForgotPasswordForm(req, res) {
+    try {
+      const wantsHtml = Boolean(
+        req.accepts &&
+        req.accepts('html') &&
+        !String(req.originalUrl || req.url || '').startsWith('/api/') &&
+        !String(req.headers?.accept || '').includes('application/json')
+      );
+
+      if (wantsHtml) {
+        return res.status(200).send(
+          UserView.renderForgotPassword({
+            email: req.query?.email || '',
+            currentUser: req.user
+          })
+        );
+      }
+
+      return res.status(200).json({
+        page: 'forgot-password',
+        requiredFields: ['email']
+      });
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Rendering forgot password form',
+        backHref: '/login',
+        backLabel: '← Back to Login'
+      });
+    }
+  }
+
+  /**
+   * REQUEST PASSWORD RESET: POST /forgot-password or POST /api/forgot-password
+   * Generates a 15-minute signed reset token and dispatches a reset email via MailService (Mailtrap).
+   */
+  static async requestPasswordReset(req, res) {
+    try {
+      const email = String(req.body?.email || '').trim().toLowerCase();
+      const wantsHtml = Boolean(
+        req.accepts &&
+        req.accepts('html') &&
+        !String(req.originalUrl || req.url || '').startsWith('/api/') &&
+        !String(req.headers?.accept || '').includes('application/json')
+      );
+
+      if (!email || !email.includes('@')) {
+        const errMsg = 'Lütfen geçerli bir e-posta adresi giriniz.';
+        if (wantsHtml) {
+          return res.status(400).send(
+            UserView.renderForgotPassword({ error: errMsg, email, currentUser: req.user })
+          );
+        }
+        return res.status(400).json({ error: errMsg });
+      }
+
+      const user = await User.findByEmail(email);
+      let mailResult = null;
+
+      if (user) {
+        const token = User.createPasswordResetToken(user);
+        const protocol = req.protocol || 'http';
+        const host = (typeof req.get === 'function' && req.get('host')) || `localhost:${process.env.PORT || 3000}`;
+        const resetUrl = `${protocol}://${host}/reset-password?token=${encodeURIComponent(token)}`;
+        mailResult = await mailService.sendPasswordResetEmail(user, resetUrl);
+      }
+
+      const genericSuccess = 'Eğer bu e-posta adresi sistemimizde kayıtlı ise, 15 dakika geçerli parola sıfırlama bağlantısı e-posta adresinize gönderilmiştir.';
+
+      if (wantsHtml) {
+        return res.status(200).send(
+          UserView.renderForgotPassword({
+            message: genericSuccess,
+            email,
+            currentUser: req.user
+          })
+        );
+      }
+
+      return res.status(200).json({
+        message: genericSuccess,
+        dispatched: Boolean(mailResult && mailResult.success)
+      });
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Password reset request operation',
+        backHref: '/forgot-password',
+        backLabel: '← Back to Forgot Password'
+      });
+    }
+  }
+
+  /**
+   * RESET PASSWORD FORM: GET /reset-password?token=...
+   * Validates the signed reset token and displays the new password form.
+   */
+  static async getResetPasswordForm(req, res) {
+    try {
+      const token = String(req.query?.token || '').trim();
+      const payload = User.verifyPasswordResetToken(token);
+
+      if (!payload) {
+        return res.status(400).send(
+          UserView.renderResetPassword({
+            error: 'Parola sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeni bir talep oluşturunuz.',
+            invalidToken: true,
+            currentUser: req.user
+          })
+        );
+      }
+
+      return res.status(200).send(
+        UserView.renderResetPassword({
+          token,
+          currentUser: req.user
+        })
+      );
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Rendering reset password form',
+        backHref: '/forgot-password',
+        backLabel: '← Back to Forgot Password'
+      });
+    }
+  }
+
+  /**
+   * RESET PASSWORD SUBMIT: POST /reset-password or POST /api/reset-password
+   * Verifies token, updates password via PBKDF2 SHA-512, and dispatches security alert email.
+   */
+  static async resetPassword(req, res) {
+    try {
+      const token = String(req.body?.token || req.query?.token || '').trim();
+      const newPassword = String(req.body?.newPassword || req.body?.password || '');
+      const confirmPassword = String(req.body?.confirmPassword ?? newPassword);
+
+      const wantsHtml = Boolean(
+        req.accepts &&
+        req.accepts('html') &&
+        !String(req.originalUrl || req.url || '').startsWith('/api/') &&
+        !String(req.headers?.accept || '').includes('application/json')
+      );
+
+      const payload = User.verifyPasswordResetToken(token);
+      if (!payload) {
+        const errMsg = 'Parola sıfırlama bağlantısı geçersiz veya süresi dolmuş.';
+        if (wantsHtml) {
+          return res.status(400).send(
+            UserView.renderResetPassword({ error: errMsg, invalidToken: true, currentUser: req.user })
+          );
+        }
+        return res.status(400).json({ error: errMsg });
+      }
+
+      if (newPassword.length < 8) {
+        const errMsg = 'Yeni parolanız en az 8 karakter uzunluğunda olmalıdır.';
+        if (wantsHtml) {
+          return res.status(400).send(
+            UserView.renderResetPassword({ error: errMsg, token, currentUser: req.user })
+          );
+        }
+        return res.status(400).json({ error: errMsg });
+      }
+
+      if (newPassword !== confirmPassword) {
+        const errMsg = 'Yeni parola ve parola tekrarı birbiriyle eşleşmiyor.';
+        if (wantsHtml) {
+          return res.status(400).send(
+            UserView.renderResetPassword({ error: errMsg, token, currentUser: req.user })
+          );
+        }
+        return res.status(400).json({ error: errMsg });
+      }
+
+      const user = await User.findById(payload.userId);
+      if (!user) {
+        const errMsg = 'Kullanıcı hesabı bulunamadı.';
+        if (wantsHtml) {
+          return res.status(404).send(
+            UserView.renderResetPassword({ error: errMsg, invalidToken: true, currentUser: req.user })
+          );
+        }
+        return res.status(404).json({ error: errMsg });
+      }
+
+      await User.updatePassword(user.id, newPassword);
+      await mailService.sendPasswordChangedEmail(user).catch(() => {});
+
+      if (wantsHtml) {
+        return res.redirect('/login?reset=1');
+      }
+
+      return res.status(200).json({
+        message: 'Password has been reset successfully'
+      });
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Password reset submission',
+        backHref: '/forgot-password',
+        backLabel: '← Back to Forgot Password'
       });
     }
   }

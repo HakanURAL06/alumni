@@ -3,6 +3,8 @@ services:
     build: .
     ports:
       - "3000:3000"
+    env_file:
+      - .env
     environment:
       - PORT=3000
       - DATABASE_URL=postgres://alumni_user:alumni_password@db:5432/alumni_db
