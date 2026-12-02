@@ -145,6 +145,7 @@ app.post(['/reset-password', '/api/reset-password'], UserController.resetPasswor
 app.get(['/profile', '/me'], UserController.getProfile);
 app.post('/profile/edit', UserController.updateProfile);
 app.post('/profile/password', UserController.updatePassword);
+app.post(['/profile/avatar', '/api/profile/avatar'], UserController.uploadAvatar);
 
 // ApiUser routes -> ApiUserController (RESTful API)
 app.use('/apiuser', apiUserRoutes);

@@ -4,6 +4,7 @@ const Application = require('../models/Application');
 const UserView = require('../views/UserView');
 const { sendResourceNotFound, sendServerError, setSessionCookie, clearSessionCookie } = require('../middleware');
 const { mailService } = require('../services/mail');
+const { storageService } = require('../services/storage');
 
 const USER_NOT_FOUND_OPTS = {
   resourceName: 'User',
@@ -103,6 +104,9 @@ class UserController {
           } else if (req.query.passwordUpdated) {
             message = 'Şifreniz başarıyla güncellendi! Yeni şifreniz aktif edilmiştir.';
             alertType = 'success';
+          } else if (req.query.avatarUpdated) {
+            message = 'Profil fotoğrafınız Cloudinary üzerine başarıyla yüklendi ve güncellendi!';
+            alertType = 'success';
           } else if (req.query.error) {
             error = req.query.error;
             alertType = 'danger';
@@ -196,6 +200,85 @@ class UserController {
     } catch (error) {
       return sendServerError(req, res, error, {
         operation: 'Update profile operation',
+        backHref: '/profile',
+        backLabel: '← Back to Profile'
+      });
+    }
+  }
+
+  /**
+   * UPLOAD AVATAR: POST /profile/avatar or POST /api/profile/avatar
+   * Uploads a user's profile photo to Cloudinary via StorageService.uploadAvatar()
+   * and saves the returned secure URL on the user record.
+   */
+  static async uploadAvatar(req, res) {
+    try {
+      const wantsHtml = Boolean(
+        req.accepts &&
+        req.accepts('html') &&
+        !String(req.originalUrl || req.url || '').startsWith('/api/') &&
+        !String(req.headers?.accept || '').includes('application/json')
+      );
+
+      if (!req.user || (!req.user.id && !req.user.userId)) {
+        if (wantsHtml) {
+          return res.redirect('/login?returnUrl=%2Fprofile');
+        }
+        return res.status(401).json({ error: 'Unauthorized: No active user session.' });
+      }
+
+      const uid = req.user.id || req.user.userId;
+      const filePayload = String(req.body?.avatarData || req.body?.avatarUrl || req.body?.file || '').trim();
+
+      if (!filePayload) {
+        const errMsg = 'Lütfen yüklenecek bir profil fotoğrafı seçiniz.';
+        if (wantsHtml) {
+          return res.redirect(`/profile?error=${encodeURIComponent(errMsg)}`);
+        }
+        return res.status(400).json({ error: errMsg });
+      }
+
+      const isImageDataUri = /^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(filePayload);
+      const isHttpUrl = /^https?:\/\//i.test(filePayload);
+      if (!isImageDataUri && !isHttpUrl) {
+        const errMsg = 'Yalnızca geçerli görsel dosyaları (PNG, JPG, WEBP, GIF) veya HTTP(S) görsel bağlantıları yüklenebilir.';
+        if (wantsHtml) {
+          return res.redirect(`/profile?error=${encodeURIComponent(errMsg)}`);
+        }
+        return res.status(400).json({ error: errMsg });
+      }
+
+      const uploadResult = await storageService.uploadAvatar({
+        file: filePayload,
+        userId: uid
+      });
+
+      if (!uploadResult.success || !uploadResult.url) {
+        const errMsg = uploadResult.error || 'Profil fotoğrafı yüklenemedi.';
+        if (wantsHtml) {
+          return res.redirect(`/profile?error=${encodeURIComponent(errMsg)}`);
+        }
+        return res.status(502).json({ error: errMsg, details: uploadResult });
+      }
+
+      const updatedUser = await User.update(uid, { avatarUrl: uploadResult.url });
+      if (!updatedUser) {
+        return sendResourceNotFound(req, res, { ...USER_NOT_FOUND_OPTS, id: uid });
+      }
+
+      if (wantsHtml) {
+        return res.redirect('/profile?avatarUpdated=1');
+      }
+
+      return res.status(200).json({
+        message: 'Profile photo updated successfully',
+        avatarUrl: uploadResult.url,
+        user: updatedUser,
+        storage: uploadResult
+      });
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Profile avatar upload operation',
         backHref: '/profile',
         backLabel: '← Back to Profile'
       });

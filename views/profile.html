@@ -38,6 +38,7 @@
       font-size: 2.2rem;
       flex-shrink: 0;
       box-shadow: 0 4px 12px rgba(29, 140, 248, 0.4);
+      overflow: hidden;
     }
     .profile-hero-user h1 {
       font-size: 1.8rem;
@@ -191,6 +192,56 @@
 
             <!-- TAB 1: Profil Bilgileri & Düzenleme -->
             <div class="tab-pane active" id="tab-overview" role="tabpanel">
+              <!-- Profil Fotoğrafı Yükleme Alanı (Cloudinary) -->
+              <div style="background: var(--surface-input); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 18px 20px; margin-bottom: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+                  <div>
+                    <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 0 0 4px;">Profil Fotoğrafı</h3>
+                    <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">PNG, JPG veya WEBP görselinizi seçerek Cloudinary bulut depolama üzerinden profil fotoğrafınızı güncelleyin.</p>
+                  </div>
+                  <form action="/profile/avatar" method="POST" id="profile-avatar-form" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <input type="hidden" name="avatarData" id="avatar-file-data">
+                    <img id="avatar-preview-thumb" alt="Önizleme" style="display: none; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--iu-primary);">
+                    <input type="file" id="avatar-file-input" class="form-input" accept="image/png,image/jpeg,image/webp,image/gif" style="max-width: 240px; padding: 6px 10px; font-size: 0.84rem;" required>
+                    <button type="submit" id="avatar-submit-btn" class="btn btn-primary btn-sm" style="height: 38px;">Fotoğrafı Yükle</button>
+                  </form>
+                </div>
+              </div>
+              <script>
+                (function() {
+                  var input = document.getElementById('avatar-file-input');
+                  var hidden = document.getElementById('avatar-file-data');
+                  var thumb = document.getElementById('avatar-preview-thumb');
+                  var form = document.getElementById('profile-avatar-form');
+                  var submitBtn = document.getElementById('avatar-submit-btn');
+                  if (input && hidden) {
+                    input.addEventListener('change', function() {
+                      var file = input.files && input.files[0];
+                      if (!file) { hidden.value = ''; if (thumb) thumb.style.display = 'none'; return; }
+                      if (submitBtn) submitBtn.disabled = true;
+                      var reader = new FileReader();
+                      reader.onload = function(e) {
+                        hidden.value = e.target.result || '';
+                        if (thumb && hidden.value) {
+                          thumb.src = hidden.value;
+                          thumb.style.display = 'inline-block';
+                        }
+                        if (submitBtn) submitBtn.disabled = false;
+                      };
+                      reader.readAsDataURL(file);
+                    });
+                  }
+                  if (form && hidden) {
+                    form.addEventListener('submit', function(e) {
+                      if (!hidden.value) {
+                        e.preventDefault();
+                        alert('Lütfen önce geçerli bir görsel dosyası seçiniz.');
+                      }
+                    });
+                  }
+                })();
+              </script>
+
               <div class="card-header" style="margin-bottom: 24px;">
                 <h2 class="card-title">Kişisel Bilgiler ve Profil Güncelleme</h2>
                 <p class="card-subtitle">Profil ayrıntılarınızı güncel tutarak İstanbul Üniversitesi kariyer ve mentorluk ağında görünürlüğünüzü artırın.</p>

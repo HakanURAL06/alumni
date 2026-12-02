@@ -119,7 +119,8 @@ class UserModel {
       company: userObj.company || null,
       isMentor: Boolean(userObj.isMentor),
       studentNumber: userObj.studentNumber || null,
-      linkedinUrl: userObj.linkedinUrl || null
+      linkedinUrl: userObj.linkedinUrl || null,
+      avatarUrl: userObj.avatarUrl || userObj.avatar_url || null
     };
     if (userObj.id != null) {
       this.profileMetaById.set(Number(userObj.id), meta);
@@ -145,7 +146,8 @@ class UserModel {
       company: row.company !== undefined ? row.company : (meta.company || null),
       isMentor: row.isMentor !== undefined ? Boolean(row.isMentor) : Boolean(meta.isMentor),
       studentNumber: row.studentNumber !== undefined ? row.studentNumber : (meta.studentNumber || null),
-      linkedinUrl: row.linkedinUrl !== undefined ? row.linkedinUrl : (meta.linkedinUrl || null)
+      linkedinUrl: row.linkedinUrl !== undefined ? row.linkedinUrl : (meta.linkedinUrl || null),
+      avatarUrl: row.avatarUrl !== undefined ? row.avatarUrl : (row.avatar_url !== undefined ? row.avatar_url : (meta.avatarUrl || null))
     };
   }
 
@@ -377,7 +379,16 @@ class UserModel {
         const found = this.users.find(u => u.id === numericId);
         return found ? this._enrichUser(found) : null;
       }
-      return this._enrichUser(res.rows[0]);
+      const row = { ...res.rows[0] };
+      try {
+        const avatarRes = await db.query('SELECT avatar_url FROM users WHERE id = $1;', [numericId]);
+        if (avatarRes.rows[0]?.avatar_url) {
+          row.avatarUrl = avatarRes.rows[0].avatar_url;
+        }
+      } catch {
+        // Column may not exist yet before migration 005
+      }
+      return this._enrichUser(row);
     } catch (err) {
       // In-memory fallback
       const found = this.users.find(u => u.id === numericId);
@@ -611,6 +622,7 @@ class UserModel {
         : Boolean(existing.isMentor);
       const studentNumber = updateData.studentNumber !== undefined ? updateData.studentNumber : existing.studentNumber;
       const linkedinUrl = updateData.linkedinUrl !== undefined ? updateData.linkedinUrl : existing.linkedinUrl;
+      const avatarUrl = updateData.avatarUrl !== undefined ? updateData.avatarUrl : existing.avatarUrl;
 
       const res = await db.query(
         `UPDATE users
@@ -621,6 +633,9 @@ class UserModel {
       );
 
       if (res.rows.length === 0) return null;
+      if (avatarUrl !== undefined && avatarUrl !== null) {
+        await db.query('UPDATE users SET avatar_url = $1 WHERE id = $2;', [avatarUrl, numericId]).catch(() => {});
+      }
       this._recordMeta({
         ...res.rows[0],
         role,
@@ -629,7 +644,8 @@ class UserModel {
         company,
         isMentor,
         studentNumber,
-        linkedinUrl
+        linkedinUrl,
+        avatarUrl
       });
       if (updateData.password) {
         this._recordCredentials(res.rows[0], updateData.password);
@@ -665,6 +681,7 @@ class UserModel {
       }
       if (updateData.studentNumber !== undefined) user.studentNumber = updateData.studentNumber;
       if (updateData.linkedinUrl !== undefined) user.linkedinUrl = updateData.linkedinUrl;
+      if (updateData.avatarUrl !== undefined) user.avatarUrl = updateData.avatarUrl;
 
       this._recordMeta(user);
       if (updateData.password) {

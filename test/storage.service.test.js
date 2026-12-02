@@ -137,3 +137,57 @@ test('createStorageProvider & StorageService - dispatches avatar/resume uploads 
   assert.strictEqual(delRes.success, true);
   assert.strictEqual(mockProvider.getUploads().length, 1);
 });
+
+test('Integration - POST /profile/avatar uploads avatar via StorageService and renders img on GET /profile', async () => {
+  const app = require('../index');
+  const User = require('../models/User');
+  const { storageService } = require('../services/storage');
+
+  const testStorageProvider = new MockStorageProvider({ silent: true });
+  const originalProvider = storageService.getProvider();
+  storageService.setProvider(testStorageProvider);
+
+  const server = app.listen(0);
+  const { port } = server.address();
+
+  try {
+    const token = User.createSessionToken({
+      id: 1,
+      name: 'Hakan Ural',
+      email: 'hakan@alumni.edu',
+      role: 'admin',
+      accountStatus: 'active'
+    });
+
+    // 1. Upload profile photo via JSON API
+    const uploadRes = await fetch(`http://127.0.0.1:${port}/api/profile/avatar`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Cookie: `session=${token}`
+      },
+      body: JSON.stringify({
+        avatarData: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+      })
+    });
+    assert.strictEqual(uploadRes.status, 200);
+    const data = await uploadRes.json();
+    assert.ok(data.avatarUrl.includes('alumni-portal/avatars/'));
+
+    // 2. GET /profile renders the uploaded avatar image inside .profile-avatar-circle
+    const profileRes = await fetch(`http://127.0.0.1:${port}/profile`, {
+      headers: {
+        Accept: 'text/html',
+        Cookie: `session=${token}`
+      }
+    });
+    assert.strictEqual(profileRes.status, 200);
+    const html = await profileRes.text();
+    assert.ok(html.includes(data.avatarUrl));
+    assert.ok(html.includes('action="/profile/avatar"'));
+  } finally {
+    storageService.setProvider(originalProvider);
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

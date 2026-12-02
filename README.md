@@ -441,6 +441,8 @@ The platform integrates **Cloudinary** as a second external outbound service usi
   - Exposes `uploadFile()`, `uploadAvatar()`, `uploadResume()`, `deleteFile()`, runtime `setProvider()`, and non-blocking audit logging (`logs/storage.logs`).
 - **Admin Panel Live Verification (`POST /admin/storage/test`, `POST /api/admin/storage/test`):**
   - The Administration Console (`/admin`) includes a dedicated **Cloudinary Test Upload** card supporting both local file uploads (image/PDF converted to Data URI via `FileReader`) and remote image URLs, displaying the active cloud name and returning the live `https://res.cloudinary.com/...` URL.
+- **User Profile Photo Upload (`POST /profile/avatar`, `POST /api/profile/avatar`):**
+  - Authenticated users can upload PNG/JPG/WEBP profile photos directly from their personal workspace (`/profile`) with instant client-side thumbnail preview. Images are uploaded to `alumni-portal/avatars` via `storageService.uploadAvatar()`, persisted in PostgreSQL (`users.avatar_url`, migration `005_add_avatar_url_to_users.sql`), and rendered across `/profile` and `/users/:id`.
 - **Cloudinary Environment Variables (`.env` / [`.example.env`](./.example.env)):**
 
 | Variable | Example / Default | Description |
