@@ -152,32 +152,33 @@ All visual tokens are defined as CSS Custom Properties in `:root` and overridden
 
 ---
 
-## 8. Complete Page-by-Page Design Specification (All 18 Front-End Screens)
+## 8. Complete Page-by-Page Design Specification (All 19 Front-End Screens)
 
-All 18 views across `public/` and `views/` implement the official Turkish language standard, formal state university portal typography, and strict role-based access security:
+All 19 views across `public/` and `views/` implement the official Turkish language standard (no redundant parenthetical translations; Turkish for general UI, English only for standard technical terms), `17px` base typography, heritage emerald green (`#0E6B42` → `#094A2E`) & gold (`#F5B800`) institutional hero banners, and strict role-based access controls:
 
 | Screen / Route | Template / View | Design & Security Standards |
 | :--- | :--- | :--- |
-| **Home Portal** (`/`) | [`public/index.html`](./public/index.html) | İstanbul Üniversitesi Aksis/ÖYS resmi teması + SVG vektör istatistik kartları + modül ızgarası + `initDynamicNav`. |
-| **About & Heritage** (`/about`) | [`public/about.html`](./public/about.html) | 1453 kurumsal miras + DDD mimari spesifikasyonları + teknik standartlar genel bakışı. |
-| **Member Login** (`/login`) | [`views/login.html`](./views/login.html) | Kurumsal üye giriş ekranı + parola göster/gizle SVG butonu + Şifremi Unuttum (`/forgot-password`) bağlantısı + Hızlı Demo test hesapları. |
-| **Forgot Password** (`/forgot-password`) | [`views/forgotPassword.html`](./views/forgotPassword.html) | Parola sıfırlama talep ekranı (Mailtrap üzerinden 15 dakikalık HMAC imzalı sıfırlama bağlantısı gönderir). |
+| **Home Portal** (`/`) | [`public/index.html`](./public/index.html) | Ziyaretçilere yalnızca Giriş Yap / Kayıt Ol kartı; giriş sonrası portal modülleri ve footer altında gizli Geliştirici Araçları menüsü (`Swagger`, `OpenAPI`, `Health`, `Hakkında`). |
+| **About & Heritage** (`/about`) | [`public/about.html`](./public/about.html) | 1453 kurumsal miras + zümrüt yeşili kurumsal hero + mimari genel bakış. |
+| **Member Login** (`/login`) | [`views/login.html`](./views/login.html) | Kurumsal üye giriş ekranı + **Cloudflare Turnstile** bot koruması + Şifremi Unuttum bağlantısı + Hızlı Demo test hesapları + `/profile?login=1` yönlendirmesi. |
+| **Forgot Password** (`/forgot-password`) | [`views/forgotPassword.html`](./views/forgotPassword.html) | Parola sıfırlama talep ekranı + **Cloudflare Turnstile** bot koruması + Mailtrap üzerinden 15 dakikalık HMAC imzalı sıfırlama bağlantısı. |
 | **Reset Password** (`/reset-password`) | [`views/resetPassword.html`](./views/resetPassword.html) | İmzalı sıfırlama anahtarı doğrulama ve yeni parola belirleme ekranı (PBKDF2 SHA-512 + güvenlik bildirim e-postası). |
-| **Member Register** (`/register`) | [`views/register.html`](./views/register.html) | Resmi rol seçimi (Mezun, Öğrenci, İşveren) + 2 sütunlu form ızgarası + otomatik Mailtrap Hoş Geldiniz e-postası. |
-| **User Profile** (`/profile`, `/me`) | [`views/profile.html`](./views/profile.html) | Kişisel monogram avatar + 5 yatay sekme (Profil, İlanlarım, Başvurularım, Güvenlik, Rol Araçları) + satır içi düzenleme. |
-| **Alumni Directory** (`/users`) | [`views/users.html`](./views/users.html) | **Sistem Yöneticisi (Admin) Özel Erişim:** Arama çubuğu + ferah veri tablosu + yeni mezun kayıt formu. |
-| **Alumni Detail** (`/users/:id`) | [`views/userDetail.html`](./views/userDetail.html) | **Sistem Yöneticisi (Admin) Özel Erişim:** Akademik dosya + rol ve mentorluk durumu rozetleri + sağa hizalı aksiyonlar. |
-| **Alumni Edit** (`/users/:id/edit`) | [`views/userEdit.html`](./views/userEdit.html) | **Sistem Yöneticisi (Admin) Özel Erişim:** Önceden doldurulmuş 2 sütunlu düzenleme formu + Kaydet/İptal butonları. |
-| **Job Postings** (`/jobs`) | [`views/jobs.html`](./views/jobs.html) | Kategori filtreleri + kariyer fırsatları tablosu + 2 sütunlu iş ilanı verme formu. |
-| **Job Detail** (`/jobs/:id`) | [`views/jobDetail.html`](./views/jobDetail.html) | Resmi pozisyon detayları + Mezun Profili ile Hızlı Başvuru formu + aday değerlendirme linki. |
-| **Job Edit** (`/jobs/:id/edit`) | [`views/jobEdit.html`](./views/jobEdit.html) | Pozisyon düzenleme kartı + doğrulanmış form alanları. |
-| **Announcements** (`/announcements`) | [`views/announcements.html`](./views/announcements.html) | Kategori filtreleri + kurumsal duyuru bülteni tablosu + yeni duyuru formu. |
-| **Announcement Detail** (`/announcements/:id`) | [`views/announcementDetail.html`](./views/announcementDetail.html) | Editöryel duyuru makalesi + yayınlayan birim bilgisi + yönetim aksiyon çubuğu. |
-| **Announcement Edit** (`/announcements/:id/edit`) | [`views/announcementEdit.html`](./views/announcementEdit.html) | Yapılandırılmış duyuru düzenleme formu (`ANN-R1`–`ANN-R2` kuralları). |
+| **Member Register** (`/register`) | [`views/register.html`](./views/register.html) | Rol seçimi (Mezun, Öğrenci, İşveren) + 2 sütunlu form + **Cloudflare Turnstile** doğrulaması + otomatik Mailtrap Hoş Geldiniz e-postası + `/login?registered=1` yönlendirmesi. |
+| **User Profile** (`/profile`, `/me`) | [`views/profile.html`](./views/profile.html) | Cloudinary profil fotoğrafı yükleme + zümrüt yeşili hero + 5 yatay sekme + sol menüde açılır **Profilim ▾** (`Profil` & `Dijital Kart`) menüsü. |
+| **Digital Card** (`/profile/card`, `/me/card`) | [`views/digitalCard.html`](./views/digitalCard.html) | Kişiye özel canlı **Dijital Mezun Kimlik Kartı** (profil güncellemeleri anında yansır, yazdırma / PDF kaydetme destekli). |
+| **Alumni Directory** (`/users`) | [`views/users.html`](./views/users.html) | **Yalnızca Admin (`requireRole('admin')`):** Arama çubuğu + veri tablosu + yeni mezun kayıt formu. |
+| **Alumni Detail** (`/users/:id`) | [`views/userDetail.html`](./views/userDetail.html) | **Yalnızca Admin:** Akademik dosya + rol ve mentorluk durumu rozetleri + profil yönetimi. |
+| **Alumni Edit** (`/users/:id/edit`) | [`views/userEdit.html`](./views/userEdit.html) | **Yalnızca Admin:** Önceden doldurulmuş 2 sütunlu düzenleme formu. |
+| **Job Postings** (`/jobs`) | [`views/jobs.html`](./views/jobs.html) | Kategori filtreleri + kariyer fırsatları tablosu + **Canlı Küresel İş İlanları (Remotive / Arbeitnow API)** + Admin/İşveren özel ilan verme formu. |
+| **Job Detail** (`/jobs/:id`) | [`views/jobDetail.html`](./views/jobDetail.html) | Pozisyon detayları + **OpenStreetMap konum önizleme** + **Frankfurter canlı döviz çevirici** + **Google Takvim / `.ics`** + **Cloudflare Turnstile** korumalı hızlı başvuru formu. |
+| **Job Edit** (`/jobs/:id/edit`) | [`views/jobEdit.html`](./views/jobEdit.html) | **Yalnızca Admin:** Pozisyon düzenleme kartı. |
+| **Announcements** (`/announcements`) | [`views/announcements.html`](./views/announcements.html) | Kategori filtreleri + duyuru bülteni tablosu + yalnızca Admin'e görünür yeni duyuru formu ve düzenle/sil aksiyonları. |
+| **Announcement Detail** (`/announcements/:id`) | [`views/announcementDetail.html`](./views/announcementDetail.html) | Duyuru detayı + **Google Takvim'e Ekle** ve **`.ics` Takvim İndir** + yalnızca Admin yönetim butonları. |
+| **Announcement Edit** (`/announcements/:id/edit`) | [`views/announcementEdit.html`](./views/announcementEdit.html) | **Yalnızca Admin:** Duyuru düzenleme formu. |
 | **Applications ATS** (`/applications`) | [`views/applications.html`](./views/applications.html) | 4 SVG metrik kartı + değerlendirme durumu filtreleme + doğrudan başvuru formu. |
-| **Application Detail** (`/applications/:id`) | [`views/applicationDetail.html`](./views/applicationDetail.html) | Candidate academic review dossier + resume document link + evaluation status updater. |
-| **Admin Panel** (`/admin`) | [`views/admin.html`](./views/admin.html) | Executive console + Fast Direct Data Manipulation + **Mailtrap Test Gönderimi** kartı + **Cloudinary Medya & Dosya Test Yükleme** kartı + member RBAC governance table. |
-| **404 / 5xx Guardian** (`/404`) | [`views/404.html`](./views/404.html) | Diagnostic card + incident telemetry + safe navigation pills. |
+| **Application Detail** (`/applications/:id`) | [`views/applicationDetail.html`](./views/applicationDetail.html) | Aday inceleme kartı + Admin/İşveren durum güncelleme + yalnızca Admin silme aksiyonu. |
+| **Admin Panel** (`/admin`) | [`views/admin.html`](./views/admin.html) | Merkezi yönetim konsolu + Veri Güncelleme + **Mailtrap Test** + **Cloudinary Test** + **Harici İş İlanı Senkronizasyonu (`POST /admin/jobs/sync`)** + aktif 8 dış servis durumu. |
+| **404 / 5xx / 403 Guardian** (`/404`) | [`views/404.html`](./views/404.html) | Tanı kartı, olay kimliği ve güvenli yönlendirme bağlantıları (`403 Yetkisiz Erişim` ekranı rol bilgisi + Profilime Git / Ana Sayfa butonlarıyla). |
 
 ---
 

@@ -79,17 +79,17 @@
                 
                 <!-- Rol Seçimi -->
                 <div class="form-group" style="margin-bottom: 20px;">
-                  <label for="role" class="form-label required">Üyelik Rolü (Role) *</label>
+                  <label for="role" class="form-label required">Üyelik Rolü *</label>
                   <select name="role" id="role" class="form-select" required>
-                    <option value="alumni" {{ROLE_ALUMNI_SELECTED}}>Mezun (Alumni)</option>
-                    <option value="student" {{ROLE_STUDENT_SELECTED}}>Mevcut Öğrenci (Student)</option>
-                    <option value="employer" {{ROLE_EMPLOYER_SELECTED}}>İşveren / Kurumsal Partner (Employer)</option>
+                    <option value="alumni" {{ROLE_ALUMNI_SELECTED}}>Mezun</option>
+                    <option value="student" {{ROLE_STUDENT_SELECTED}}>Mevcut Öğrenci</option>
+                    <option value="employer" {{ROLE_EMPLOYER_SELECTED}}>İşveren / Kurumsal Partner</option>
                   </select>
                 </div>
 
                 <div class="form-grid">
                   <div class="form-group">
-                    <label for="name" class="form-label required">Ad Soyad (Full Name) *</label>
+                    <label for="name" class="form-label required">Ad Soyad *</label>
                     <input type="text" id="name" name="name" class="form-input" value="{{FORM_NAME}}" placeholder="Örn: Deniz Arslan" required minlength="2">
                   </div>
 
@@ -145,6 +145,11 @@
                       <span><strong>Öğrenci ve Genç Mezunlara Mentorluk Desteği Vermek İstiyorum</strong></span>
                     </label>
                   </div>
+
+                  <div class="form-group full-width" style="margin-top: 6px;">
+                    <label class="form-label">Güvenlik Doğrulaması</label>
+                    <div class="cf-turnstile" data-sitekey="{{TURNSTILE_SITE_KEY}}" data-theme="light"></div>
+                  </div>
                 </div>
 
                 <div class="form-actions" style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
@@ -152,6 +157,7 @@
                   <button type="submit" class="btn btn-primary">Kaydı Tamamla &rarr;</button>
                 </div>
               </form>
+              <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
             </div>
 
             <!-- Sağ Kolon: Bilgilendirme -->

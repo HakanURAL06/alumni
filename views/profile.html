@@ -9,7 +9,7 @@
 
   <style>
     .profile-hero-card {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      background: linear-gradient(135deg, #0E6B42 0%, #094A2E 100%);
       color: #ffffff;
       border-radius: var(--radius-lg);
       padding: 28px 32px;
@@ -30,14 +30,14 @@
       width: 76px;
       height: 76px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #1d8cf8 0%, #007bff 100%);
-      border: 3px solid rgba(255, 255, 255, 0.2);
+      background: linear-gradient(135deg, #F5B800 0%, #D99B00 100%);
+      border: 3px solid rgba(255, 255, 255, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 2.2rem;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(29, 140, 248, 0.4);
+      box-shadow: 0 4px 12px rgba(245, 184, 0, 0.4);
       overflow: hidden;
     }
     .profile-hero-user h1 {
@@ -48,7 +48,7 @@
       line-height: 1.2;
     }
     .profile-hero-sub {
-      color: #cbd5e1;
+      color: rgba(255, 255, 255, 0.92);
       font-size: 0.9rem;
       display: flex;
       align-items: center;
@@ -163,7 +163,7 @@
               </div>
             </div>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-              <a href="/users/{{ID}}" class="btn btn-outline btn-sm" style="background: rgba(255,255,255,0.1); color: #ffffff; border-color: rgba(255,255,255,0.3);">Kamusal Görünüm (/users/{{ID}})</a>
+              <a href="/profile/card" class="btn btn-outline btn-sm" style="background: rgba(255,255,255,0.14); color: #ffffff; border-color: rgba(255,255,255,0.38);">Kamusal Görünüm</a>
               <a href="/logout" class="btn btn-danger btn-sm">Oturumu Kapat</a>
             </div>
           </div>
@@ -206,6 +206,15 @@
                     <button type="submit" id="avatar-submit-btn" class="btn btn-primary btn-sm" style="height: 38px;">Fotoğrafı Yükle</button>
                   </form>
                 </div>
+              </div>
+
+              <!-- Dijital Mezun Kartı Kısayolu -->
+              <div style="background: #FFFFFF; border: 1px solid var(--border-subtle); border-left: 4px solid #0E6B42; border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+                <div style="flex: 1; min-width: 220px;">
+                  <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 0 0 4px;">Dijital Mezun Kartınız Hazır</h3>
+                  <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0;">Profil bilgilerinizde yaptığınız her değişiklik Dijital Kart sayfanıza otomatik olarak yansır.</p>
+                </div>
+                <a href="/profile/card" class="btn btn-outline btn-sm">Dijital Kartı Görüntüle &rarr;</a>
               </div>
               <script>
                 (function() {
@@ -250,13 +259,13 @@
               <form action="/profile/edit" method="POST" id="profile-edit-form">
                 <div class="form-grid">
                   <div class="form-group">
-                    <label for="name" class="form-label required">Ad Soyad (Full Name) *</label>
+                    <label for="name" class="form-label required">Ad Soyad *</label>
                     <input type="text" id="name" name="name" class="form-input" value="{{NAME}}" required minlength="2" maxlength="120">
                     <span class="form-hint">Diplomada veya resmi kayıtlarda yer alan tam adınız.</span>
                   </div>
 
                   <div class="form-group">
-                    <label for="email" class="form-label">E-posta Adresi (Email)</label>
+                    <label for="email" class="form-label">E-posta Adresi</label>
                     <input type="email" id="email" name="email" class="form-input" value="{{EMAIL}}" readonly style="background: var(--surface-input); color: var(--text-muted); cursor: not-allowed;">
                     <span class="form-hint">E-posta adresi giriş ve kimlik doğrulama için kilitlidir.</span>
                   </div>

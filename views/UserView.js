@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const { injectDynamicNav, getRoleMeta } = require('./navHelper');
+const { qrCodeService } = require('../services/qrcode');
+const { securityService } = require('../services/security');
 
 const usersTemplatePath = path.join(__dirname, 'users.html');
 const userDetailTemplatePath = path.join(__dirname, 'userDetail.html');
@@ -8,6 +10,7 @@ const userEditTemplatePath = path.join(__dirname, 'userEdit.html');
 const registerTemplatePath = path.join(__dirname, 'register.html');
 const loginTemplatePath = path.join(__dirname, 'login.html');
 const profileTemplatePath = path.join(__dirname, 'profile.html');
+const digitalCardTemplatePath = path.join(__dirname, 'digitalCard.html');
 const forgotPasswordTemplatePath = path.join(__dirname, 'forgotPassword.html');
 const resetPasswordTemplatePath = path.join(__dirname, 'resetPassword.html');
 
@@ -47,7 +50,8 @@ class UserView {
       .replace('{{MESSAGE}}', messageHtml)
       .replace(/\{\{FORM_EMAIL\}\}/g, escapeAttr(email))
       .replace(/\{\{RETURN_URL\}\}/g, escapeAttr(returnUrl))
-      .replace('{{REMEMBER_CHECKED}}', rememberMe ? 'checked' : '');
+      .replace('{{REMEMBER_CHECKED}}', rememberMe ? 'checked' : '')
+      .replace(/\{\{TURNSTILE_SITE_KEY\}\}/g, escapeAttr(securityService.getSiteKey()));
     return injectDynamicNav(output, { currentUser: options.currentUser, activePage: 'login' });
   }
 
@@ -83,7 +87,8 @@ class UserView {
       .replace('{{FORM_IS_MENTOR_CHECKED}}', formData.isMentor ? 'checked' : '')
       .replace('{{ROLE_ALUMNI_SELECTED}}', selectedRole === 'alumni' ? 'selected' : '')
       .replace('{{ROLE_STUDENT_SELECTED}}', selectedRole === 'student' ? 'selected' : '')
-      .replace('{{ROLE_EMPLOYER_SELECTED}}', selectedRole === 'employer' ? 'selected' : '');
+      .replace('{{ROLE_EMPLOYER_SELECTED}}', selectedRole === 'employer' ? 'selected' : '')
+      .replace(/\{\{TURNSTILE_SITE_KEY\}\}/g, escapeAttr(securityService.getSiteKey()));
     return injectDynamicNav(output, { currentUser: options.currentUser, activePage: 'register' });
   }
   /**
@@ -113,10 +118,10 @@ class UserView {
         <td>${u.email}</td>
         <td>
           <div class="actions-cell">
-            <a href="/users/${u.id}" class="btn-sm btn-view">İncele / View</a>
-            <a href="/users/${u.id}/edit" class="btn-sm btn-edit">Düzenle / Edit</a>
+            <a href="/users/${u.id}" class="btn-sm btn-view">İncele</a>
+            <a href="/users/${u.id}/edit" class="btn-sm btn-edit">Düzenle</a>
             <form action="/users/${u.id}/delete" method="POST" style="display:inline; margin:0;" onsubmit="return confirm('Delete this alumni record?');">
-              <button type="submit" class="btn-sm btn-delete">Sil / Delete</button>
+              <button type="submit" class="btn-sm btn-delete">Sil</button>
             </form>
           </div>
         </td>
@@ -161,13 +166,13 @@ class UserView {
     const nameInitial = String(user.name || 'M').trim().charAt(0).toUpperCase() || 'M';
     const avatarIcon = user.avatarUrl
       ? `<img src="${escapeAttr(user.avatarUrl)}" alt="${name}" style="width:100%; height:100%; object-fit:cover; border-radius:50%; display:block;">`
-      : `<span style="font-size:1.6rem; font-weight:800; color:#FFFFFF;">${nameInitial}</span>`;
+      : `<span style="font-size:1.6rem; font-weight:800; color:#0F172A;">${nameInitial}</span>`;
 
     const roleBadge = `<span class="badge" style="background:${roleMeta.pillBg}; color:${roleMeta.pillColor}; border:1px solid ${roleMeta.pillBorder}; margin:0;">${roleMeta.label}</span>`;
 
     const status = String(user.accountStatus || 'active').toLowerCase();
     let statusBadge = '<span class="badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; margin:0;">● Active</span>';
-    let statusLabel = '<span style="color:#059669; font-weight:700;">● Active (Aktif)</span>';
+    let statusLabel = '<span style="color:#059669; font-weight:700;">● Aktif</span>';
     if (status === 'pending_verification') {
       statusBadge = '<span class="badge" style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; margin:0;">Pending</span>';
       statusLabel = '<span style="color:#d97706; font-weight:700;">Onay Bekliyor</span>';
@@ -193,7 +198,7 @@ class UserView {
       const parts = [];
       if (user.title) parts.push(`<strong>${escapeAttr(user.title)}</strong>`);
       if (user.company) parts.push(`at <strong>${escapeAttr(user.company)}</strong>`);
-      headlineInfo = `<div style="font-size:0.9rem; color:#93c5fd; margin-top:4px;">${parts.join(' ')}</div>`;
+      headlineInfo = `<div style="font-size:0.95rem; color:#FEF3C7; margin-top:4px; font-weight:500;">${parts.join(' ')}</div>`;
     }
 
     let extraDetails = '';
@@ -210,14 +215,14 @@ class UserView {
     let workspaceBanner = '';
     if (isOwner) {
       workspaceBanner = `
-        <div style="background:linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%); color:#ffffff; border-radius:12px; padding:18px 22px; margin-bottom:24px; box-shadow:0 4px 14px rgba(30,58,138,0.25); border:1px solid rgba(255,255,255,0.15); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+        <div style="background:linear-gradient(135deg, #0E6B42 0%, #094A2E 100%); color:#ffffff; border-radius:12px; padding:18px 22px; margin-bottom:24px; box-shadow:0 4px 14px rgba(14,107,66,0.28); border:1px solid rgba(245,184,0,0.35); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
           <div>
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#93c5fd; margin-bottom:4px;">Kişisel Profil &amp; Çalışma Alanı (Personal Workspace)</div>
+            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#FDE68A; margin-bottom:4px;">Kişisel Profil &amp; Çalışma Alanı</div>
             <div style="font-size:1.15rem; font-weight:800;">Hoş geldiniz, ${name}!</div>
-            <div style="font-size:0.85rem; color:#cbd5e1; margin-top:2px;">Bu ekran sizin kişisel profilinizdir. Başvurularınızı ve kariyer aktivitelerinizi buradan yönetebilirsiniz.</div>
+            <div style="font-size:0.85rem; color:rgba(255,255,255,0.88); margin-top:2px;">Bu ekran sizin kişisel profilinizdir. Başvurularınızı ve kariyer aktivitelerinizi buradan yönetebilirsiniz.</div>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="/users/${id}/edit" class="btn btn-edit" style="font-weight:700;">Düzenle / Edit Profile</a>
+            <a href="/users/${id}/edit" class="btn btn-edit" style="font-weight:700;">Profili Düzenle</a>
             <a href="/logout" class="btn" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4); font-weight:700;">Oturumu Kapat</a>
           </div>
         </div>
@@ -267,7 +272,7 @@ class UserView {
       roleActivityCard = `
         <h2>Yönetici Konsolu ve Denetim</h2>
         <div class="rel-card" style="border-left:4px solid #f59e0b;">
-          <h3>Yönetim Konsolu (Admin Dashboard)</h3>
+          <h3>Yönetim Konsolu</h3>
           <p>Sistem genelindeki tüm kullanıcıları, ilanları, duyuruları ve başvuruları tek ekrandan yönetin.</p>
           <a href="/admin" class="rel-link" style="color:#d97706; font-weight:750;">Yönetim Paneline Git (/admin) &rarr;</a>
         </div>
@@ -298,11 +303,11 @@ class UserView {
     }
 
     const actionsHtml = `
-      <a href="/users/${id}/edit" class="btn btn-edit">Düzenle / Edit Profile</a>
-      <form action="/users/${id}/delete" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this profile?');">
-        <button type="submit" class="btn btn-delete">Sil / Delete Profile</button>
+      <a href="/users/${id}/edit" class="btn btn-edit">Profili Düzenle</a>
+      <form action="/users/${id}/delete" method="POST" style="display:inline;" onsubmit="return confirm('Bu profili silmek istediğinizden emin misiniz?');">
+        <button type="submit" class="btn btn-delete">Profili Sil</button>
       </form>
-      <a href="/users" class="btn btn-secondary">← Back to Directory</a>
+      <a href="/users" class="btn btn-secondary">← Mezun Rehberine Dön</a>
     `;
 
     const output = template
@@ -373,7 +378,7 @@ class UserView {
     const nameInitial = String(user.name || 'M').trim().charAt(0).toUpperCase() || 'M';
     const avatarIcon = user.avatarUrl
       ? `<img src="${escapeAttr(user.avatarUrl)}" alt="${name}" style="width:100%; height:100%; object-fit:cover; border-radius:50%; display:block;">`
-      : `<span style="font-size:1.6rem; font-weight:800; color:#FFFFFF;">${nameInitial}</span>`;
+      : `<span style="font-size:1.6rem; font-weight:800; color:#0F172A;">${nameInitial}</span>`;
 
     const roleBadge = `<span class="badge" style="background:${roleMeta.pillBg}; color:${roleMeta.pillColor}; border:1px solid ${roleMeta.pillBorder};">${roleMeta.label}</span>`;
 
@@ -397,7 +402,7 @@ class UserView {
       const parts = [];
       if (user.title) parts.push(`<strong>${escapeAttr(user.title)}</strong>`);
       if (user.company) parts.push(`at <strong>${escapeAttr(user.company)}</strong>`);
-      headlineInfo = `<div style="font-size:0.9rem; color:#93c5fd; margin-top:6px;">${parts.join(' ')}</div>`;
+      headlineInfo = `<div style="font-size:0.95rem; color:#FEF3C7; margin-top:6px; font-weight:500;">${parts.join(' ')}</div>`;
     }
 
     // Flash Messages & Errors
@@ -612,17 +617,17 @@ class UserView {
           </div>
           <div class="quick-card" style="border-left: 4px solid #10b981;">
             <div>
-              <h3>Yetenek Havuzu (Alumni Directory)</h3>
+              <h3>Yetenek Havuzu</h3>
               <p>İstanbul Üniversitesi'nden mezun mühendis, yönetici ve uzman profil havuzunu inceleyin.</p>
             </div>
-            <a href="/users">Yetenek Havuzuna Git (/users) &rarr;</a>
+            <a href="/users">Yetenek Havuzuna Git &rarr;</a>
           </div>
           <div class="quick-card" style="border-left: 4px solid #f59e0b;">
             <div>
               <h3>Kurumsal Etkinlik ve Duyurular</h3>
               <p>Şirketinizin kariyer günleri ve workshop etkinliklerini duyuru olarak paylaşın.</p>
             </div>
-            <a href="/announcements">Duyurulara Git (/announcements) &rarr;</a>
+            <a href="/announcements">Duyurulara Git &rarr;</a>
           </div>
         </div>
       `;
@@ -631,10 +636,10 @@ class UserView {
         <div class="quick-actions-grid">
           <div class="quick-card" style="border-left: 4px solid #ef4444;">
             <div>
-              <h3>Merkezi Yönetim Konsolu (Admin)</h3>
+              <h3>Merkezi Yönetim Konsolu</h3>
               <p>Tüm kullanıcıları, rolleri, hesap statülerini ve veri manipülasyon işlemlerini yönetin.</p>
             </div>
-            <a href="/admin">Yönetim Konsolunu Aç (/admin) &rarr;</a>
+            <a href="/admin">Yönetim Konsolunu Aç &rarr;</a>
           </div>
           <div class="quick-card" style="border-left: 4px solid #3b82f6;">
             <div>
@@ -717,10 +722,85 @@ class UserView {
       .replace(/{{MY_JOBS_CONTENT}}/g, jobsContent)
       .replace(/{{MY_APPLICATIONS_CONTENT}}/g, applicationsContent)
       .replace(/{{ROLE_TOOLS_CONTENT}}/g, roleToolsContent)
+      .replace(/{{MEMBER_QR_URL}}/g, escapeAttr(qrCodeService.getMemberCardQrUrl(user).qrImageUrl))
       .replace(/{{MESSAGE}}/g, messageHtml)
       .replace(/{{ERROR}}/g, errorHtml);
 
     return injectDynamicNav(output, { currentUser: options.currentUser || user, activePage: 'profile' });
+  }
+
+  /**
+   * Renders the dedicated Digital Alumni ID Card page (views/digitalCard.html).
+   * Always reflects the live profile record stored in the database.
+   */
+  static renderDigitalCard(user = {}, options = {}) {
+    const template = fs.readFileSync(digitalCardTemplatePath, 'utf-8');
+    const id = user.id != null ? user.id : (user.userId || 0);
+    const paddedId = String(id).padStart(4, '0');
+    const name = escapeAttr(user.name || 'İstanbul Üniversitesi Üyesi');
+    const email = escapeAttr(user.email || 'Belirtilmedi');
+    const department = escapeAttr(user.department || 'Belirtilmedi');
+    const graduationYear = escapeAttr(user.graduationYear || 'Belirtilmedi');
+    const studentNumber = escapeAttr(user.studentNumber || 'Belirtilmedi');
+    const title = escapeAttr(user.title || 'Belirtilmedi');
+    const company = escapeAttr(user.company || 'Belirtilmedi');
+    const role = String(user.role || 'alumni').toLowerCase();
+    const roleMeta = getRoleMeta(role);
+
+    const initials = (user.name || 'İÜ')
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(part => part[0].toUpperCase())
+      .join('');
+
+    const avatarContent = user.avatarUrl
+      ? `<img src="${escapeAttr(user.avatarUrl)}" alt="${name}" style="width:100%; height:100%; object-fit:cover; border-radius:50%; display:block;">`
+      : initials;
+
+    const headlineParts = [user.title, user.company].filter(Boolean).map(escapeAttr);
+    const headline = headlineParts.length > 0
+      ? headlineParts.join(' &bull; ')
+      : `${department} &bull; ${graduationYear}`;
+
+    const status = String(user.accountStatus || 'active').toLowerCase();
+    const statusMap = {
+      active: { text: 'Aktif', bg: '#ECFDF5', color: '#065F46', border: '#A7F3D0' },
+      pending_verification: { text: 'Onay Bekliyor', bg: '#FEF3C7', color: '#92400E', border: '#FDE68A' },
+      suspended: { text: 'Askıya Alındı', bg: '#FEE2E2', color: '#991B1B', border: '#FECACA' },
+      archived: { text: 'Arşivlendi', bg: '#F1F5F9', color: '#475569', border: '#CBD5E1' }
+    };
+    const st = statusMap[status] || statusMap.active;
+
+    const badges = [
+      `<span class="badge" style="background:${roleMeta.pillBg}; color:${roleMeta.pillColor}; border:1px solid ${roleMeta.pillBorder}; margin:0;">${roleMeta.label}</span>`,
+      `<span class="badge" style="background:${st.bg}; color:${st.color}; border:1px solid ${st.border}; margin:0;">${st.text}</span>`
+    ];
+    if (user.isMentor) {
+      badges.push('<span class="badge" style="background:#FAF5FF; color:#6B21A8; border:1px solid #E9D5FF; margin:0;">Mentor</span>');
+    }
+
+    const linkedinHtml = user.linkedinUrl
+      ? `<a href="${escapeAttr(user.linkedinUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--iu-primary); text-decoration: none;">${escapeAttr(user.linkedinUrl)} &rarr;</a>`
+      : '<span style="color: var(--text-muted); font-weight: 500;">Belirtilmedi</span>';
+
+    const output = template
+      .replace(/{{ID}}/g, String(id))
+      .replace(/{{CARD_SERIAL}}/g, `İÜ-1453-${paddedId}`)
+      .replace(/{{NAME}}/g, name)
+      .replace(/{{EMAIL}}/g, email)
+      .replace(/{{DEPARTMENT}}/g, department)
+      .replace(/{{GRADUATION_YEAR}}/g, graduationYear)
+      .replace(/{{STUDENT_NUMBER}}/g, studentNumber)
+      .replace(/{{TITLE}}/g, title)
+      .replace(/{{COMPANY}}/g, company)
+      .replace(/{{AVATAR_CONTENT}}/g, avatarContent)
+      .replace(/{{HEADLINE}}/g, headline)
+      .replace(/{{BADGES_HTML}}/g, badges.join(' '))
+      .replace(/{{LINKEDIN_HTML}}/g, linkedinHtml)
+      .replace(/{{ACCOUNT_STATUS_LABEL}}/g, st.text);
+
+    return injectDynamicNav(output, { currentUser: options.currentUser || user, activePage: 'profilecard' });
   }
 
   /**
@@ -738,7 +818,8 @@ class UserView {
 
     const output = template
       .replace(/{{MESSAGE}}/g, messageHtml)
-      .replace(/{{FORM_EMAIL}}/g, escapeAttr(options.email || ''));
+      .replace(/{{FORM_EMAIL}}/g, escapeAttr(options.email || ''))
+      .replace(/\{\{TURNSTILE_SITE_KEY\}\}/g, escapeAttr(securityService.getSiteKey()));
 
     return injectDynamicNav(output, { currentUser: options.currentUser || null, activePage: 'login' });
   }

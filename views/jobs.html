@@ -63,10 +63,10 @@
               <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                 <button type="button" class="btn btn-sm btn-outline filter-btn active" data-type="">Tümü</button>
                 <button type="button" class="btn btn-sm btn-outline filter-btn" data-type="Full-time">Tam Zamanlı</button>
-                <button type="button" class="btn btn-sm btn-outline filter-btn" data-type="Remote">Uzaktan (Remote)</button>
+                <button type="button" class="btn btn-sm btn-outline filter-btn" data-type="Remote">Uzaktan</button>
                 <button type="button" class="btn btn-sm btn-outline filter-btn" data-type="Internship">Staj</button>
                 <button type="button" class="btn btn-sm btn-outline filter-btn" data-type="Contract">Sözleşmeli</button>
-                <a href="#post-job-form" class="btn btn-primary btn-sm" style="margin-left: 6px;">Yeni İlan Bildirimi</a>
+                <a href="#post-job-form" class="btn btn-primary btn-sm" style="margin-left: 6px; {{POST_JOB_STYLE}}">Yeni İlan Bildirimi</a>
               </div>
             </div>
           </div>
@@ -101,8 +101,8 @@
             </div>
           </div>
 
-          <!-- Yeni İlan Yayınlama Form Kartı -->
-          <div class="card" id="post-job-form">
+          <!-- Yeni İlan Yayınlama Form Kartı (Yalnızca Admin / İşveren) -->
+          <div class="card" id="post-job-form" style="{{POST_JOB_STYLE}}">
             <div class="card-header">
               <h2 class="card-title">Yeni Kariyer Fırsatı Bildirimi</h2>
               <p class="card-subtitle">İstanbul Üniversitesi mezun ve öğrencileri için yeni iş veya staj ilanı oluşturun (JP-R1..JP-R7 iş kurallarına tabidir).</p>
@@ -125,11 +125,11 @@
                 <div class="form-group">
                   <label for="jobType" class="form-label required">Çalışma Türü *</label>
                   <select id="jobType" name="jobType" class="form-select" required>
-                    <option value="Full-time">Tam Zamanlı (Full-time)</option>
-                    <option value="Part-time">Yarı Zamanlı (Part-time)</option>
-                    <option value="Contract">Sözleşmeli (Contract)</option>
-                    <option value="Internship">Staj (Internship)</option>
-                    <option value="Remote">Uzaktan (Remote)</option>
+                    <option value="Full-time">Tam Zamanlı</option>
+                    <option value="Part-time">Yarı Zamanlı</option>
+                    <option value="Contract">Sözleşmeli</option>
+                    <option value="Internship">Staj</option>
+                    <option value="Remote">Uzaktan</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -165,6 +165,22 @@
                 <button type="submit" class="btn btn-primary">İlanı Yayınla</button>
               </div>
             </form>
+          </div>
+
+          <!-- Canlı Küresel İş İlanları (Remotive / Arbeitnow Public API) -->
+          <div class="card" id="external-jobs-card" style="margin-top: 28px; border-top: 3px solid var(--iu-green);">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <h2 class="card-title" style="font-size: 1.15rem;">Canlı Küresel İş İlanları</h2>
+                <p class="card-subtitle">Anlık dış kaynak API entegrasyonu üzerinden çekilen güncel uluslararası ve uzaktan çalışma fırsatları.</p>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <input type="text" id="external-job-search" class="form-input" style="width: 220px; padding: 7px 12px;" placeholder="Örn: software, react, data...">
+                <button type="button" id="external-job-refresh" class="btn btn-outline btn-sm">Canlı İlanları Yenile</button>
+              </div>
+            </div>
+            <div id="external-jobs-meta" style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">Canlı ilanlar yükleniyor...</div>
+            <div id="external-jobs-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px;"></div>
           </div>
 
         </div>
@@ -220,6 +236,61 @@
           applyFilter();
         });
       });
+
+      // Canlı Harici İş İlanları (Remotive / Arbeitnow)
+      const extList = document.getElementById('external-jobs-list');
+      const extMeta = document.getElementById('external-jobs-meta');
+      const extSearch = document.getElementById('external-job-search');
+      const extRefresh = document.getElementById('external-job-refresh');
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      async function loadExternalJobs(forceRefresh) {
+        if (!extList || !extMeta) return;
+        const q = extSearch ? extSearch.value.trim() : '';
+        extMeta.textContent = 'Canlı harici iş ilanları sorgulanıyor...';
+        try {
+          const url = '/api/services/jobs/external?limit=6' + (q ? '&search=' + encodeURIComponent(q) : '') + (forceRefresh ? '&refresh=1' : '');
+          const res = await fetch(url);
+          const data = await res.json();
+          if (!data.success || !Array.isArray(data.jobs)) {
+            extMeta.textContent = data.error || 'Harici ilanlar şu an alınamadı.';
+            extList.innerHTML = '';
+            return;
+          }
+          extMeta.textContent = 'Kaynak: ' + (data.source || data.provider || 'API') + ' • Toplam ' + data.jobs.length + ' canlı ilan listeleniyor' + (data.cached ? ' (önbellek)' : '');
+          if (data.jobs.length === 0) {
+            extList.innerHTML = '<div style="color: var(--text-muted); font-size: 0.9rem;">Arama kriterine uygun canlı ilan bulunamadı.</div>';
+            return;
+          }
+          extList.innerHTML = data.jobs.map(function(job) {
+            return '<div style="border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:16px; background:var(--surface-input); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">' +
+              '<div>' +
+                '<div style="font-size:0.8rem; font-weight:700; color:var(--iu-green); margin-bottom:4px;">' + escapeHtml(job.company) + '</div>' +
+                '<div style="font-weight:700; color:var(--text-primary); font-size:0.98rem; margin-bottom:6px;">' + escapeHtml(job.title) + '</div>' +
+                '<div style="font-size:0.82rem; color:var(--text-muted);">' + escapeHtml(job.location || 'Remote') + ' &bull; ' + escapeHtml(job.jobType || 'Remote') + '</div>' +
+                (job.salary ? '<div style="font-size:0.82rem; font-weight:600; color:var(--iu-primary); margin-top:4px;">' + escapeHtml(job.salary) + '</div>' : '') +
+              '</div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border-subtle);">' +
+                '<span style="font-size:0.75rem; color:var(--text-muted);">' + escapeHtml(job.source || 'Harici API') + '</span>' +
+                (job.url ? '<a href="' + escapeHtml(job.url) + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">İlana Git &rarr;</a>' : '') +
+              '</div>' +
+            '</div>';
+          }).join('');
+        } catch (err) {
+          extMeta.textContent = 'Canlı ilan servisi ile bağlantı kurulamadı.';
+        }
+      }
+
+      if (extRefresh) extRefresh.addEventListener('click', function() { loadExternalJobs(true); });
+      if (extSearch) {
+        extSearch.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') { e.preventDefault(); loadExternalJobs(false); }
+        });
+      }
+      loadExternalJobs(false);
     })();
   </script>
   <script src="/js/portal.js"></script>

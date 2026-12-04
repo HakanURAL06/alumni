@@ -24,22 +24,26 @@ class ApplicationView {
     const reviewCount = applications.filter(a => a.status === 'Under Review' || a.status === 'Interviewing').length;
     const acceptedCount = applications.filter(a => a.status === 'Accepted').length;
 
+    const isAdmin = String(options.currentUser?.role || '').toLowerCase() === 'admin';
     const rows = (applications || []).map(a => {
       const candidateName = a.user ? a.user.name : (a.candidateName || `Alumni #${a.userId}`);
       const candidateEmail = a.user ? a.user.email : '';
+      const candidateCell = isAdmin
+        ? `<a href="/users/${a.userId}" style="color:#0f172a; font-weight:600; text-decoration:none;">${candidateName}</a>`
+        : `<span style="color:#0f172a; font-weight:600;">${candidateName}</span>`;
       const jobTitle = a.jobPosting ? a.jobPosting.title : (a.jobTitle || `Job #${a.jobPostingId}`);
       const company = a.jobPosting ? a.jobPosting.company : (a.jobCompany || '');
       const appliedDate = a.appliedAt ? (typeof a.appliedAt === 'string' ? a.appliedAt.split('T')[0] : a.appliedAt) : 'Recent';
 
       const resumeButton = a.resumeUrl
-        ? `<a href="${a.resumeUrl}" target="_blank" class="btn-sm btn-resume">Özgeçmiş / Resume</a>`
+        ? `<a href="${a.resumeUrl}" target="_blank" class="btn-sm btn-resume">Özgeçmiş</a>`
         : `<span style="color:#94a3b8; font-size:0.8rem;">None</span>`;
 
       return `
         <tr>
           <td>#${a.id}</td>
           <td>
-            <a href="/users/${a.userId}" style="color:#0f172a; font-weight:600; text-decoration:none;">${candidateName}</a>
+            ${candidateCell}
             <div style="font-size:0.8rem; color:#64748b;">${candidateEmail}</div>
           </td>
           <td>
@@ -58,7 +62,7 @@ class ApplicationView {
           <td>${appliedDate}</td>
           <td>
             <div class="actions-cell">
-              <a href="/applications/${a.id}" class="btn-sm btn-view">İncele / Review</a>
+              <a href="/applications/${a.id}" class="btn-sm btn-view">İncele</a>
               <form action="/applications/${a.id}/status" method="POST" style="display:inline; margin:0;">
                 <select name="status" onchange="this.form.submit()" style="padding:4px 6px; font-size:0.75rem; border-radius:4px; border:1px solid #cbd5e1;">
                   <option value="" disabled selected>Change Status...</option>
@@ -129,6 +133,16 @@ class ApplicationView {
       messageHtml = `<div class="${alertClass}">${options.message}</div>`;
     }
 
+    const role = String(options.currentUser?.role || '').toLowerCase();
+    const isAdmin = role === 'admin';
+    const canReview = role === 'admin' || role === 'employer';
+    const reviewStyle = canReview ? '' : 'display:none;';
+    const adminDeleteForm = isAdmin
+      ? `<form action="/applications/${id}/delete" method="POST" style="margin: 0; margin-left: auto;" onsubmit="return confirm('Bu başvuruyu silmek istediğinizden emin misiniz?');">
+                <button type="submit" class="btn btn-danger">Başvuruyu Sil</button>
+              </form>`
+      : '';
+
     const output = template
       .replace(/{{ID}}/g, id)
       .replace(/{{USER_ID}}/g, userId)
@@ -144,6 +158,8 @@ class ApplicationView {
       .replace(/{{COVER_NOTE}}/g, coverNote)
       .replace(/{{STATUS}}/g, status)
       .replace(/{{APPLIED_AT}}/g, appliedAt)
+      .replace(/{{REVIEW_STYLE}}/g, reviewStyle)
+      .replace(/{{ADMIN_DELETE_FORM}}/g, adminDeleteForm)
       .replace(/{{MESSAGE}}/g, messageHtml);
     return injectDynamicNav(output, { currentUser: options.currentUser, activePage: 'applicationdetail' });
   }

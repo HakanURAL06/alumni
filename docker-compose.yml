@@ -1,10 +1,14 @@
 services:
   web:
     build: .
+    command: node --watch index.js
     ports:
       - "3000:3000"
     env_file:
       - .env
+    volumes:
+      - .:/app
+      - /app/node_modules
     environment:
       - PORT=3000
       - DATABASE_URL=postgres://alumni_user:alumni_password@db:5432/alumni_db

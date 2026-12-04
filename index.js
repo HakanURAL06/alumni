@@ -71,6 +71,10 @@ app.engine('html', (filePath, options, callback) => {
       const output = UserView.renderProfile(options.user || {}, options);
       return callback(null, output);
     }
+    if (filePath.endsWith('digitalCard.html')) {
+      const output = UserView.renderDigitalCard(options.user || {}, options);
+      return callback(null, output);
+    }
     if (filePath.endsWith('announcements.html')) {
       const output = AnnouncementView.renderAnnouncements(options.announcements || [], options);
       return callback(null, output);
@@ -143,6 +147,7 @@ app.post(['/forgot-password', '/api/forgot-password'], UserController.requestPas
 app.get('/reset-password', UserController.getResetPasswordForm);
 app.post(['/reset-password', '/api/reset-password'], UserController.resetPassword);
 app.get(['/profile', '/me'], UserController.getProfile);
+app.get(['/profile/card', '/me/card'], UserController.getDigitalCard);
 app.post('/profile/edit', UserController.updateProfile);
 app.post('/profile/password', UserController.updatePassword);
 app.post(['/profile/avatar', '/api/profile/avatar'], UserController.uploadAvatar);
@@ -199,6 +204,10 @@ const apiAdminRoutes = require('./routes/apiAdmin');
 
 app.use('/admin', adminRoutes);
 app.use(['/api/admin', '/apiadmin'], apiAdminRoutes);
+
+// Outbound Free Services API (Job Feed, Geo, Currency, Calendar, Cloudflare Turnstile)
+const apiServicesRoutes = require('./routes/apiServices');
+app.use('/api/services', apiServicesRoutes);
 
 app.all('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));

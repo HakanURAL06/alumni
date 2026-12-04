@@ -9,7 +9,7 @@
 
   <style>
     .about-hero {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      background: linear-gradient(135deg, #0E6B42 0%, #094A2E 100%);
       color: #ffffff;
       border-radius: var(--radius-lg);
       padding: 36px 40px;
@@ -123,8 +123,8 @@
           <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:10px;">
             <span class="portal-badge-1453" style="background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; padding:3px 10px; border-radius:999px; font-size:0.75rem; font-weight:750; letter-spacing:0.02em; display:inline-flex; align-items:center; gap:5px;"><span style="width:7px; height:7px; background:#F5B800; border-radius:50%; display:inline-block;"></span>T.C. İÜ • 1453</span>
             <span style="color:var(--border-subtle);">|</span>
-            <a href="/login" class="btn btn-outline btn-sm">Giriş Yap (Login)</a>
-            <a href="/register" class="btn btn-gold btn-sm">Kayıt Ol (Register)</a>
+            <a href="/login" class="btn btn-outline btn-sm">Giriş Yap</a>
+            <a href="/register" class="btn btn-gold btn-sm">Kayıt Ol</a>
             <span style="color:var(--border-subtle);">|</span>
             <a href="/api/swagger" target="_blank" rel="noopener" style="color:var(--text-muted); text-decoration:none; font-size:0.8rem; font-weight:600;">Swagger API &rarr;</a>
           </div>
@@ -224,7 +224,7 @@
 
         const role = String(user.role || 'alumni').toLowerCase();
         const roleMeta = {
-          admin: { icon: '', label: 'Yönetici (Admin)', pillBg: '#FEE2E2', pillColor: '#991B1B', border: '#FECACA' },
+          admin: { icon: '', label: 'Admin', pillBg: '#FEE2E2', pillColor: '#991B1B', border: '#FECACA' },
           moderator: { icon: '', label: 'Moderatör', pillBg: '#FEF3C7', pillColor: '#92400E', border: '#FDE68A' },
           employer: { icon: '', label: 'İşveren', pillBg: '#FAF5FF', pillColor: '#6B21A8', border: '#E9D5FF' },
           student: { icon: '', label: 'Öğrenci', pillBg: '#ECFDF5', pillColor: '#065F46', border: '#A7F3D0' },
@@ -256,13 +256,12 @@
           } else {
             lis += '<li><a href="/" class="nav-link">Ana Sayfa</a></li>';
           }
-          lis += '<li><a href="/profile" class="nav-link">Profilim</a></li>';
+          lis += '<li><details class="nav-dropdown"><summary class="nav-link nav-dropdown-toggle"><span>Profilim</span><span class="nav-dropdown-caret">&#9662;</span></summary><ul class="nav-sublist"><li><a href="/profile" class="nav-link nav-sublink">Profil</a></li><li><a href="/profile/card" class="nav-link nav-sublink">Dijital Kart</a></li></ul></details></li>';
           lis += '<li><a href="/announcements" class="nav-link">Duyurular</a></li>';
           lis += '<li><a href="/jobs" class="nav-link">Kariyer Olanakları</a></li>';
           lis += '<li><a href="/applications" class="nav-link">Başvuru Süreçleri</a></li>';
           lis += '<li><a href="/about" class="nav-link active">Hakkında</a></li>';
           lis += '<li><a href="/logout" class="nav-link" style="color:#DC2626; font-weight:700;">Çıkış Yap</a></li>';
-          lis += '<li><a href="/api/swagger" target="_blank" rel="noopener" class="nav-link" style="color:var(--iu-primary); font-weight:700;">Swagger API</a></li>';
           navList.innerHTML = lis;
         }
       } catch (err) {

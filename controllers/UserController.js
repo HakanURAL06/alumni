@@ -5,6 +5,7 @@ const UserView = require('../views/UserView');
 const { sendResourceNotFound, sendServerError, setSessionCookie, clearSessionCookie } = require('../middleware');
 const { mailService } = require('../services/mail');
 const { storageService } = require('../services/storage');
+const { securityService } = require('../services/security');
 
 const USER_NOT_FOUND_OPTS = {
   resourceName: 'User',
@@ -98,7 +99,10 @@ class UserController {
         let alertType = 'success';
 
         if (req.query) {
-          if (req.query.updated) {
+          if (req.query.login) {
+            message = 'Hoş geldiniz! İstanbul Üniversitesi Mezun Takip Sistemine başarıyla giriş yaptınız.';
+            alertType = 'success';
+          } else if (req.query.updated) {
             message = 'Profil bilgileriniz başarıyla güncellendi!';
             alertType = 'success';
           } else if (req.query.passwordUpdated) {
@@ -125,6 +129,43 @@ class UserController {
         operation: 'User profile workspace operation',
         backHref: '/users',
         backLabel: '← Back to Alumni Directory'
+      });
+    }
+  }
+
+  /**
+   * DIGITAL ALUMNI CARD: GET /profile/card or GET /me/card
+   * Loads the authenticated user's latest profile record from the database and renders
+   * the dedicated Digital Card view. Updates on /profile immediately appear here.
+   */
+  static async getDigitalCard(req, res) {
+    try {
+      if (!req.user || (!req.user.id && !req.user.userId)) {
+        if (req.accepts('html') && !req.xhr && !req.headers?.accept?.includes('application/json')) {
+          return res.redirect('/login?returnUrl=%2Fprofile%2Fcard');
+        }
+        return res.status(401).json({ error: 'Unauthorized: No active user session.' });
+      }
+
+      const uid = req.user.id || req.user.userId;
+      const user = await User.findById(uid);
+      if (!user) {
+        return sendResourceNotFound(req, res, { ...USER_NOT_FOUND_OPTS, id: uid });
+      }
+
+      if (req.accepts('html') && !String(req.headers?.accept || '').includes('application/json')) {
+        if (typeof res.render === 'function') {
+          return res.render('digitalCard', { user, currentUser: req.user });
+        }
+        return res.send(UserView.renderDigitalCard(user, { currentUser: req.user }));
+      }
+
+      return res.status(200).json({ user });
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Digital card rendering operation',
+        backHref: '/profile',
+        backLabel: '← Profile Dön'
       });
     }
   }
@@ -502,9 +543,7 @@ class UserController {
         req.body?.rememberMe === '1' ||
         req.body?.rememberMe === 'on';
       const rawReturnUrl = req.body?.returnUrl || req.query?.returnUrl || '';
-      const safeReturnUrl = (typeof rawReturnUrl === 'string' && rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//'))
-        ? rawReturnUrl
-        : '/users?login=1';
+      const hasValidReturnUrl = typeof rawReturnUrl === 'string' && rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//');
 
       const wantsHtml = Boolean(
         req.accepts &&
@@ -512,6 +551,25 @@ class UserController {
         !String(req.originalUrl || req.url || '').startsWith('/api/') &&
         !String(req.headers?.accept || '').includes('application/json')
       );
+
+      const turnstileToken = String(req.body?.['cf-turnstile-response'] || '').trim();
+      if (turnstileToken || process.env.SECURITY_ENFORCE_TURNSTILE === 'true') {
+        const humanCheck = await securityService.verifyHuman(turnstileToken, req.ip);
+        if (!humanCheck.success) {
+          const errMsg = humanCheck.error || 'Güvenlik doğrulaması başarısız oldu. Lütfen tekrar deneyiniz.';
+          if (wantsHtml) {
+            return res.status(400).send(
+              UserView.renderLogin({
+                error: errMsg,
+                email,
+                returnUrl: rawReturnUrl,
+                rememberMe
+              })
+            );
+          }
+          return res.status(400).json({ error: errMsg });
+        }
+      }
 
       const authResult = await User.authenticate(email, password);
 
@@ -536,8 +594,14 @@ class UserController {
       const token = User.createSessionToken(authResult.user, { rememberMe });
       setSessionCookie(res, token, rememberMe);
 
+      const userRole = String(authResult.user?.role || 'alumni').toLowerCase();
+      const isAdminOnlyTarget = /^\/(admin|users?|apiadmin)(\/|\?|$)/i.test(rawReturnUrl);
+      const targetRedirect = (hasValidReturnUrl && (userRole === 'admin' || !isAdminOnlyTarget))
+        ? rawReturnUrl
+        : '/profile?login=1';
+
       if (wantsHtml) {
-        return res.redirect(safeReturnUrl);
+        return res.redirect(targetRedirect);
       }
 
       return res.status(200).json({
@@ -648,6 +712,24 @@ class UserController {
         });
       }
 
+      // Cloudflare Turnstile bot protection check (verifies when widget token is submitted or strictly enforced)
+      const turnstileToken = String(req.body?.['cf-turnstile-response'] || '').trim();
+      if (turnstileToken || process.env.SECURITY_ENFORCE_REGISTER === 'true') {
+        const humanCheck = await securityService.verifyHuman(turnstileToken, req.ip);
+        if (!humanCheck.success) {
+          const errMsg = humanCheck.error || 'Bot koruması (Cloudflare Turnstile) doğrulaması başarısız oldu.';
+          if (wantsHtml) {
+            return res.status(400).send(
+              UserView.renderRegister({
+                errors: [errMsg],
+                formData: req.body || {}
+              })
+            );
+          }
+          return res.status(400).json({ error: errMsg, errors: [errMsg] });
+        }
+      }
+
       const newUser = await User.create(validation.sanitized);
 
       // Dispatch welcome / registration confirmation email via MailService (Mailtrap / Mock)
@@ -657,7 +739,7 @@ class UserController {
       await mailService.sendWelcomeEmail(newUser, loginUrl).catch(() => {});
 
       if (wantsHtml) {
-        return res.redirect('/users?success=1&registered=1');
+        return res.redirect('/login?registered=1');
       }
 
       return res.status(201).json({
@@ -816,6 +898,20 @@ class UserController {
           );
         }
         return res.status(400).json({ error: errMsg });
+      }
+
+      const turnstileToken = String(req.body?.['cf-turnstile-response'] || '').trim();
+      if (turnstileToken || process.env.SECURITY_ENFORCE_TURNSTILE === 'true') {
+        const humanCheck = await securityService.verifyHuman(turnstileToken, req.ip);
+        if (!humanCheck.success) {
+          const errMsg = humanCheck.error || 'Güvenlik doğrulaması başarısız oldu. Lütfen tekrar deneyiniz.';
+          if (wantsHtml) {
+            return res.status(400).send(
+              UserView.renderForgotPassword({ error: errMsg, email, currentUser: req.user })
+            );
+          }
+          return res.status(400).json({ error: errMsg });
+        }
       }
 
       const user = await User.findByEmail(email);

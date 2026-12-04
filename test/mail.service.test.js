@@ -214,6 +214,7 @@ test('Integration - Register and Forgot/Reset Password workflows dispatch emails
 
   const server = app.listen(0);
   const { port } = server.address();
+  let createdUserId = null;
 
   try {
     const testEmail = `mail.flow.${Date.now()}@alumni.edu`;
@@ -232,6 +233,8 @@ test('Integration - Register and Forgot/Reset Password workflows dispatch emails
       })
     });
     assert.strictEqual(regRes.status, 201);
+    const regData = await regRes.json();
+    createdUserId = regData?.user?.id || null;
 
     const welcomeMail = testOutboxProvider.getOutbox().find(
       (m) => m.category === 'welcome' && m.to.some((r) => r.email === testEmail)
@@ -279,6 +282,9 @@ test('Integration - Register and Forgot/Reset Password workflows dispatch emails
     const authAfterReset = await User.authenticate(testEmail, 'ResetPassword999!');
     assert.strictEqual(authAfterReset.success, true);
   } finally {
+    if (createdUserId) {
+      await User.delete(createdUserId).catch(() => {});
+    }
     mailService.setProvider(originalProvider);
     await new Promise((resolve) => server.close(resolve));
   }

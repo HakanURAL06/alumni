@@ -633,7 +633,7 @@ class UserModel {
       );
 
       if (res.rows.length === 0) return null;
-      if (avatarUrl !== undefined && avatarUrl !== null) {
+      if (updateData.avatarUrl !== undefined) {
         await db.query('UPDATE users SET avatar_url = $1 WHERE id = $2;', [avatarUrl, numericId]).catch(() => {});
       }
       this._recordMeta({

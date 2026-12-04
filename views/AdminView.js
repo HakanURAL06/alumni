@@ -4,6 +4,14 @@ const User = require('../models/User');
 const { injectDynamicNav } = require('./navHelper');
 const { mailService } = require('../services/mail');
 const { storageService } = require('../services/storage');
+const {
+  jobFeedService,
+  qrCodeService,
+  geoService,
+  currencyService,
+  calendarService,
+  securityService
+} = require('../services');
 
 const adminTemplatePath = path.join(__dirname, 'admin.html');
 
@@ -110,7 +118,7 @@ class AdminView {
           </td>
           <td>
             <form action="/admin/jobs/${j.id}/delete" method="POST" class="action-form" onsubmit="return confirm('Delete job posting #${j.id}?');">
-              <button type="submit" class="btn-action-delete">Sil / Delete</button>
+              <button type="submit" class="btn-action-delete">Sil</button>
             </form>
           </td>
         </tr>
@@ -127,7 +135,7 @@ class AdminView {
         <td><code>${escapeAttr(a.date || '—')}</code></td>
         <td>
           <form action="/admin/announcements/${a.id}/delete" method="POST" class="action-form" onsubmit="return confirm('Delete announcement #${a.id}?');">
-            <button type="submit" class="btn-action-delete">Sil / Delete</button>
+            <button type="submit" class="btn-action-delete">Sil</button>
           </form>
         </td>
       </tr>
@@ -158,10 +166,22 @@ class AdminView {
       ? `Cloudinary (${activeStorage.cloudName || '—'})`
       : `Mock (${activeStorage?.name || 'mock'})`;
 
+    const outboundBadges = [
+      { label: 'Canlı İş İlanları', value: jobFeedService.getProvider()?.name || 'mock' },
+      { label: 'Dijital QR Kimlik', value: qrCodeService.getProvider()?.name || 'quickchart' },
+      { label: 'Harita', value: geoService.getProvider()?.name || 'mock' },
+      { label: 'Döviz Kuru', value: currencyService.getProvider()?.name || 'mock' },
+      { label: 'Takvim', value: calendarService.getProvider()?.name || 'icalendar-google' },
+      { label: 'Cloudflare Turnstile', value: securityService.getProvider()?.name || 'mock' }
+    ].map(item =>
+      `<span class="badge-pill badge-alumni" style="text-transform:none; font-size:0.78rem; padding:6px 12px;">${escapeAttr(item.label)}: <strong>${escapeAttr(item.value)}</strong></span>`
+    ).join(' ');
+
     const output = template
       .replace('{{MESSAGE}}', messageHtml)
       .replace('{{MAIL_PROVIDER_STATUS}}', escapeAttr(mailProviderBadge))
       .replace('{{STORAGE_PROVIDER_STATUS}}', escapeAttr(storageProviderBadge))
+      .replace('{{OTHER_SERVICES_STATUS}}', outboundBadges)
       .replace('{{CURRENT_ADMIN_NAME}}', escapeAttr(currentUser.name || 'Administrator'))
       .replace('{{CURRENT_ADMIN_EMAIL}}', escapeAttr(currentUser.email || 'admin@istanbul.edu.tr'))
       .replace('{{METRIC_USERS_COUNT}}', String(users.length))

@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const { injectDynamicNav } = require('./navHelper');
+const { calendarService } = require('../services/calendar');
+const { securityService } = require('../services/security');
 
 const jobsTemplatePath = path.join(__dirname, 'jobs.html');
 const jobDetailTemplatePath = path.join(__dirname, 'jobDetail.html');
@@ -19,6 +21,9 @@ class JobPostingView {
    */
   static renderJobs(jobs = [], options = {}) {
     let template = fs.readFileSync(jobsTemplatePath, 'utf-8');
+    const role = String(options.currentUser?.role || '').toLowerCase();
+    const isAdmin = role === 'admin';
+    const canPostJob = role === 'admin' || role === 'employer';
 
     const rows = (jobs || []).map(j => `
       <tr>
@@ -33,12 +38,12 @@ class JobPostingView {
         <td><span class="status-badge status-${j.status || 'Active'}">${j.status || 'Active'}</span></td>
         <td>
           <div class="actions-cell">
-            <a href="/jobs/${j.id}" class="btn-sm btn-view">İncele / View</a>
-            <a href="/jobs/${j.id}/edit" class="btn-sm btn-edit">Düzenle / Edit</a>
-            <a href="/jobs/${j.id}/applications" class="btn-sm btn-apps">Adaylar / Candidates</a>
-            <form action="/jobs/${j.id}/delete" method="POST" style="display:inline; margin:0;" onsubmit="return confirm('Delete this job posting?');">
-              <button type="submit" class="btn-sm btn-delete">Sil / Delete</button>
-            </form>
+            <a href="/jobs/${j.id}" class="btn-sm btn-view">İncele</a>
+            ${canPostJob ? `<a href="/jobs/${j.id}/applications" class="btn-sm btn-apps">Adaylar</a>` : ''}
+            ${isAdmin ? `<a href="/jobs/${j.id}/edit" class="btn-sm btn-edit">Düzenle</a>
+            <form action="/jobs/${j.id}/delete" method="POST" style="display:inline; margin:0;" onsubmit="return confirm('Bu iş ilanını silmek istediğinizden emin misiniz?');">
+              <button type="submit" class="btn-sm btn-delete">Sil</button>
+            </form>` : ''}
           </div>
         </td>
       </tr>
@@ -50,9 +55,12 @@ class JobPostingView {
       messageHtml = `<div class="${alertClass}">${options.message}</div>`;
     }
 
+    const postJobStyle = canPostJob ? '' : 'display:none;';
+
     const output = template
       .replace('{{JOB_ROWS}}', rows)
-      .replace('{{MESSAGE}}', messageHtml);
+      .replace('{{MESSAGE}}', messageHtml)
+      .replace(/\{\{POST_JOB_STYLE\}\}/g, postJobStyle);
     return injectDynamicNav(output, { currentUser: options.currentUser, activePage: 'jobs' });
   }
 
@@ -84,6 +92,27 @@ class JobPostingView {
       messageHtml = `<div class="${alertClass}">${options.message}</div>`;
     }
 
+    const calDate = job.applicationDeadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const googleCalendarUrl = calendarService.buildGoogleCalendarUrl({
+      title: `Son Başvuru: ${title} (${company})`,
+      details: `${company} — ${title} ilanı son başvuru tarihi. Lokasyon: ${location}`,
+      location,
+      startDate: calDate
+    });
+    const icsDownloadUrl = `/api/services/calendar/ics?title=${encodeURIComponent(`Son Başvuru: ${title} (${company})`)}&date=${encodeURIComponent(calDate)}&location=${encodeURIComponent(location)}&details=${encodeURIComponent(`${company} - ${title}`)}`;
+
+    const role = String(options.currentUser?.role || '').toLowerCase();
+    const isAdmin = role === 'admin';
+    const canReviewCandidates = role === 'admin' || role === 'employer';
+    const adminJobActions = [
+      isAdmin ? `<a href="/jobs/${id}/edit" class="btn btn-outline">İlanı Düzenle</a>` : '',
+      canReviewCandidates ? `<a href="/jobs/${id}/applications" class="btn btn-outline">Adayları Görüntüle (${id})</a>` : ''
+    ].filter(Boolean).join('\n            ');
+
+    const posterDisplay = isAdmin
+      ? `<a href="/users/${postedBy}" style="color:var(--iu-primary); font-weight:700;">${posterName}</a>`
+      : `<strong>${posterName}</strong>`;
+
     const output = template
       .replace(/{{ID}}/g, id)
       .replace(/{{TITLE}}/g, title)
@@ -98,6 +127,14 @@ class JobPostingView {
       .replace(/{{STATUS}}/g, status)
       .replace(/{{POSTED_BY}}/g, postedBy)
       .replace(/{{POSTER_NAME}}/g, posterName)
+      .replace(/{{POSTER_DISPLAY}}/g, posterDisplay)
+      .replace(/{{GOOGLE_CALENDAR_URL}}/g, googleCalendarUrl)
+      .replace(/{{ICS_DOWNLOAD_URL}}/g, icsDownloadUrl)
+      .replace(/{{TITLE_JSON}}/g, JSON.stringify(String(title)))
+      .replace(/{{COMPANY_JSON}}/g, JSON.stringify(String(company)))
+      .replace(/{{LOCATION_JSON}}/g, JSON.stringify(String(location)))
+      .replace(/\{\{TURNSTILE_SITE_KEY\}\}/g, String(securityService.getSiteKey() || '').replace(/"/g, '&quot;'))
+      .replace(/{{ADMIN_JOB_ACTIONS}}/g, adminJobActions)
       .replace(/{{MESSAGE}}/g, messageHtml);
     return injectDynamicNav(output, { currentUser: options.currentUser, activePage: 'jobdetail' });
   }

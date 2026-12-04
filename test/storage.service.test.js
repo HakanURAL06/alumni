@@ -149,6 +149,8 @@ test('Integration - POST /profile/avatar uploads avatar via StorageService and r
 
   const server = app.listen(0);
   const { port } = server.address();
+  const existingBefore = await User.findById(1);
+  const originalAvatarUrl = existingBefore ? existingBefore.avatarUrl : null;
 
   try {
     const token = User.createSessionToken({
@@ -187,6 +189,7 @@ test('Integration - POST /profile/avatar uploads avatar via StorageService and r
     assert.ok(html.includes(data.avatarUrl));
     assert.ok(html.includes('action="/profile/avatar"'));
   } finally {
+    await User.update(1, { avatarUrl: originalAvatarUrl });
     storageService.setProvider(originalProvider);
     await new Promise((resolve) => server.close(resolve));
   }

@@ -137,7 +137,7 @@
               <span class="job-pill">{{JOB_TYPE}}</span>
               <span class="job-pill job-pill-green">{{SALARY}}</span>
               <span class="job-pill">Son Başvuru: {{DEADLINE}}</span>
-              <span class="job-pill">Yayınlayan: <a href="/users/{{POSTED_BY}}" style="color:var(--iu-primary); font-weight:700;">{{POSTER_NAME}}</a></span>
+              <span class="job-pill">Yayınlayan: {{POSTER_DISPLAY}}</span>
               <span class="job-pill">Durum: <strong>{{STATUS}}</strong></span>
             </div>
           </div>
@@ -154,10 +154,54 @@
             </div>
             <div class="box-desc" style="margin-bottom: 24px;">{{REQUIREMENTS}}</div>
 
-            <div style="padding: 16px 20px; background: var(--surface-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
-              <strong style="color: var(--text-primary);">İşveren İletişim:</strong>
-              <span style="color: var(--text-regular); margin-left: 8px;">Sorularınız ve doğrudan iletişim için:</span>
-              <a href="mailto:{{CONTACT_EMAIL}}" style="color: var(--iu-primary); font-weight: 700; margin-left: 6px;">{{CONTACT_EMAIL}}</a>
+            <div style="padding: 16px 20px; background: var(--surface-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <strong style="color: var(--text-primary);">İşveren İletişim:</strong>
+                <span style="color: var(--text-regular); margin-left: 8px;">Sorularınız ve doğrudan iletişim için:</span>
+                <a href="mailto:{{CONTACT_EMAIL}}" style="color: var(--iu-primary); font-weight: 700; margin-left: 6px;">{{CONTACT_EMAIL}}</a>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="{{GOOGLE_CALENDAR_URL}}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Google Takvim'e Ekle</a>
+                <a href="{{ICS_DOWNLOAD_URL}}" class="btn btn-outline btn-sm">.ics Takvim İndir</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Akıllı Kariyer Araçları: OpenStreetMap Konum & Frankfurter Canlı Döviz Çevirici -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 24px;">
+            <div class="card" style="margin-bottom: 0; border-top: 3px solid var(--iu-green);">
+              <div class="card-header" style="margin-bottom: 12px;">
+                <h3 class="card-title" style="font-size: 1.02rem;">Konum &amp; Harita Önizlemesi</h3>
+                <p class="card-subtitle">İlan lokasyonu için canlı coğrafi konum sorgusu.</p>
+              </div>
+              <div id="job-geo-box" style="font-size: 0.9rem; color: var(--text-regular);">
+                Konum bilgisi çözümleniyor: <strong>{{LOCATION}}</strong>...
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 0; border-top: 3px solid var(--iu-primary);">
+              <div class="card-header" style="margin-bottom: 12px;">
+                <h3 class="card-title" style="font-size: 1.02rem;">Canlı Maaş / Döviz Çevirici</h3>
+                <p class="card-subtitle">Avrupa Merkez Bankası güncel kurlarıyla anlık dönüşüm.</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <input type="number" id="fx-amount" class="form-input" value="3000" min="1" style="width: 110px;">
+                <select id="fx-from" class="form-select" style="width: 90px;">
+                  <option value="USD" selected>USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="TRY">TRY</option>
+                  <option value="GBP">GBP</option>
+                </select>
+                <span style="font-weight: 700; color: var(--text-muted);">&rarr;</span>
+                <select id="fx-to" class="form-select" style="width: 90px;">
+                  <option value="TRY" selected>TRY</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                </select>
+                <button type="button" id="fx-convert-btn" class="btn btn-primary btn-sm">Çevir</button>
+              </div>
+              <div id="fx-result" style="margin-top: 10px; font-size: 0.92rem; font-weight: 600; color: var(--iu-green);">Güncel kur için Çevir butonuna tıklayın.</div>
             </div>
           </div>
 
@@ -178,7 +222,7 @@
                   <span class="form-hint">Sistemdeki kayıtlı üye numaranız.</span>
                 </div>
                 <div class="form-group">
-                  <label for="resumeUrl" class="form-label">Özgeçmiş / Portfolyo Bağlantısı (URL)</label>
+                  <label for="resumeUrl" class="form-label">Özgeçmiş / Portfolyo URL</label>
                   <input type="url" id="resumeUrl" name="resumeUrl" class="form-input" placeholder="https://linkedin.com/in/... veya Drive linki">
                   <span class="form-hint">CV veya LinkedIn profil URL adresiniz.</span>
                 </div>
@@ -189,17 +233,22 @@
                 <textarea id="coverNote" name="coverNote" class="form-textarea" rows="3" placeholder="Pozisyon için neden uygun olduğunuzu ve motivasyonunuzu kısaca belirtin..."></textarea>
               </div>
 
+              <div class="form-group" style="margin-top: 16px;">
+                <label class="form-label">Güvenlik Doğrulaması</label>
+                <div class="cf-turnstile" data-sitekey="{{TURNSTILE_SITE_KEY}}" data-theme="light"></div>
+              </div>
+
               <div class="form-actions" style="margin-top: 24px;">
-                <button type="submit" class="btn btn-primary">Submit My Application / Başvuruyu İlet</button>
+                <button type="submit" class="btn btn-primary">Başvuruyu İlet</button>
               </div>
             </form>
+            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
           </div>
 
           <!-- Aksiyon Butonları -->
           <div style="display: flex; gap: 12px; margin-top: 24px; align-items: center; flex-wrap: wrap;">
             <a href="/jobs" class="btn btn-secondary">&larr; Kariyer Panosuna Dön</a>
-            <a href="/jobs/{{ID}}/edit" class="btn btn-outline">İlanı Düzenle</a>
-            <a href="/jobs/{{ID}}/applications" class="btn btn-outline">Adayları Görüntüle ({{ID}})</a>
+            {{ADMIN_JOB_ACTIONS}}
           </div>
 
         </div>
@@ -230,6 +279,52 @@
           sidebar.classList.toggle('sidebar-collapsed');
         });
       }
+
+      const jobTitle = {{TITLE_JSON}};
+      const jobCompany = {{COMPANY_JSON}};
+      const jobLocation = {{LOCATION_JSON}};
+
+      // 1. OpenStreetMap Nominatim Geocoding
+      const geoBox = document.getElementById('job-geo-box');
+      if (geoBox && jobLocation) {
+        fetch('/api/services/geo?q=' + encodeURIComponent(jobLocation))
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (!data.success) {
+              geoBox.textContent = 'Bu lokasyon için harita koordinatı bulunamadı (' + jobLocation + ').';
+              return;
+            }
+            geoBox.innerHTML =
+              '<div style="margin-bottom: 8px;"><strong>' + String(data.displayName || jobLocation).replace(/</g, '&lt;') + '</strong></div>' +
+              '<div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">Koordinat: ' + Number(data.lat).toFixed(4) + ', ' + Number(data.lon).toFixed(4) + '</div>' +
+              '<a href="' + encodeURI(data.mapUrl || 'https://www.openstreetmap.org') + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">OpenStreetMap Haritasında Aç &rarr;</a>';
+          })
+          .catch(function() {
+            geoBox.textContent = 'Harita servisi şu an yanıt vermiyor.';
+          });
+      }
+
+      // 2. Frankfurter ECB Currency Converter
+      const fxBtn = document.getElementById('fx-convert-btn');
+      const fxResult = document.getElementById('fx-result');
+      async function runCurrencyConvert() {
+        const amount = document.getElementById('fx-amount')?.value || 3000;
+        const from = document.getElementById('fx-from')?.value || 'USD';
+        const to = document.getElementById('fx-to')?.value || 'TRY';
+        if (fxResult) fxResult.textContent = 'Güncel kur hesaplanıyor...';
+        try {
+          const res = await fetch('/api/services/currency?amount=' + encodeURIComponent(amount) + '&from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to));
+          const data = await res.json();
+          if (data.success && fxResult) {
+            fxResult.textContent = Number(data.original ?? amount).toLocaleString('tr-TR') + ' ' + data.from + ' = ' + Number(data.converted).toLocaleString('tr-TR') + ' ' + data.to + (data.date ? ' (Kur Tarihi: ' + data.date + ')' : '');
+          } else if (fxResult) {
+            fxResult.textContent = data.error || 'Kur hesaplanamadı.';
+          }
+        } catch (err) {
+          if (fxResult) fxResult.textContent = 'Döviz servisine ulaşılamadı.';
+        }
+      }
+      if (fxBtn) fxBtn.addEventListener('click', runCurrencyConvert);
     })();
   </script>
   <script src="/js/portal.js"></script>

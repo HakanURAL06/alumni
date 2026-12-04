@@ -36,20 +36,21 @@ test('navHelper - getRoleMeta returns proper icons and semantic Turkish labels f
   assert.ok(defaultMeta.label.includes('Mezun'));
 });
 
-test('navHelper - getNavItems for Guest (unauthenticated) provides public directory and auth controls', () => {
+test('navHelper - getNavItems for Guest (unauthenticated) provides only Home, Login, and Register controls', () => {
   const items = getNavItems(null, 'home');
   const labels = items.map(i => i.label);
 
   assert.ok(labels.includes('Ana Sayfa'));
-  assert.ok(labels.includes('Duyurular'));
-  assert.ok(labels.includes('Kariyer Olanakları'));
-  assert.ok(labels.includes('Başvuru Süreçleri'));
-  assert.ok(labels.includes('Kayıt Ol'));
   assert.ok(labels.includes('Giriş Yap'));
+  assert.ok(labels.includes('Kayıt Ol'));
 
-  // Guests MUST NOT see admin or logout actions or restricted alumni management
+  // Guests MUST NOT see authenticated portal modules, admin, logout, or Swagger
+  assert.ok(!labels.includes('Duyurular'));
+  assert.ok(!labels.includes('Kariyer Olanakları'));
+  assert.ok(!labels.includes('Mezun Rehberi'));
   assert.ok(!labels.some(l => l.includes('Admin')));
   assert.ok(!labels.some(l => l.includes('Çıkış')));
+  assert.ok(!labels.some(l => l.includes('Swagger')));
   assert.ok(!labels.some(l => /[👑🛡️👤🚪🔑➕]/.test(l)));
 });
 
@@ -144,11 +145,11 @@ test('navHelper - getNavItems for Alumni role includes profile and personal jobs
 });
 
 test('navHelper - renderNavLinksHtml produces accessible HTML markup and active indicator', () => {
-  const html = renderNavLinksHtml(null, 'announcements');
+  const html = renderNavLinksHtml(null, 'login');
   assert.ok(html.startsWith('<ul class="nav-links"'));
   assert.ok(html.endsWith('</ul>'));
-  assert.ok(html.includes('href="/announcements" class="nav-link active"'));
-  assert.ok(html.includes('href="/login"'));
+  assert.ok(html.includes('href="/login" class="nav-link active"'));
+  assert.ok(html.includes('href="/register"'));
   assert.ok(!html.includes('👑'));
   assert.ok(!html.includes('👤'));
 });

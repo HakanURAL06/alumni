@@ -3,6 +3,7 @@ const User = require('../models/User');
 const JobPosting = require('../models/JobPosting');
 const ApplicationView = require('../views/ApplicationView');
 const { sendResourceNotFound, sendServerError } = require('../middleware');
+const { securityService } = require('../services/security');
 
 const APP_NOT_FOUND_OPTS = {
   resourceName: 'Application',
@@ -108,6 +109,18 @@ class ApplicationController {
 
       if (!payload.userId || !payload.jobPostingId) {
         return res.status(400).send('userId and jobPostingId are required');
+      }
+
+      const turnstileToken = String(req.body?.['cf-turnstile-response'] || '').trim();
+      if (turnstileToken || process.env.SECURITY_ENFORCE_TURNSTILE === 'true') {
+        const humanCheck = await securityService.verifyHuman(turnstileToken, req.ip);
+        if (!humanCheck.success) {
+          const errMsg = humanCheck.error || 'Güvenlik doğrulaması başarısız oldu.';
+          if (req.accepts('html') && !String(req.headers?.accept || '').includes('application/json')) {
+            return res.status(400).send(errMsg);
+          }
+          return res.status(400).json({ error: errMsg });
+        }
       }
 
       const newApp = await Application.create(payload);

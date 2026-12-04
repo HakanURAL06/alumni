@@ -62,11 +62,11 @@
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                 <button type="button" class="btn btn-sm btn-outline filter-btn active" data-cat="">Tümü</button>
-                <button type="button" class="btn btn-sm btn-outline filter-btn" data-cat="Event">Etkinlik (Event)</button>
+                <button type="button" class="btn btn-sm btn-outline filter-btn" data-cat="Event">Etkinlik</button>
                 <button type="button" class="btn btn-sm btn-outline filter-btn" data-cat="Career">Kariyer</button>
                 <button type="button" class="btn btn-sm btn-outline filter-btn" data-cat="Academic">Akademik</button>
                 <button type="button" class="btn btn-sm btn-outline filter-btn" data-cat="General">Genel</button>
-                <a href="#publish-form" class="btn btn-primary btn-sm" style="margin-left: 6px;">Yeni Duyuru Girişi</a>
+                <a href="#publish-form" class="btn btn-primary btn-sm" style="margin-left: 6px; {{ADMIN_CREATE_STYLE}}">Yeni Duyuru Girişi</a>
               </div>
             </div>
           </div>
@@ -100,8 +100,8 @@
             </div>
           </div>
 
-          <!-- Yeni Duyuru Form Kartı -->
-          <div class="card" id="publish-form">
+          <!-- Yeni Duyuru Form Kartı (Yalnızca Admin) -->
+          <div class="card" id="publish-form" style="{{ADMIN_CREATE_STYLE}}">
             <div class="card-header">
               <h2 class="card-title">Yeni Duyuru Girişi</h2>
               <p class="card-subtitle">İstanbul Üniversitesi Mezun Portalı bültenine yeni etkinlik, kariyer veya akademik duyuru ekleyin.</p>
@@ -116,10 +116,10 @@
                 <div class="form-group">
                   <label for="category" class="form-label required">Kategori *</label>
                   <select id="category" name="category" class="form-select">
-                    <option value="Event">Etkinlik (Event)</option>
-                    <option value="Career">Kariyer (Career)</option>
-                    <option value="Academic">Akademik (Academic)</option>
-                    <option value="General">Genel (General)</option>
+                    <option value="Event">Etkinlik</option>
+                    <option value="Career">Kariyer</option>
+                    <option value="Academic">Akademik</option>
+                    <option value="General">Genel</option>
                   </select>
                 </div>
                 <div class="form-group">

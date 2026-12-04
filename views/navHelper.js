@@ -25,7 +25,7 @@ function escapeHtml(str) {
 function getRoleMeta(role) {
   switch (String(role || '').toLowerCase()) {
     case 'admin':
-      return { icon: '', label: 'Yönetici (Admin)', pillBg: '#FEE2E2', pillColor: '#991B1B', pillBorder: '#FECACA' };
+      return { icon: '', label: 'Admin', pillBg: '#FEE2E2', pillColor: '#991B1B', pillBorder: '#FECACA' };
     case 'moderator':
       return { icon: '', label: 'Moderatör', pillBg: '#FEF3C7', pillColor: '#92400E', pillBorder: '#FDE68A' };
     case 'employer':
@@ -52,7 +52,28 @@ function getNavItems(currentUser = null, activePage = '') {
 
   const items = [];
 
-  // 1. ADMIN PANEL (Prominently first for Admin users)
+  // 1. GUEST (UNAUTHENTICATED): Only Home + Login + Register
+  if (!isAuthenticated) {
+    items.push({
+      label: 'Ana Sayfa',
+      href: '/',
+      active: normActive === 'home' || normActive === ''
+    });
+    items.push({
+      label: 'Giriş Yap',
+      href: '/login',
+      active: normActive === 'login',
+      isButton: true
+    });
+    items.push({
+      label: 'Kayıt Ol',
+      href: '/register',
+      active: normActive === 'register'
+    });
+    return items;
+  }
+
+  // 2. ADMIN PANEL (Prominently first for Admin users)
   if (role === 'admin') {
     items.push({
       label: 'Admin Paneli',
@@ -62,27 +83,15 @@ function getNavItems(currentUser = null, activePage = '') {
     });
   }
 
-  // 2. HOME (Ana Sayfa)
+  // 3. HOME (Ana Sayfa)
   items.push({
     label: 'Ana Sayfa',
     href: '/',
     active: normActive === 'home' || normActive === ''
   });
 
-  // 3. ROLE-SPECIFIC DIRECTORY LINK (Mezun Rehberi)
-  if (role === 'employer') {
-    items.push({
-      label: 'Yetenek Havuzu',
-      href: '/users',
-      active: normActive === 'users'
-    });
-  } else if (role === 'student') {
-    items.push({
-      label: 'Rehber & Mentorlar',
-      href: '/users',
-      active: normActive === 'users'
-    });
-  } else {
+  // 4. ALUMNI DIRECTORY (Admin-only management view)
+  if (role === 'admin') {
     items.push({
       label: 'Mezun Rehberi',
       href: '/users',
@@ -90,23 +99,27 @@ function getNavItems(currentUser = null, activePage = '') {
     });
   }
 
-  // 4. DEDICATED USER PROFILE & WORKSPACE
-  if (isAuthenticated) {
-    items.push({
-      label: 'Profilim',
-      href: '/profile',
-      active: normActive === 'profile' || normActive === 'me'
-    });
-  }
+  // 5. DEDICATED USER PROFILE & DIGITAL CARD DROPDOWN
+  const isProfileActive = normActive === 'profile' || normActive === 'me';
+  const isCardActive = normActive === 'profilecard';
+  items.push({
+    label: 'Profilim',
+    href: '/profile',
+    active: isProfileActive || isCardActive,
+    children: [
+      { label: 'Profil', href: '/profile', active: isProfileActive },
+      { label: 'Dijital Kart', href: '/profile/card', active: isCardActive }
+    ]
+  });
 
-  // 5. ANNOUNCEMENTS (Duyurular)
+  // 6. ANNOUNCEMENTS (Duyurular)
   items.push({
     label: 'Duyurular',
     href: '/announcements',
     active: normActive === 'announcements'
   });
 
-  // 6. JOBS (Kariyer Olanakları)
+  // 7. JOBS (Kariyer Olanakları)
   if (role === 'student') {
     items.push({
       label: 'İş & Staj',
@@ -121,7 +134,7 @@ function getNavItems(currentUser = null, activePage = '') {
     });
   }
 
-  // 7. ROLE-SPECIFIC ACTIONS
+  // 8. ROLE-SPECIFIC ACTIONS
   if (role === 'employer') {
     items.push({
       label: 'İlan Ver',
@@ -150,14 +163,7 @@ function getNavItems(currentUser = null, activePage = '') {
       href: '/applications',
       active: normActive === 'applications'
     });
-  } else if (role === 'admin' || role === 'moderator') {
-    items.push({
-      label: 'Başvuru Süreçleri',
-      href: '/applications',
-      active: normActive === 'applications'
-    });
   } else {
-    // Guest
     items.push({
       label: 'Başvuru Süreçleri',
       href: '/applications',
@@ -165,38 +171,22 @@ function getNavItems(currentUser = null, activePage = '') {
     });
   }
 
-  // 8. AUTHENTICATION CONTROLS
-  if (!isAuthenticated) {
-    items.push({
-      label: 'Kayıt Ol',
-      href: '/register',
-      active: normActive === 'register'
-    });
-    items.push({
-      label: 'Giriş Yap',
-      href: '/login',
-      active: normActive === 'login',
-      isButton: true
-    });
-  } else {
-    // Authenticated User Identity Pill
-    const meta = getRoleMeta(role);
-    const displayName = currentUser.name || currentUser.email || 'Üye';
-    items.push({
-      label: escapeHtml(displayName),
-      subLabel: meta.label,
-      href: '/profile',
-      isPill: true,
-      roleMeta: meta
-    });
+  // 9. AUTHENTICATED USER IDENTITY PILL & LOGOUT
+  const meta = getRoleMeta(role);
+  const displayName = currentUser.name || currentUser.email || 'Üye';
+  items.push({
+    label: escapeHtml(displayName),
+    subLabel: meta.label,
+    href: '/profile',
+    isPill: true,
+    roleMeta: meta
+  });
 
-    // Logout Action
-    items.push({
-      label: 'Çıkış Yap',
-      href: '/logout',
-      isLogout: true
-    });
-  }
+  items.push({
+    label: 'Çıkış Yap',
+    href: '/logout',
+    isLogout: true
+  });
 
   return items;
 }
@@ -232,12 +222,30 @@ function renderNavLinksHtml(currentUser = null, activePage = '') {
       `;
     }
 
+    if (Array.isArray(item.children) && item.children.length > 0) {
+      const openAttr = item.active ? ' open' : '';
+      const subLinks = item.children.map(child =>
+        `<li><a href="${child.href}" class="nav-link nav-sublink${child.active ? ' active' : ''}">${child.label}</a></li>`
+      ).join('');
+      return `
+        <li>
+          <details class="nav-dropdown"${openAttr}>
+            <summary class="nav-link nav-dropdown-toggle${item.active ? ' active' : ''}">
+              <span>${item.label}</span>
+              <span class="nav-dropdown-caret">&#9662;</span>
+            </summary>
+            <ul class="nav-sublist">${subLinks}</ul>
+          </details>
+        </li>
+      `;
+    }
+
     const activeClass = item.active ? ' active' : '';
     let extraStyle = '';
     if (item.highlight) {
       extraStyle = ' style="color:#D97706; font-weight:700; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:8px;"';
     } else if (item.isButton) {
-      extraStyle = ' style="background:#1D8CF8; color:#FFFFFF !important; font-weight:600; border-radius:8px; box-shadow:0 1px 2px rgba(29,140,248,0.25);"';
+      extraStyle = ' style="background:#0B74E5; color:#FFFFFF !important; font-weight:700; border-radius:8px; box-shadow:0 2px 4px rgba(11,116,229,0.3);"';
     }
 
     return `<li><a href="${item.href}" class="nav-link${activeClass}"${extraStyle}>${item.label}</a></li>`;
@@ -289,13 +297,22 @@ function renderTopBarRightHtml(currentUser = null) {
     <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:10px;">
       ${iuHeritageBadge}
       <span style="color:#E2E8F0;">|</span>
-      <a href="/login" style="color:var(--text-regular,#334155); text-decoration:none; font-weight:600; font-size:0.82rem; padding:5px 12px; border-radius:6px; border:1px solid var(--border-subtle,#CBD5E1); background:var(--surface-card,#FFFFFF);">Giriş Yap</a>
-      <a href="/register" style="color:#1E293B; text-decoration:none; font-weight:700; font-size:0.82rem; padding:6px 14px; border-radius:6px; background:#F5B800; border:1px solid #E5A800; box-shadow:0 1px 2px rgba(245,184,0,0.25);">Kayıt Ol</a>
-      <span style="color:#E2E8F0;">|</span>
-      <a href="/api/swagger" target="_blank" rel="noopener" style="color:var(--text-muted,#64748B); text-decoration:none; font-size:0.8rem; font-weight:500;">Swagger API &rarr;</a>
+      <a href="/login" class="btn btn-outline btn-sm">Giriş Yap</a>
+      <a href="/register" class="btn btn-gold btn-sm">Kayıt Ol</a>
     </div>
   `;
 }
+
+const DEV_TOOLS_DROPDOWN_HTML = `
+<details class="dev-tools-dropdown">
+  <summary>Geliştirici Araçları &#9662;</summary>
+  <div class="dev-tools-menu">
+    <a href="/api/swagger" target="_blank" rel="noopener">Swagger API Dokümantasyonu</a>
+    <a href="/api/swagger.json" target="_blank" rel="noopener">OpenAPI JSON Şeması</a>
+    <a href="/api/health" target="_blank" rel="noopener">Sistem Sağlık Kontrolü</a>
+    <a href="/about">Sistem Hakkında &amp; Mimari</a>
+  </div>
+</details>`;
 
 /**
  * Injects dynamic navigation into an HTML template string.
@@ -335,6 +352,17 @@ function injectDynamicNav(template = '', options = {}) {
     output = output.replace(
       /(<div class="[^"]*top-bar-inner[^"]*">\s*(?:<div class="(?:status-indicator|top-bar-left)">[\s\S]*?<\/div>)\s*)<div[^>]*>[\s\S]*?<\/div>(\s*<\/div>)/i,
       `$1<div>${topBarHtml}</div>$2`
+    );
+  }
+
+  // 3. Remove prominent Swagger / Hakkında links from sidebar footer so educational tools stay hidden
+  output = output.replace(/<div class="sidebar-footer-links">[\s\S]*?<\/div>/gi, '');
+
+  // 4. Tuck discreet developer tools dropdown into the bottom footer (if not already present)
+  if (output.includes('class="footer-nav"') && !output.includes('dev-tools-dropdown')) {
+    output = output.replace(
+      /(<div class="footer-nav">[\s\S]*?)(<\/div>)/i,
+      `$1${DEV_TOOLS_DROPDOWN_HTML}$2`
     );
   }
 

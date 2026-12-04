@@ -92,11 +92,19 @@ test('AnnouncementView renders management interface, detail, and edit templates'
   assert.ok(htmlList.includes('Alert Test'));
   assert.ok(htmlList.includes('<form action="/announcements" method="POST">'));
 
-  const htmlDetail = AnnouncementView.renderAnnouncementDetail(dummy[0]);
-  assert.ok(typeof htmlDetail === 'string');
-  assert.ok(htmlDetail.includes('Sample Event'));
-  assert.ok(htmlDetail.includes('Testing content'));
-  assert.ok(htmlDetail.includes('/announcements/1/edit'));
+  const htmlDetailAdmin = AnnouncementView.renderAnnouncementDetail(dummy[0], {
+    currentUser: { id: 1, name: 'Admin', role: 'admin' }
+  });
+  assert.ok(typeof htmlDetailAdmin === 'string');
+  assert.ok(htmlDetailAdmin.includes('Sample Event'));
+  assert.ok(htmlDetailAdmin.includes('Testing content'));
+  assert.ok(htmlDetailAdmin.includes('/announcements/1/edit'));
+
+  const htmlDetailMember = AnnouncementView.renderAnnouncementDetail(dummy[0], {
+    currentUser: { id: 2, name: 'Student', role: 'student' }
+  });
+  assert.ok(!htmlDetailMember.includes('/announcements/1/edit'));
+  assert.ok(!htmlDetailMember.includes('/announcements/1/delete'));
 
   const htmlEdit = AnnouncementView.renderAnnouncementEdit(dummy[0]);
   assert.ok(typeof htmlEdit === 'string');

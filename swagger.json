@@ -913,9 +913,105 @@
     "/": {
       "get": {
         "tags": ["Pages"],
-        "summary": "Temporary Home Page HTML",
+        "summary": "Home Page HTML",
         "responses": {
           "200": { "description": "Home page HTML" }
+        }
+      }
+    },
+    "/profile/card": {
+      "get": {
+        "tags": ["Pages"],
+        "summary": "Digital Alumni ID Card HTML",
+        "description": "Renders the authenticated user's live-synced Digital Alumni ID Card.",
+        "responses": {
+          "200": { "description": "Digital Card HTML" },
+          "302": { "description": "Redirects unauthenticated users to /login" }
+        }
+      }
+    },
+    "/api/services/status": {
+      "get": {
+        "tags": ["OutboundServices"],
+        "summary": "Get status of all 8 active outbound services",
+        "responses": {
+          "200": { "description": "Active provider map for all outbound services" }
+        }
+      }
+    },
+    "/api/services/jobs/external": {
+      "get": {
+        "tags": ["OutboundServices"],
+        "summary": "Fetch live external job postings (Remotive / Arbeitnow)",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 8 } },
+          { "name": "refresh", "in": "query", "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "responses": {
+          "200": { "description": "Normalized live external job listings" }
+        }
+      }
+    },
+    "/api/services/geo": {
+      "get": {
+        "tags": ["OutboundServices"],
+        "summary": "Geocode a location via OpenStreetMap Nominatim",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Resolved coordinates and OpenStreetMap URL" },
+          "400": { "description": "Missing query parameter" }
+        }
+      }
+    },
+    "/api/services/currency": {
+      "get": {
+        "tags": ["OutboundServices"],
+        "summary": "Convert salary/currency amounts via Frankfurter ECB API",
+        "parameters": [
+          { "name": "amount", "in": "query", "schema": { "type": "number" } },
+          { "name": "from", "in": "query", "schema": { "type": "string", "default": "USD" } },
+          { "name": "to", "in": "query", "schema": { "type": "string", "default": "TRY" } }
+        ],
+        "responses": {
+          "200": { "description": "Converted currency result with ECB date" }
+        }
+      }
+    },
+    "/api/services/calendar/ics": {
+      "get": {
+        "tags": ["OutboundServices"],
+        "summary": "Download RFC 5545 .ics calendar file",
+        "parameters": [
+          { "name": "title", "in": "query", "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "schema": { "type": "string" } },
+          { "name": "location", "in": "query", "schema": { "type": "string" } },
+          { "name": "details", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "text/calendar RFC 5545 file download" }
+        }
+      }
+    },
+    "/api/services/security/verify": {
+      "post": {
+        "tags": ["OutboundServices"],
+        "summary": "Verify Cloudflare Turnstile token",
+        "responses": {
+          "200": { "description": "Verification succeeded" },
+          "400": { "description": "Verification failed" }
+        }
+      }
+    },
+    "/api/admin/jobs/sync": {
+      "post": {
+        "tags": ["Admin"],
+        "summary": "Sync live external jobs into PostgreSQL (Admin Only)",
+        "responses": {
+          "201": { "description": "External jobs synchronized into local database" },
+          "403": { "description": "Forbidden (Admin role required)" }
         }
       }
     },

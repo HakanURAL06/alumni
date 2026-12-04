@@ -178,9 +178,9 @@
               <div class="form-group">
                 <label for="manip-entity" class="form-label required">Hedef Kaynak</label>
                 <select name="entity" id="manip-entity" class="form-select" required>
-                  <option value="user" selected>Kullanıcı Kaydı (User)</option>
-                  <option value="job">Kariyer İlanı (Job)</option>
-                  <option value="announcement">Duyuru (Announcement)</option>
+                  <option value="user" selected>Kullanıcı Kaydı</option>
+                  <option value="job">Kariyer İlanı</option>
+                  <option value="announcement">Duyuru</option>
                 </select>
               </div>
               <div class="form-group">
@@ -196,7 +196,7 @@
                 <input type="text" name="value" id="manip-value" class="form-input" placeholder="Örn: moderator, suspended, vb." required>
               </div>
               <button type="submit" class="btn btn-primary" style="background: var(--iu-purple); border-color: var(--iu-purple);">
-                Execute Manipulation / Veriyi Güncelle
+                Veriyi Güncelle
               </button>
             </form>
           </div>
@@ -242,7 +242,7 @@
           <div class="card" style="margin-bottom: 24px; border-top: 3px solid var(--iu-green);">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
               <div>
-                <h3 class="card-title" style="font-size: 1.12rem;">Medya &amp; Dosya Depolama Servisi (Cloudinary) Test Yükleme</h3>
+                <h3 class="card-title" style="font-size: 1.12rem;">Cloudinary Medya &amp; Dosya Test Yükleme</h3>
                 <p class="card-subtitle">Outbound StorageService ve Cloudinary API entegrasyonunu dosya seçerek veya örnek görsel URL'si ile test edin.</p>
               </div>
               <span class="badge-pill badge-student" style="text-transform: none; font-size: 0.78rem; padding: 5px 12px;">
@@ -282,6 +282,33 @@
                 }
               })();
             </script>
+          </div>
+
+          <!-- Harici İş İlanı Senkronizasyonu & Aktif Outbound Servisler Kartı -->
+          <div class="card" style="margin-bottom: 24px; border-top: 3px solid var(--iu-gold);">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <h3 class="card-title" style="font-size: 1.12rem;">Harici İş İlanı Senkronizasyonu &amp; Aktif Servisler</h3>
+                <p class="card-subtitle">Remotive / Arbeitnow canlı API'lerinden güncel iş ilanlarını tek tıkla portal veritabanına aktarın ve tüm ücretsiz dış servislerin durumunu izleyin.</p>
+              </div>
+              <a href="/api/services/status" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Servis Durumu JSON &rarr;</a>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px;">
+              {{OTHER_SERVICES_STATUS}}
+            </div>
+            <form action="/admin/jobs/sync" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end;">
+              <div class="form-group">
+                <label for="sync-search" class="form-label">Anahtar Kelime Filtresi (Opsiyonel)</label>
+                <input type="text" name="search" id="sync-search" class="form-input" placeholder="Örn: software, backend, data">
+              </div>
+              <div class="form-group">
+                <label for="sync-limit" class="form-label">Aktarılacak İlan Sayısı</label>
+                <input type="number" name="limit" id="sync-limit" class="form-input" value="3" min="1" max="10">
+              </div>
+              <button type="submit" class="btn btn-primary" style="height: 42px;">
+                Canlı İş İlanlarını Portal'a Aktar
+              </button>
+            </form>
           </div>
 
           <!-- Kullanıcı Yönetimi Tablo Kartı -->

@@ -610,6 +610,9 @@ test('POST /announcements submits form and redirects to /announcements?success=1
   const { port } = server.address();
 
   try {
+    const adminCookie = `session=${User.createSessionToken({ id: 1, name: 'Admin', email: 'hakan@alumni.edu', role: 'admin', accountStatus: 'active' })}`;
+    const memberCookie = `session=${User.createSessionToken({ id: 2, name: 'Student', email: 'ayse@alumni.edu', role: 'student', accountStatus: 'active' })}`;
+
     const params = new URLSearchParams({
       title: 'Spring Homecoming',
       category: 'Event',
@@ -618,11 +621,26 @@ test('POST /announcements submits form and redirects to /announcements?success=1
       content: 'Save the date for the spring gathering.'
     });
 
+    // Non-admin receives 403 Forbidden
+    const forbiddenRes = await fetch(`http://127.0.0.1:${port}/announcements`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Accept': 'text/html',
+        'Cookie': memberCookie
+      },
+      body: params.toString(),
+      redirect: 'manual'
+    });
+    assert.strictEqual(forbiddenRes.status, 403);
+
+    // Admin succeeds
     const res = await fetch(`http://127.0.0.1:${port}/announcements`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
-        'Accept': 'text/html'
+        'Accept': 'text/html',
+        'Cookie': adminCookie
       },
       body: params.toString(),
       redirect: 'manual'
@@ -640,8 +658,9 @@ test('GET /announcements/:id renders HTML detail view', async () => {
   const { port } = server.address();
 
   try {
+    const adminCookie = `session=${User.createSessionToken({ id: 1, name: 'Admin', email: 'hakan@alumni.edu', role: 'admin', accountStatus: 'active' })}`;
     const res = await fetch(`http://127.0.0.1:${port}/announcements/1`, {
-      headers: { 'Accept': 'text/html' }
+      headers: { 'Accept': 'text/html', 'Cookie': adminCookie }
     });
     assert.strictEqual(res.status, 200);
     const body = await res.text();
@@ -657,8 +676,9 @@ test('GET /announcements/:id/edit renders HTML edit form pre-filled with data', 
   const { port } = server.address();
 
   try {
+    const adminCookie = `session=${User.createSessionToken({ id: 1, name: 'Admin', email: 'hakan@alumni.edu', role: 'admin', accountStatus: 'active' })}`;
     const res = await fetch(`http://127.0.0.1:${port}/announcements/1/edit`, {
-      headers: { 'Accept': 'text/html' }
+      headers: { 'Accept': 'text/html', 'Cookie': adminCookie }
     });
     assert.strictEqual(res.status, 200);
     const body = await res.text();
@@ -674,6 +694,7 @@ test('POST /announcements/:id/edit updates announcement and redirects to /announ
   const { port } = server.address();
 
   try {
+    const adminCookie = `session=${User.createSessionToken({ id: 1, name: 'Admin', email: 'hakan@alumni.edu', role: 'admin', accountStatus: 'active' })}`;
     const params = new URLSearchParams({
       title: 'Homecoming Updated Title',
       category: 'Event',
@@ -686,7 +707,8 @@ test('POST /announcements/:id/edit updates announcement and redirects to /announ
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
-        'Accept': 'text/html'
+        'Accept': 'text/html',
+        'Cookie': adminCookie
       },
       body: params.toString(),
       redirect: 'manual'
@@ -706,11 +728,14 @@ test('POST /announcements/:id/edit updates announcement and redirects to /announ
   }
 });
 
-test('POST /announcements/:id/delete deletes announcement and redirects to /announcements?deleted=1', async () => {
+test('POST /announcements/:id/delete blocks non-admin with 403 and allows admin to delete', async () => {
   const server = app.listen(0);
   const { port } = server.address();
 
   try {
+    const adminCookie = `session=${User.createSessionToken({ id: 1, name: 'Admin', email: 'hakan@alumni.edu', role: 'admin', accountStatus: 'active' })}`;
+    const memberCookie = `session=${User.createSessionToken({ id: 2, name: 'Alumni', email: 'ayse@alumni.edu', role: 'alumni', accountStatus: 'active' })}`;
+
     const createRes = await fetch(`http://127.0.0.1:${port}/api/announcements`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -718,9 +743,26 @@ test('POST /announcements/:id/delete deletes announcement and redirects to /anno
     });
     const { announcement } = await createRes.json();
 
+    // Non-admin cannot delete announcement -> 403
+    const forbiddenDeleteRes = await fetch(`http://127.0.0.1:${port}/announcements/${announcement.id}/delete`, {
+      method: 'POST',
+      headers: { 'Accept': 'text/html', 'Cookie': memberCookie },
+      redirect: 'manual'
+    });
+    assert.strictEqual(forbiddenDeleteRes.status, 403);
+
+    // Non-admin cannot delete job posting -> 403
+    const forbiddenJobDeleteRes = await fetch(`http://127.0.0.1:${port}/jobs/1/delete`, {
+      method: 'POST',
+      headers: { 'Accept': 'text/html', 'Cookie': memberCookie },
+      redirect: 'manual'
+    });
+    assert.strictEqual(forbiddenJobDeleteRes.status, 403);
+
+    // Admin can delete announcement
     const deleteRes = await fetch(`http://127.0.0.1:${port}/announcements/${announcement.id}/delete`, {
       method: 'POST',
-      headers: { 'Accept': 'text/html' },
+      headers: { 'Accept': 'text/html', 'Cookie': adminCookie },
       redirect: 'manual'
     });
 
@@ -769,7 +811,7 @@ test('GET /register and POST /register handle functional member registration wit
       redirect: 'manual'
     });
     assert.strictEqual(postHtmlRes.status, 302);
-    assert.ok(postHtmlRes.headers.get('location').includes('/users?success=1&registered=1'));
+    assert.ok(postHtmlRes.headers.get('location').includes('/login?registered=1'));
 
     // 3. POST /api/register with privileged role ('admin') returns 403 Forbidden (USR-R4)
     const forbiddenRes = await fetch(`http://127.0.0.1:${port}/api/register`, {
@@ -851,7 +893,7 @@ test('Authentication: Login and Logout workflows across Web views and REST API',
       redirect: 'manual'
     });
     assert.strictEqual(validLoginRes.status, 302);
-    assert.ok(validLoginRes.headers.get('location').includes('/users?login=1'));
+    assert.ok(validLoginRes.headers.get('location').includes('/profile?login=1'));
     const cookieHeader = validLoginRes.headers.get('set-cookie');
     assert.ok(cookieHeader && cookieHeader.includes('session='));
     assert.ok(cookieHeader.includes('HttpOnly'));

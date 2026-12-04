@@ -457,6 +457,24 @@ The platform integrates **Cloudinary** as a second external outbound service usi
 
 ---
 
+### Additional Free Outbound Services (`services/` & `routes/apiServices.js`)
+
+Building on the same **Service + Provider Adapter** architecture (zero additional npm dependencies, powered by Node.js native `fetch` and automatic `Mock*Provider` isolation during `npm test`), the platform integrates **6 additional free outbound services** (8 outbound services total alongside Mailtrap and Cloudinary):
+
+| Service Module | Provider / API | API Key Required? | Portal Integration & API Endpoints |
+| :--- | :--- | :--- | :--- |
+| **`services/jobFeed/`** | **Remotive** + **Arbeitnow** fallback | No (Public JSON API) | Live external job board section on `/jobs` (`GET /api/services/jobs/external`) and one-click Admin sync into PostgreSQL (`POST /admin/jobs/sync`, `POST /api/admin/jobs/sync`). |
+| **`services/qrcode/`** | **QuickChart QR API** | No (Public QR URL) | Generates scannable member QR URLs (`QuickChartQrProvider`). |
+| **`services/geo/`** | **OpenStreetMap Nominatim** | No (Open API + `User-Agent`) | Live location geocoding and OpenStreetMap link preview on `/jobs/:id` (`GET /api/services/geo?q=...`). |
+| **`services/currency/`** | **Frankfurter ECB API** | No (Open ECB API) | Real-time `USD`, `EUR`, `TRY`, `GBP` salary conversion widget on `/jobs/:id` (`GET /api/services/currency?amount=...&from=...&to=...`). |
+| **`services/calendar/`** | **Google Calendar + RFC 5545 `.ics`** | No (Open Standards) | "Google Takvim'e Ekle" and ".ics Takvim İndir" buttons on `/announcements/:id` and `/jobs/:id` (`GET /api/services/calendar/ics?...`). |
+| **`services/security/`** | **Cloudflare Turnstile** | Free Site & Secret Keys | Bot protection widget and server-side `siteverify` validation across `/login`, `/register`, `/forgot-password`, and `/jobs/:id` quick apply (`POST /api/services/security/verify`). |
+
+- **Unified Health & Provider Endpoint:** `GET /api/services/status` reports the active provider for all 8 outbound services (`mail`, `storage`, `jobFeed`, `qrcode`, `geo`, `currency`, `calendar`, `security`).
+- **Automated Tests:** [`test/outbound.services.test.js`](./test/outbound.services.test.js) covers all provider adapters, caching/fallback behavior, `/api/services/*` endpoints, `POST /api/admin/jobs/sync`, and `GET /profile/card`.
+
+---
+
 ## 🔐 Authentication, Authorization & Security Architecture
 
 The Istanbul University Alumni Tracking System implements a hardened, production-grade authentication and authorization subsystem operating seamlessly across both Server-Side Rendered (SSR) HTML views and stateless RESTful JSON APIs.
@@ -509,8 +527,13 @@ The system enforces 6 canonical actor personas with strictly segregated domain c
 | **`admin`** | Sistem Yöneticisi (Admin) | Platform ve sistem süper kullanıcıları | **Mezun Rehberi ve Mezun CRUD İşlemleri Yetkisi (`/users`, `/users/:id`, `/users/:id/edit`, `/users/:id/delete`)**, Merkezi Yönetim Konsolu (`/admin`), rol atama, hesap askıya alma/arşivleme, doğrudan alan manipülasyonu. |
 
 > [!IMPORTANT]
-> **Kritik Güvenlik Koruması (Admin-Only Mezun Yönetimi):**
-> Mezun veri tabanının gizliliğini korumak amacıyla mezun listeleme (`GET /users`), detay görüntüleme (`GET /users/:id`), yeni kayıt ekleme (`POST /users`), düzenleme (`GET/POST /users/:id/edit`) ve silme (`POST/DELETE /users/:id/delete`) işlemleri **yalnızca Sistem Yöneticisi (`requireRole('admin')`)** erişimine bağlanmıştır. Giriş yapmamış kullanıcılar otomatik olarak `/login?returnUrl=...` adresine yönlendirilirken, yetkisiz roller resmi Türkçe `403 Yetkisiz Erişim` ekranı ile engellenir.
+> **Kritik Güvenlik Koruması (Strict RBAC & Güvenli Yönlendirme):**
+> - **Mezun Yönetimi (`/users`, `/users/:id`, `/users/:id/edit`, `/users/:id/delete`):** Yalnızca **Admin** (`requireRole('admin')`).
+> - **Duyuru Yönetimi (`/announcements` POST / edit / delete):** Yalnızca **Admin** (`requireRole('admin')`).
+> - **İş İlanı Yönetimi:** Düzenleme ve silme (`edit` / `delete`) yalnızca **Admin** (`requireRole('admin')`); yeni ilan oluşturma ve aday listeleme yalnızca **Admin & İşveren** (`requireRole('admin', 'employer')`).
+> - **Başvuru Yönetimi:** Başvuru durumu güncelleme yalnızca **Admin & İşveren**; başvuru silme yalnızca **Admin**.
+> - **Güvenli Giriş / Kayıt Yönlendirmesi:** Yeni kayıt sonrası `/login?registered=1`, giriş sonrası tüm roller için `/profile?login=1` sayfasına yönlendirme yapılır (admin olmayan kullanıcılar girişte asla 403 ekranına düşmez; yetkisiz butonlar arayüzde gizlenir).
+> - **Canlı Geliştirme (Docker Live Reload):** [`docker-compose.yml`](./docker-compose.yml) yerel proje klasörünü konteynere bind-mount ederek (`volumes: - .:/app`) `node --watch index.js` ile çalıştırır; kod değişiklikleri `docker compose up --build` gerekmeden tarayıcı yenilemesinde anında yansır.
 
 ### 5. Authentication & Authorization Middleware Suite ([`middleware/auth.js`](./middleware/auth.js))
 - **`authMiddleware`:** Global request hydrator mounted after body parsers in `index.js`. Inspects cookies and Bearer headers, verifies HMAC signatures, and populates `req.user`, `res.locals.currentUser`, and `res.locals.isAuthenticated`.
@@ -1027,7 +1050,8 @@ alumni/
 │   ├── 001_create_tables.sql        # Creates users, announcements, indexes, triggers
 │   ├── 002_seed_data.sql            # Seeds initial users and announcements
 │   ├── 003_create_job_postings_table.sql # Creates job_postings, foreign keys, triggers
-│   └── 004_create_applications_table.sql # Creates applications action table & composite indexes
+│   ├── 004_create_applications_table.sql # Creates applications action table & composite indexes
+│   └── 005_add_avatar_url_to_users.sql   # Adds persistent Cloudinary avatar_url column to users
 ├── models/                          # Model Layer (Domain logic, pg.Pool & in-memory stores)
 │   ├── Announcement.js              # AnnouncementModel singleton (PostgreSQL & fallback)
 │   ├── Application.js               # ApplicationModel singleton (PostgreSQL & fallback)
@@ -1052,6 +1076,7 @@ alumni/
 │   ├── apiApplicationRoutes.js       # ApiApplication alias route module
 │   ├── apiJobPosting.js             # Job REST routes (Direct /api/jobs & Nested /api/users/:id/jobs)
 │   ├── apiJobPostingRoutes.js       # ApiJobPosting alias route module
+│   ├── apiServices.js               # Outbound Free Services REST API (/api/services/*)
 │   ├── apiUser.js                   # Users REST routes (/apiuser, /api/users)
 │   ├── apiUserRoutes.js             # ApiUser alias route module
 │   ├── application.js               # Applications Web routes (/applications)
@@ -1064,8 +1089,12 @@ alumni/
 ├── scripts/                         # Automation & database operational scripts
 │   ├── migrate.js                   # SQL migration runner (npm run migrate)
 │   └── seed.js                      # Database seeder using factories (npm run seed)
-├── services/                        # Service & Outbound Services Layer (Mailtrap + Cloudinary)
-│   ├── index.js                     # Central services barrel export (mailService, storageService)
+├── services/                        # Service & Outbound Services Layer (8 Outbound Services)
+│   ├── index.js                     # Central services barrel export
+│   ├── calendar/                    # Google Calendar link & RFC 5545 .ics export service
+│   ├── currency/                    # Frankfurter ECB live currency converter service
+│   ├── geo/                         # OpenStreetMap Nominatim geocoding service
+│   ├── jobFeed/                     # Live external job feed (Remotive + Arbeitnow fallback)
 │   ├── mail/                        # Outbound Mailing Service (Mailtrap Email API)
 │   │   ├── MailService.js           # Transactional & security email orchestrator (welcome, reset, alerts)
 │   │   ├── index.js                 # Mail module barrel export
@@ -1074,6 +1103,8 @@ alumni/
 │   │       ├── MailtrapProvider.js  # Official Mailtrap Sandbox & Live Sending REST API adapter
 │   │       ├── MockMailProvider.js  # Zero-network in-memory mock provider for tests
 │   │       └── index.js             # createMailProvider() factory
+│   ├── qrcode/                      # QuickChart Digital Alumni QR URL service
+│   ├── security/                    # Cloudflare Turnstile bot protection verification service
 │   └── storage/                     # Outbound Media & File Storage Service (Cloudinary REST API)
 │       ├── StorageService.js        # Cloud upload/delete orchestrator (avatars, CVs/resumes)
 │       ├── index.js                 # Storage module barrel export
@@ -1082,7 +1113,7 @@ alumni/
 │           ├── CloudinaryProvider.js  # Official Cloudinary SHA-1 signed upload/destroy adapter (image & raw PDF)
 │           ├── MockStorageProvider.js # Zero-network in-memory mock storage provider for tests
 │           └── index.js               # createStorageProvider() factory
-├── test/                            # Automated test suite (node:test — 193 tests)
+├── test/                            # Automated test suite (node:test — 208 tests)
 │   ├── announcement.controller.test.js
 │   ├── announcement.model.test.js
 │   ├── announcement.routes.test.js
@@ -1099,6 +1130,7 @@ alumni/
 │   ├── mail.service.test.js
 │   ├── nav.test.js
 │   ├── notFoundGuardian.middleware.test.js
+│   ├── outbound.services.test.js
 │   ├── routes.test.js
 │   ├── serverErrorGuardian.middleware.test.js
 │   ├── storage.service.test.js
@@ -1118,6 +1150,7 @@ alumni/
 │   ├── announcements.html           # Announcements management dashboard template
 │   ├── applicationDetail.html       # Candidate application review template
 │   ├── applications.html            # Job applications dashboard template
+│   ├── digitalCard.html             # Live-synced Digital Alumni ID Card (/profile/card)
 │   ├── forgotPassword.html          # Password reset request screen (/forgot-password)
 │   ├── jobDetail.html               # Job opportunity detail & application form template
 │   ├── jobEdit.html                 # Job opportunity edit form template

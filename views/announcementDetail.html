@@ -77,11 +77,10 @@
             <div style="padding: 24px; background: var(--surface-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); font-size: 1rem; color: var(--text-regular); line-height: 1.75; white-space: pre-wrap; margin-bottom: 28px;">{{CONTENT}}</div>
 
             <div style="display: flex; gap: 12px; align-items: center; padding-top: 20px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap;">
-              <a href="/announcements/{{ID}}/edit" class="btn btn-primary">Edit Announcement</a>
-              <form action="/announcements/{{ID}}/delete" method="POST" style="margin: 0;" onsubmit="return confirm('Duyuruyu silmek istediğinizden emin misiniz?');">
-                <button type="submit" class="btn btn-danger">Delete Announcement / Duyuruyu Sil</button>
-              </form>
-              <a href="/announcements" class="btn btn-secondary">← Back to Announcements</a>
+              <a href="{{GOOGLE_CALENDAR_URL}}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Google Takvim'e Ekle</a>
+              <a href="{{ICS_DOWNLOAD_URL}}" class="btn btn-outline">.ics Takvim İndir</a>
+              {{ADMIN_ACTIONS}}
+              <a href="/announcements" class="btn btn-secondary">← Duyurulara Dön</a>
             </div>
           </article>
 

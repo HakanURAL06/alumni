@@ -6,6 +6,7 @@ const AdminView = require('../views/AdminView');
 const { sendServerError } = require('../middleware');
 const { mailService } = require('../services/mail');
 const { storageService } = require('../services/storage');
+const { jobFeedService } = require('../services/jobFeed');
 
 function wantsHtml(req) {
   return Boolean(
@@ -67,6 +68,8 @@ class AdminController {
         const fileUrl = req.query.fileUrl || '';
         const provider = req.query.storageProvider || 'cloudinary';
         message = `Dosya [${provider}] üzerine başarıyla yüklendi! URL: ${fileUrl}`;
+      } else if (req.query?.jobsSynced) {
+        message = `Harici API (${req.query.feedProvider || 'remotive'}) üzerinden ${req.query.syncedCount || 0} güncel iş ilanı başarıyla sisteme aktarıldı!`;
       } else if (req.query?.error) {
         message = req.query.error;
         alertType = 'danger';
@@ -499,6 +502,66 @@ class AdminController {
     } catch (error) {
       return sendServerError(req, res, error, {
         operation: 'Admin storage test upload',
+        backHref: '/admin',
+        backLabel: '← Back to Admin Panel'
+      });
+    }
+  }
+
+  /**
+   * SYNC EXTERNAL JOBS: POST /admin/jobs/sync or POST /api/admin/jobs/sync
+   * Fetches live external job postings from Remotive/Arbeitnow via JobFeedService
+   * and imports them into the local JobPosting model.
+   */
+  static async syncExternalJobs(req, res) {
+    try {
+      const search = String(req.body?.search || '').trim();
+      const limit = Math.min(Math.max(Number(req.body?.limit) || 3, 1), 10);
+      const feedResult = await jobFeedService.getLiveJobs({ search, limit, bypassCache: true });
+
+      if (!feedResult.success || !Array.isArray(feedResult.jobs) || feedResult.jobs.length === 0) {
+        const errMsg = feedResult.error || 'Harici iş ilanı kaynağından kayıt alınamadı.';
+        if (wantsHtml(req)) {
+          return res.redirect(`/admin?error=${encodeURIComponent(errMsg)}`);
+        }
+        return res.status(502).json({ error: errMsg });
+      }
+
+      const imported = [];
+      const posterId = req.user?.id || req.user?.userId || 1;
+      for (const extJob of feedResult.jobs) {
+        const created = await JobPosting.create({
+          title: extJob.title,
+          company: extJob.company,
+          location: extJob.location,
+          jobType: ['Full-time', 'Part-time', 'Remote', 'Internship', 'Contract'].includes(extJob.jobType)
+            ? extJob.jobType
+            : 'Remote',
+          description: `${extJob.description || extJob.title}\n\nKaynak Bağlantısı: ${extJob.url}`,
+          requirements: `Harici İlan Kaynağı: ${extJob.source} | Başvuru URL: ${extJob.url}`,
+          salary: extJob.salary || 'Competitive',
+          contactEmail: 'kariyer@istanbul.edu.tr',
+          postedBy: posterId,
+          status: 'Active'
+        });
+        imported.push(created);
+      }
+
+      if (wantsHtml(req)) {
+        return res.redirect(
+          `/admin?jobsSynced=1&syncedCount=${imported.length}&feedProvider=${encodeURIComponent(feedResult.provider)}`
+        );
+      }
+
+      return res.status(201).json({
+        message: 'External jobs synchronized successfully',
+        provider: feedResult.provider,
+        count: imported.length,
+        jobs: imported
+      });
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Admin external jobs sync',
         backHref: '/admin',
         backLabel: '← Back to Admin Panel'
       });

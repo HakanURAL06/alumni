@@ -100,11 +100,16 @@
   padding: 0;
 }
 
+html {
+  font-size: 17px;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background-color: var(--surface-canvas);
   color: var(--text-regular);
-  line-height: 1.55;
+  font-size: 1rem;
+  line-height: 1.6;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -731,38 +736,42 @@ ul.nav-links li {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 9px 18px;
-  font-size: 0.88rem;
-  font-weight: 600;
+  padding: 11px 22px;
+  font-size: 0.95rem;
+  font-weight: 700;
   border-radius: var(--radius-sm);
   text-decoration: none;
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   cursor: pointer;
   transition: all 0.15s ease;
+  letter-spacing: 0.01em;
 }
 
 .btn-primary {
-  background: var(--iu-primary);
-  color: #FFFFFF;
-  box-shadow: 0 1px 3px rgba(29, 140, 248, 0.25);
+  background: #0B74E5;
+  color: #FFFFFF !important;
+  border-color: #0963C5;
+  box-shadow: 0 2px 6px rgba(11, 116, 229, 0.32);
 }
 
 .btn-primary:hover {
-  background: var(--iu-primary-hover);
-  box-shadow: 0 2px 6px rgba(29, 140, 248, 0.35);
+  background: #085EC0;
+  border-color: #074FA3;
+  box-shadow: 0 4px 10px rgba(11, 116, 229, 0.42);
+  transform: translateY(-1px);
 }
 
 .btn-gold {
   background: var(--iu-gold);
-  color: #1E293B !important;
-  border-color: var(--iu-gold-hover);
-  font-weight: 700;
-  box-shadow: 0 1px 3px rgba(245, 184, 0, 0.3);
+  color: #0F172A !important;
+  border-color: #D99B00;
+  font-weight: 750;
+  box-shadow: 0 2px 6px rgba(245, 184, 0, 0.38);
 }
 
 .btn-gold:hover {
   background: var(--iu-gold-hover);
-  box-shadow: 0 2px 6px rgba(245, 184, 0, 0.45);
+  box-shadow: 0 4px 10px rgba(245, 184, 0, 0.5);
   color: #0F172A !important;
   transform: translateY(-1px);
 }
@@ -774,7 +783,7 @@ ul.nav-links li {
   font-weight: 700;
   padding: 3px 8px;
   border-radius: var(--radius-full);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .card-accent-gold {
@@ -783,33 +792,99 @@ ul.nav-links li {
 
 .btn-secondary,
 .btn-outline {
-  background: var(--surface-card);
-  border-color: var(--border-strong);
-  color: var(--text-regular);
+  background: #F8FAFC;
+  border-color: #94A3B8;
+  color: #1E293B;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-secondary:hover,
 .btn-outline:hover {
-  background: var(--surface-input);
-  color: var(--text-primary);
-  border-color: #94A3B8;
+  background: #E2E8F0;
+  color: #0F172A;
+  border-color: #64748B;
+  transform: translateY(-1px);
 }
 
 .btn-danger {
-  background: var(--iu-red-subtle);
-  color: var(--iu-red);
-  border-color: var(--iu-red-border);
+  background: #FEE2E2;
+  color: #B91C1C;
+  border-color: #F87171;
+  box-shadow: 0 1px 2px rgba(220, 38, 38, 0.12);
 }
 
 .btn-danger:hover {
-  background: var(--iu-red);
+  background: #DC2626;
+  border-color: #B91C1C;
   color: #FFFFFF;
 }
 
 .btn-sm {
-  padding: 5px 11px;
-  font-size: 0.8rem;
+  padding: 7px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+}
+
+/* Discreet Developer / Educational Tools Dropdown (Tucked in Footer) */
+.dev-tools-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dev-tools-dropdown summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.76rem;
+  color: #94A3B8;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.dev-tools-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.dev-tools-dropdown summary:hover,
+.dev-tools-dropdown[open] summary {
+  color: var(--text-regular);
+  background: var(--surface-input);
+  border-color: var(--border-subtle);
+}
+
+.dev-tools-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  min-width: 230px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 1200;
+}
+
+.dev-tools-menu a {
+  display: block;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-regular);
+  text-decoration: none;
   border-radius: var(--radius-xs);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.dev-tools-menu a:hover {
+  background: var(--surface-input);
+  color: var(--iu-primary);
 }
 
 .btn-actions-group {
@@ -995,4 +1070,42 @@ table.data-table tr:hover td {
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* Sidebar Dropdown (Profilim -> Profil / Dijital Kart) */
+.nav-dropdown {
+  width: 100%;
+}
+.nav-dropdown summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.nav-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+.nav-dropdown-caret {
+  font-size: 0.8rem;
+  transition: transform 0.2s ease;
+  opacity: 0.75;
+}
+.nav-dropdown[open] .nav-dropdown-caret {
+  transform: rotate(180deg);
+}
+.nav-sublist {
+  list-style: none;
+  margin: 4px 0 4px 12px;
+  padding: 0 0 0 10px;
+  border-left: 2px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-sublink {
+  font-size: 0.88rem !important;
+  padding: 7px 12px !important;
 }

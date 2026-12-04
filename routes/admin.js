@@ -34,4 +34,7 @@ router.post('/mail/test', AdminController.sendTestMail);
 // 7. Outbound Storage Service Test Upload (Cloudinary)
 router.post('/storage/test', AdminController.testStorageUpload);
 
+// 8. Live External Job Feed Sync (Remotive / Arbeitnow -> JobPosting DB)
+router.post('/jobs/sync', AdminController.syncExternalJobs);
+
 module.exports = router;

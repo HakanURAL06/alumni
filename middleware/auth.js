@@ -144,27 +144,45 @@ function requireRole(...roles) {
     }
 
     if (wantsHtml(req)) {
+      const roleLabels = {
+        admin: 'Admin',
+        moderator: 'Moderatör',
+        employer: 'İşveren',
+        student: 'Öğrenci',
+        alumni: 'Mezun'
+      };
+      const currentRoleLabel = roleLabels[userRole] || 'Üye';
+      const requiredLabel = allowedRoles.map(r => roleLabels[r] || r).join(' veya ');
       return res.status(403).send(`
         <!DOCTYPE html>
         <html lang="tr">
         <head>
           <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>403 Yetkisiz Erişim — İstanbul Üniversitesi Mezun Takip Sistemi</title>
           <link rel="stylesheet" href="/css/portal.css">
           <style>
             body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #F4F6F9; color: #1E293B; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; }
             .access-denied-card { background: #FFFFFF; border: 1px solid #E5E7EB; border-top: 4px solid #F5B800; border-radius: 12px; padding: 36px 40px; max-width: 540px; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.06); text-align: center; }
             h1 { font-size: 1.6rem; margin: 0 0 12px; color: #DC2626; font-weight: 800; }
-            p { color: #334155; font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px; }
-            .btn-home { display: inline-flex; align-items: center; justify-content: center; background: #1D8CF8; color: #FFFFFF; padding: 10px 22px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 0.9rem; }
-            .btn-home:hover { background: #0F7AE5; }
+            p { color: #334155; font-size: 0.95rem; line-height: 1.6; margin-bottom: 16px; }
+            .role-meta { display: inline-block; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 6px 14px; font-size: 0.84rem; color: #475569; margin-bottom: 24px; }
+            .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+            .btn-home { display: inline-flex; align-items: center; justify-content: center; background: #0B74E5; color: #FFFFFF; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+            .btn-home:hover { background: #085EC0; }
+            .btn-profile { display: inline-flex; align-items: center; justify-content: center; background: #0E6B42; color: #FFFFFF; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+            .btn-profile:hover { background: #094A2E; }
           </style>
         </head>
         <body>
           <div class="access-denied-card">
             <h1>403 Yetkisiz Erişim</h1>
-            <p>Bu alana erişim yetkiniz bulunmamaktadır. Mezunları listeleme, ekleme, düzenleme ve silme işlemleri yalnızca <strong>Sistem Yöneticisi (Admin)</strong> yetkisine sahip kullanıcılar tarafından gerçekleştirilebilir.</p>
-            <a href="/" class="btn-home">Ana Sayfaya Dön</a>
+            <p>Bu sayfa veya işlem için yetkiniz bulunmamaktadır. Bu işlem yalnızca <strong>${requiredLabel}</strong> yetkisine sahip kullanıcılar tarafından gerçekleştirilebilir.</p>
+            <div class="role-meta">Mevcut rolünüz: <strong>${currentRoleLabel}</strong></div>
+            <div class="btn-row">
+              <a href="/profile" class="btn-profile">Profilime Git</a>
+              <a href="/" class="btn-home">Ana Sayfaya Dön</a>
+            </div>
           </div>
         </body>
         </html>
