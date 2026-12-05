@@ -109,9 +109,32 @@
                     <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" placeholder="••••••••" required minlength="8">
                   </div>
 
-                  <div class="form-group">
-                    <label for="department" class="form-label required">Fakülte / Bölüm *</label>
-                    <input type="text" id="department" name="department" class="form-input" value="{{FORM_DEPARTMENT}}" placeholder="Örn: Hukuk Fakültesi" required>
+                  <div class="form-group full-width" style="background: var(--surface-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;">
+                      <div>
+                        <label for="faculty" class="form-label required">Fakülte *</label>
+                        <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                          <input type="text" id="faculty-search" class="form-input" placeholder="Fakülte ara..." autocomplete="off" style="flex: 1;">
+                          <button type="button" id="faculty-search-btn" class="btn btn-outline btn-sm" style="white-space: nowrap;">Ara</button>
+                        </div>
+                        <select id="faculty" name="faculty" size="5" class="form-select" required style="height: auto; min-height: 148px; padding: 6px;">
+                          {{FACULTY_OPTIONS}}
+                        </select>
+                        <span class="form-hint">Listeden resmi İstanbul Üniversitesi fakültenizi seçiniz.</span>
+                      </div>
+
+                      <div>
+                        <label for="department" class="form-label required">Bölüm *</label>
+                        <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                          <input type="text" id="department-search" class="form-input" placeholder="Bölüm ara..." autocomplete="off" style="flex: 1;">
+                          <button type="button" id="department-search-btn" class="btn btn-outline btn-sm" style="white-space: nowrap;">Ara</button>
+                        </div>
+                        <select id="department" name="department" size="5" class="form-select" required style="height: auto; min-height: 148px; padding: 6px;">
+                          {{DEPARTMENT_OPTIONS}}
+                        </select>
+                        <span class="form-hint" id="department-selection-hint">Önce fakülte seçin, ardından listeden bölümünüzü seçin.</span>
+                      </div>
+                    </div>
                   </div>
 
                   <div class="form-group">
@@ -211,6 +234,117 @@
         toggleBtn.addEventListener('click', function() {
           sidebar.classList.toggle('sidebar-collapsed');
         });
+      }
+
+      // Resmi İstanbul Üniversitesi Fakülte ve Bölüm Seçici + Arama
+      const catalog = {{FACULTIES_JSON}};
+      const initialFaculty = {{FORM_FACULTY_JSON}};
+      const initialDepartment = {{FORM_DEPARTMENT_JSON}};
+      const facultySelect = document.getElementById('faculty');
+      const deptSelect = document.getElementById('department');
+      const facultySearch = document.getElementById('faculty-search');
+      const facultySearchBtn = document.getElementById('faculty-search-btn');
+      const deptSearch = document.getElementById('department-search');
+      const deptSearchBtn = document.getElementById('department-search-btn');
+      const deptHint = document.getElementById('department-selection-hint');
+
+      function normTr(str) {
+        return String(str || '').toLocaleLowerCase('tr').trim();
+      }
+
+      function renderFaculties(filterText, keepSelection) {
+        if (!facultySelect) return;
+        const q = normTr(filterText);
+        const current = keepSelection !== undefined ? keepSelection : facultySelect.value;
+        facultySelect.innerHTML = '';
+        const matches = catalog.filter(function(item) {
+          return !q || normTr(item.faculty).includes(q);
+        });
+        if (matches.length === 0) {
+          const opt = document.createElement('option');
+          opt.disabled = true;
+          opt.textContent = 'Eşleşen fakülte bulunamadı';
+          facultySelect.appendChild(opt);
+          return;
+        }
+        matches.forEach(function(item) {
+          const opt = document.createElement('option');
+          opt.value = item.faculty;
+          opt.textContent = item.faculty;
+          if (item.faculty === current) opt.selected = true;
+          facultySelect.appendChild(opt);
+        });
+      }
+
+      function renderDepartments(facultyName, filterText, keepSelection) {
+        if (!deptSelect) return;
+        const entry = catalog.find(function(item) { return item.faculty === facultyName; });
+        const q = normTr(filterText);
+        const current = keepSelection !== undefined ? keepSelection : deptSelect.value;
+        deptSelect.innerHTML = '';
+        if (!entry) {
+          const opt = document.createElement('option');
+          opt.disabled = true;
+          opt.textContent = 'Önce soldan bir fakülte seçiniz';
+          deptSelect.appendChild(opt);
+          if (deptHint) deptHint.textContent = 'Önce fakülte seçin, ardından listeden bölümünüzü seçin.';
+          return;
+        }
+        const matches = entry.departments.filter(function(d) {
+          return !q || normTr(d).includes(q);
+        });
+        if (matches.length === 0) {
+          const opt = document.createElement('option');
+          opt.disabled = true;
+          opt.textContent = 'Bu fakültede eşleşen bölüm bulunamadı';
+          deptSelect.appendChild(opt);
+          return;
+        }
+        matches.forEach(function(d) {
+          const opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = d;
+          if (d === current) opt.selected = true;
+          deptSelect.appendChild(opt);
+        });
+        if (deptHint) deptHint.textContent = entry.faculty + ' — ' + matches.length + ' bölüm listeleniyor.';
+      }
+
+      if (facultySelect && deptSelect) {
+        renderFaculties('', initialFaculty);
+        renderDepartments(facultySelect.value || initialFaculty, '', initialDepartment);
+
+        facultySelect.addEventListener('change', function() {
+          if (deptSearch) deptSearch.value = '';
+          renderDepartments(facultySelect.value, '', '');
+        });
+
+        if (facultySearch) {
+          facultySearch.addEventListener('input', function() {
+            renderFaculties(facultySearch.value);
+          });
+          facultySearch.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); renderFaculties(facultySearch.value); }
+          });
+        }
+        if (facultySearchBtn) {
+          facultySearchBtn.addEventListener('click', function() {
+            renderFaculties(facultySearch ? facultySearch.value : '');
+          });
+        }
+        if (deptSearch) {
+          deptSearch.addEventListener('input', function() {
+            renderDepartments(facultySelect.value, deptSearch.value);
+          });
+          deptSearch.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); renderDepartments(facultySelect.value, deptSearch.value); }
+          });
+        }
+        if (deptSearchBtn) {
+          deptSearchBtn.addEventListener('click', function() {
+            renderDepartments(facultySelect.value, deptSearch ? deptSearch.value : '');
+          });
+        }
       }
     })();
   </script>

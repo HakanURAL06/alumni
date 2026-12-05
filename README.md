@@ -532,7 +532,8 @@ The system enforces 6 canonical actor personas with strictly segregated domain c
 > - **Duyuru Yönetimi (`/announcements` POST / edit / delete):** Yalnızca **Admin** (`requireRole('admin')`).
 > - **İş İlanı Yönetimi:** Düzenleme ve silme (`edit` / `delete`) yalnızca **Admin** (`requireRole('admin')`); yeni ilan oluşturma ve aday listeleme yalnızca **Admin & İşveren** (`requireRole('admin', 'employer')`).
 > - **Başvuru Yönetimi:** Başvuru durumu güncelleme yalnızca **Admin & İşveren**; başvuru silme yalnızca **Admin**.
-> - **Güvenli Giriş / Kayıt Yönlendirmesi:** Yeni kayıt sonrası `/login?registered=1`, giriş sonrası tüm roller için `/profile?login=1` sayfasına yönlendirme yapılır (admin olmayan kullanıcılar girişte asla 403 ekranına düşmez; yetkisiz butonlar arayüzde gizlenir).
+> - **Yeni Üyelik Admin Onay Süreci:** Kendi kendine kayıt olan (`POST /register`) her yeni kullanıcı `accountStatus: 'pending_verification'` olarak kaydedilir ve **Admin Panelindeki (`/admin`) Onay Bekleyen Kullanıcı Kayıtları** bölümünden `Onayla` (`POST /admin/users/:id/approve`) yapılana kadar giriş yapamaz. Kayıt formunda resmi İstanbul Üniversitesi fakülte ve bölüm kataloğu ([`data/iuFaculties.js`](./data/iuFaculties.js)) arama destekli ayrı listeler halinde sunulur.
+> - **Güvenli Giriş / Kayıt Yönlendirmesi:** Yeni kayıt sonrası `/login?registered=1`, giriş sonrası tüm roller için `/profile?login=1` ve halihazırda giriş yapmış kullanıcıların e-posta linkiyle `/login` açması halinde `/profile` sayfasına yönlendirme yapılır (admin olmayan kullanıcılar asla yanlışlıkla 403 ekranına düşmez; yetkisiz butonlar arayüzde gizlenir).
 > - **Canlı Geliştirme (Docker Live Reload):** [`docker-compose.yml`](./docker-compose.yml) yerel proje klasörünü konteynere bind-mount ederek (`volumes: - .:/app`) `node --watch index.js` ile çalıştırır; kod değişiklikleri `docker compose up --build` gerekmeden tarayıcı yenilemesinde anında yansır.
 
 ### 5. Authentication & Authorization Middleware Suite ([`middleware/auth.js`](./middleware/auth.js))
@@ -1051,7 +1052,8 @@ alumni/
 │   ├── 002_seed_data.sql            # Seeds initial users and announcements
 │   ├── 003_create_job_postings_table.sql # Creates job_postings, foreign keys, triggers
 │   ├── 004_create_applications_table.sql # Creates applications action table & composite indexes
-│   └── 005_add_avatar_url_to_users.sql   # Adds persistent Cloudinary avatar_url column to users
+│   ├── 005_add_avatar_url_to_users.sql   # Adds persistent Cloudinary avatar_url column to users
+│   └── 006_add_user_approval_and_faculty.sql # Persists role, account_status, faculty & credentials in PostgreSQL
 ├── models/                          # Model Layer (Domain logic, pg.Pool & in-memory stores)
 │   ├── Announcement.js              # AnnouncementModel singleton (PostgreSQL & fallback)
 │   ├── Application.js               # ApplicationModel singleton (PostgreSQL & fallback)
@@ -1113,7 +1115,7 @@ alumni/
 │           ├── CloudinaryProvider.js  # Official Cloudinary SHA-1 signed upload/destroy adapter (image & raw PDF)
 │           ├── MockStorageProvider.js # Zero-network in-memory mock storage provider for tests
 │           └── index.js               # createStorageProvider() factory
-├── test/                            # Automated test suite (node:test — 208 tests)
+├── test/                            # Automated test suite (node:test — 209 tests)
 │   ├── announcement.controller.test.js
 │   ├── announcement.model.test.js
 │   ├── announcement.routes.test.js

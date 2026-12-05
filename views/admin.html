@@ -168,6 +168,36 @@
             </div>
           </div>
 
+          <!-- Onay Bekleyen Kullanıcı Kayıtları Kartı -->
+          <div class="card" id="pending-approvals-card" style="margin-bottom: 24px; border-top: 4px solid #0E6B42;">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <h2 class="card-title" style="font-size: 1.18rem; color: #094A2E;">Onay Bekleyen Kullanıcı Kayıtları</h2>
+                <p class="card-subtitle">Yeni kayıt olan üyeler yalnızca buradan <strong>Onayla</strong> butonuna basıldıktan sonra sisteme giriş yapabilir.</p>
+              </div>
+              <span class="badge-pill status-pending_verification" style="font-size: 0.82rem; padding: 6px 14px; text-transform: none;">
+                Bekleyen Başvuru: <strong>{{PENDING_USERS_COUNT}}</strong>
+              </span>
+            </div>
+            <div class="table-container">
+              <table class="portal-table">
+                <thead>
+                  <tr>
+                    <th style="width: 65px;">ID</th>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Fakülte &amp; Bölüm</th>
+                    <th>Rol</th>
+                    <th style="text-align: right; width: 200px;">Onay İşlemi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {{PENDING_USER_ROWS}}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <!-- Fast Direct Data Manipulation Form Card -->
           <div class="manipulate-card">
             <div style="margin-bottom: 14px;">

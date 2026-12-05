@@ -114,8 +114,8 @@
       <div class="sidebar-nav-container">
         <ul class="nav-links" style="display:flex; flex-direction:column; gap:6px; list-style:none; margin:0; padding:0;">
           <li><a href="/" class="nav-link active">Ana Sayfa</a></li>
-          <li><a href="/login" class="nav-link" style="background:#0B74E5; color:#FFFFFF !important; font-weight:700; border-radius:8px;">Giriş Yap</a></li>
-          <li><a href="/register" class="nav-link" style="background:#FFFBEB; color:#92400E; border:1px solid #FDE68A; font-weight:700; border-radius:8px;">Kayıt Ol</a></li>
+          <li><a href="/login" class="nav-link nav-link-primary">Giriş Yap</a></li>
+          <li><a href="/register" class="nav-link nav-link-gold">Kayıt Ol</a></li>
         </ul>
       </div>
       <div class="sidebar-footer">
@@ -196,13 +196,15 @@
           </div>
 
           <!-- Arama ve Hızlı Filtre Barı -->
-          <div class="filter-bar-card">
-            <div style="flex: 1; min-width: 280px; position: relative;">
-              <input type="text" id="portal-live-search" class="form-input" style="padding-left: 40px;" placeholder="Portal modüllerinde ara: profil, iş ilanları, duyurular, başvurular..." autocomplete="off">
-              <svg style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <div class="filter-bar-card" style="flex-direction: column; align-items: stretch; padding: 22px 26px; gap: 16px;">
+            <div style="width: 100%; position: relative;">
+              <input type="text" id="portal-live-search" class="form-input" style="width: 100%; min-height: 52px; font-size: 1rem; padding: 13px 18px 13px 48px; border-width: 1.5px; border-radius: 10px;" placeholder="Portal modüllerinde ara: profil, dijital kart, iş ilanları, duyurular, başvurular..." autocomplete="off">
+              <svg style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 20px; height: 20px; pointer-events: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+              <span style="font-size: 0.84rem; font-weight: 700; color: var(--text-muted); margin-right: 4px;">Hızlı Geçiş:</span>
               <a href="/profile" class="btn btn-outline btn-sm">Profilim</a>
+              <a href="/profile/card" class="btn btn-outline btn-sm">Dijital Kart</a>
               <a href="/jobs" class="btn btn-outline btn-sm">İlanlar</a>
               <a href="/announcements" class="btn btn-outline btn-sm">Duyurular</a>
               <a href="/applications" class="btn btn-outline btn-sm">Başvurular</a>
@@ -390,7 +392,7 @@
           const profileDropdownHtml = '<li><details class="nav-dropdown"><summary class="nav-link nav-dropdown-toggle"><span>Profilim</span><span class="nav-dropdown-caret">&#9662;</span></summary><ul class="nav-sublist"><li><a href="/profile" class="nav-link nav-sublink">Profil</a></li><li><a href="/profile/card" class="nav-link nav-sublink">Dijital Kart</a></li></ul></details></li>';
           let lis = '';
           if (role === 'admin') {
-            lis += '<li><a href="/admin" class="nav-link" style="color:#D97706; font-weight:700; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:8px;">Admin Paneli</a></li>';
+            lis += '<li><a href="/admin" class="nav-link nav-link-admin">Admin Paneli</a></li>';
             lis += '<li><a href="/" class="nav-link active">Ana Sayfa</a></li>';
             lis += '<li><a href="/users" class="nav-link">Mezun Rehberi</a></li>';
             lis += profileDropdownHtml;
@@ -417,7 +419,7 @@
             lis += '<li><a href="/jobs" class="nav-link">Kariyer Olanakları</a></li>';
             lis += '<li><a href="/applications" class="nav-link">Başvuru Süreçleri</a></li>';
           }
-          lis += '<li><a href="/logout" class="nav-link" style="color:#DC2626; font-weight:700;">Çıkış Yap</a></li>';
+          lis += '<li style="margin-top:8px;"><a href="/logout" class="nav-link nav-link-logout btn-logout">Çıkış Yap</a></li>';
           navList.innerHTML = lis;
         }
       } catch (err) {

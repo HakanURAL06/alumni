@@ -163,7 +163,7 @@ All 19 views across `public/` and `views/` implement the official Turkish langua
 | **Member Login** (`/login`) | [`views/login.html`](./views/login.html) | Kurumsal üye giriş ekranı + **Cloudflare Turnstile** bot koruması + Şifremi Unuttum bağlantısı + Hızlı Demo test hesapları + `/profile?login=1` yönlendirmesi. |
 | **Forgot Password** (`/forgot-password`) | [`views/forgotPassword.html`](./views/forgotPassword.html) | Parola sıfırlama talep ekranı + **Cloudflare Turnstile** bot koruması + Mailtrap üzerinden 15 dakikalık HMAC imzalı sıfırlama bağlantısı. |
 | **Reset Password** (`/reset-password`) | [`views/resetPassword.html`](./views/resetPassword.html) | İmzalı sıfırlama anahtarı doğrulama ve yeni parola belirleme ekranı (PBKDF2 SHA-512 + güvenlik bildirim e-postası). |
-| **Member Register** (`/register`) | [`views/register.html`](./views/register.html) | Rol seçimi (Mezun, Öğrenci, İşveren) + 2 sütunlu form + **Cloudflare Turnstile** doğrulaması + otomatik Mailtrap Hoş Geldiniz e-postası + `/login?registered=1` yönlendirmesi. |
+| **Member Register** (`/register`) | [`views/register.html`](./views/register.html) | Rol seçimi (Mezun, Öğrenci, İşveren) + arama destekli ayrı **Fakülte** ve **Bölüm** resmi seçim listeleri (`data/iuFaculties.js`) + **Cloudflare Turnstile** doğrulaması + Admin onay kuyruğuna kayıt (`pending_verification`). |
 | **User Profile** (`/profile`, `/me`) | [`views/profile.html`](./views/profile.html) | Cloudinary profil fotoğrafı yükleme + zümrüt yeşili hero + 5 yatay sekme + sol menüde açılır **Profilim ▾** (`Profil` & `Dijital Kart`) menüsü. |
 | **Digital Card** (`/profile/card`, `/me/card`) | [`views/digitalCard.html`](./views/digitalCard.html) | Kişiye özel canlı **Dijital Mezun Kimlik Kartı** (profil güncellemeleri anında yansır, yazdırma / PDF kaydetme destekli). |
 | **Alumni Directory** (`/users`) | [`views/users.html`](./views/users.html) | **Yalnızca Admin (`requireRole('admin')`):** Arama çubuğu + veri tablosu + yeni mezun kayıt formu. |
@@ -177,7 +177,7 @@ All 19 views across `public/` and `views/` implement the official Turkish langua
 | **Announcement Edit** (`/announcements/:id/edit`) | [`views/announcementEdit.html`](./views/announcementEdit.html) | **Yalnızca Admin:** Duyuru düzenleme formu. |
 | **Applications ATS** (`/applications`) | [`views/applications.html`](./views/applications.html) | 4 SVG metrik kartı + değerlendirme durumu filtreleme + doğrudan başvuru formu. |
 | **Application Detail** (`/applications/:id`) | [`views/applicationDetail.html`](./views/applicationDetail.html) | Aday inceleme kartı + Admin/İşveren durum güncelleme + yalnızca Admin silme aksiyonu. |
-| **Admin Panel** (`/admin`) | [`views/admin.html`](./views/admin.html) | Merkezi yönetim konsolu + Veri Güncelleme + **Mailtrap Test** + **Cloudinary Test** + **Harici İş İlanı Senkronizasyonu (`POST /admin/jobs/sync`)** + aktif 8 dış servis durumu. |
+| **Admin Panel** (`/admin`) | [`views/admin.html`](./views/admin.html) | Merkezi yönetim konsolu + **Onay Bekleyen Kullanıcı Kayıtları (Onayla / Reddet)** + Veri Güncelleme + **Mailtrap Test** + **Cloudinary Test** + **Harici İş İlanı Senkronizasyonu** + aktif 8 dış servis durumu. |
 | **404 / 5xx / 403 Guardian** (`/404`) | [`views/404.html`](./views/404.html) | Tanı kartı, olay kimliği ve güvenli yönlendirme bağlantıları (`403 Yetkisiz Erişim` ekranı rol bilgisi + Profilime Git / Ana Sayfa butonlarıyla). |
 
 ---

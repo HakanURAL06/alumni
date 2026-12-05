@@ -45,7 +45,32 @@ class AdminView {
       messageHtml = `<div class="${alertClass}">${options.message}</div>`;
     }
 
-    // 2. User Rows
+    // 2. Pending Approval Rows
+    const pendingUsers = users.filter(u => String(u.accountStatus || 'active').toLowerCase() === 'pending_verification');
+    const pendingUserRows = pendingUsers.map(u => {
+      const currentRole = String(u.role || 'alumni').toLowerCase();
+      return `
+        <tr>
+          <td><strong>#${u.id}</strong></td>
+          <td><strong>${escapeAttr(u.name)}</strong></td>
+          <td><code>${escapeAttr(u.email)}</code></td>
+          <td>${escapeAttr(u.department || '—')} (${u.graduationYear || '—'})</td>
+          <td><span class="badge-pill badge-${currentRole}">${currentRole}</span></td>
+          <td style="text-align: right;">
+            <div style="display:inline-flex; gap:8px; align-items:center;">
+              <form action="/admin/users/${u.id}/approve" method="POST" class="action-form">
+                <button type="submit" class="btn-action-apply" style="background:#0E6B42; padding:6px 14px; font-size:0.8rem;">Onayla</button>
+              </form>
+              <form action="/admin/users/${u.id}/reject" method="POST" class="action-form" onsubmit="return confirm('Bu üyelik başvurusunu reddedip silmek istediğinizden emin misiniz?');">
+                <button type="submit" class="btn-action-delete" style="padding:6px 14px; font-size:0.8rem;">Reddet</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // 3. User Rows
     const userRows = users.map(u => {
       const currentRole = String(u.role || 'alumni').toLowerCase();
       const currentStatus = String(u.accountStatus || 'active').toLowerCase();
@@ -192,6 +217,8 @@ class AdminView {
       .replace('{{METRIC_APPS_BREAKDOWN}}', `${applications.filter(a => a.status === 'Accepted').length} accepted`)
       .replace('{{METRIC_ANNOUNCEMENTS_COUNT}}', String(announcements.length))
       .replace('{{METRIC_ANNOUNCEMENTS_BREAKDOWN}}', 'Active campus bulletins')
+      .replace('{{PENDING_USERS_COUNT}}', String(pendingUsers.length))
+      .replace('{{PENDING_USER_ROWS}}', pendingUserRows || '<tr><td colspan="6" style="text-align:center; color:#64748B; padding:18px;">Şu an onay bekleyen yeni üyelik başvurusu bulunmamaktadır.</td></tr>')
       .replace('{{USER_ROWS}}', userRows || '<tr><td colspan="9" style="text-align:center;">No users registered yet.</td></tr>')
       .replace('{{JOB_ROWS}}', jobRows || '<tr><td colspan="7" style="text-align:center;">No job postings available.</td></tr>')
       .replace('{{ANNOUNCEMENT_ROWS}}', announcementRows || '<tr><td colspan="6" style="text-align:center;">No announcements published.</td></tr>');

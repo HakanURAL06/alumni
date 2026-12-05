@@ -6,6 +6,7 @@
 
 const crypto = require('crypto');
 const db = require('./db');
+const { isValidFacultyDepartment } = require('../data/iuFaculties');
 
 const VALID_USER_ROLES = ['student', 'alumni', 'employer', 'moderator', 'admin'];
 const SELF_REGISTER_ROLES = ['student', 'alumni', 'employer'];
@@ -140,13 +141,14 @@ class UserModel {
       {};
     return {
       ...row,
+      faculty: row.faculty !== undefined ? row.faculty : (meta.faculty || null),
       role: row.role || meta.role || 'alumni',
       accountStatus: row.accountStatus || row.account_status || meta.accountStatus || 'active',
       title: row.title !== undefined ? row.title : (meta.title || null),
       company: row.company !== undefined ? row.company : (meta.company || null),
-      isMentor: row.isMentor !== undefined ? Boolean(row.isMentor) : Boolean(meta.isMentor),
-      studentNumber: row.studentNumber !== undefined ? row.studentNumber : (meta.studentNumber || null),
-      linkedinUrl: row.linkedinUrl !== undefined ? row.linkedinUrl : (meta.linkedinUrl || null),
+      isMentor: row.isMentor !== undefined ? Boolean(row.isMentor) : (row.is_mentor !== undefined ? Boolean(row.is_mentor) : Boolean(meta.isMentor)),
+      studentNumber: row.studentNumber !== undefined ? row.studentNumber : (row.student_number !== undefined ? row.student_number : (meta.studentNumber || null)),
+      linkedinUrl: row.linkedinUrl !== undefined ? row.linkedinUrl : (row.linkedin_url !== undefined ? row.linkedin_url : (meta.linkedinUrl || null)),
       avatarUrl: row.avatarUrl !== undefined ? row.avatarUrl : (row.avatar_url !== undefined ? row.avatar_url : (meta.avatarUrl || null))
     };
   }
@@ -172,9 +174,12 @@ class UserModel {
       errors.push('A valid email address (RFC 5322 format, max 255 characters) is required.');
     }
 
+    const rawFaculty = String(payload.faculty ?? '').trim();
     const rawDept = String(payload.department ?? '').trim();
     if (!rawDept || rawDept.length < 2 || rawDept.length > 150) {
-      errors.push('Academic Faculty / Department is required (2–150 characters).');
+      errors.push('Fakülte ve Bölüm seçimi zorunludur.');
+    } else if (rawFaculty && !isValidFacultyDepartment(rawFaculty, rawDept)) {
+      errors.push('Lütfen listeden geçerli bir İstanbul Üniversitesi fakültesi ve bölümü seçiniz.');
     }
 
     const rawYear = payload.graduationYear !== undefined && payload.graduationYear !== ''
@@ -237,6 +242,8 @@ class UserModel {
       ? payload.accountStatus
       : 'active';
 
+    const combinedDept = rawFaculty ? `${rawFaculty} — ${rawDept}` : rawDept;
+
     return {
       valid: errors.length === 0,
       status,
@@ -244,7 +251,8 @@ class UserModel {
       sanitized: {
         name: rawName,
         email: rawEmail,
-        department: rawDept,
+        faculty: rawFaculty || null,
+        department: combinedDept.slice(0, 150),
         graduationYear: rawYear,
         role: VALID_USER_ROLES.includes(rawRole) ? rawRole : 'alumni',
         accountStatus,
@@ -265,6 +273,7 @@ class UserModel {
    */
   async create(userData = {}) {
     const name = userData.name ? String(userData.name).trim() : 'Yeni Mezun';
+    const faculty = userData.faculty ? String(userData.faculty).trim() : null;
     const department = userData.department ? String(userData.department).trim() : 'Computer Engineering';
     const graduationYear = userData.graduationYear ? Number(userData.graduationYear) : 2024;
     const email = userData.email
@@ -298,8 +307,19 @@ class UserModel {
         [name, department, graduationYear, email]
       );
       const baseRow = res.rows[0];
+      const creds = this._recordCredentials(baseRow, userData.password || DEFAULT_SEED_PASSWORD);
+      // Persist extended columns (migration 006) in PostgreSQL
+      await db.query(
+        `UPDATE users
+         SET role = $1, account_status = $2, faculty = $3, title = $4, company = $5,
+             student_number = $6, linkedin_url = $7, is_mentor = $8,
+             password_hash = $9, password_salt = $10
+         WHERE id = $11;`,
+        [role, accountStatus, faculty, title, company, studentNumber, linkedinUrl, isMentor, creds.hash, creds.salt, baseRow.id]
+      ).catch(() => {});
       this._recordMeta({
         ...baseRow,
+        faculty,
         role,
         accountStatus,
         title,
@@ -308,8 +328,17 @@ class UserModel {
         linkedinUrl,
         isMentor
       });
-      this._recordCredentials(baseRow, userData.password || DEFAULT_SEED_PASSWORD);
-      const createdUser = this._enrichUser(baseRow);
+      const createdUser = this._enrichUser({
+        ...baseRow,
+        faculty,
+        role,
+        accountStatus,
+        title,
+        company,
+        studentNumber,
+        linkedinUrl,
+        isMentor
+      });
       const existingIdx = this.users.findIndex(u => u.id === createdUser.id);
       if (existingIdx !== -1) {
         this.users[existingIdx] = createdUser;
@@ -323,6 +352,7 @@ class UserModel {
       const newUser = {
         id: nextId,
         name,
+        faculty,
         department,
         graduationYear,
         email,
@@ -348,7 +378,11 @@ class UserModel {
   async findAll() {
     try {
       const res = await db.query(
-        `SELECT id, name, department, graduation_year AS "graduationYear", email, created_at, updated_at
+        `SELECT id, name, faculty, department, graduation_year AS "graduationYear", email,
+                role, account_status AS "accountStatus", title, company,
+                student_number AS "studentNumber", linkedin_url AS "linkedinUrl",
+                is_mentor AS "isMentor", avatar_url AS "avatarUrl",
+                created_at, updated_at
          FROM users
          ORDER BY id ASC;`
       );
@@ -370,24 +404,26 @@ class UserModel {
 
     try {
       const res = await db.query(
-        `SELECT id, name, department, graduation_year AS "graduationYear", email, created_at, updated_at
+        `SELECT id, name, faculty, department, graduation_year AS "graduationYear", email,
+                role, account_status AS "accountStatus", title, company,
+                student_number AS "studentNumber", linkedin_url AS "linkedinUrl",
+                is_mentor AS "isMentor", avatar_url AS "avatarUrl",
+                password_hash AS "passwordHash", password_salt AS "passwordSalt",
+                created_at, updated_at
          FROM users
          WHERE id = $1;`,
         [numericId]
       );
       if (res.rows.length === 0) {
-        const found = this.users.find(u => u.id === numericId);
-        return found ? this._enrichUser(found) : null;
+        return null;
       }
       const row = { ...res.rows[0] };
-      try {
-        const avatarRes = await db.query('SELECT avatar_url FROM users WHERE id = $1;', [numericId]);
-        if (avatarRes.rows[0]?.avatar_url) {
-          row.avatarUrl = avatarRes.rows[0].avatar_url;
-        }
-      } catch {
-        // Column may not exist yet before migration 005
+      if (row.passwordHash && row.passwordSalt) {
+        this.credentialsById.set(Number(row.id), { hash: row.passwordHash, salt: row.passwordSalt });
+        if (row.email) this.credentialsByEmail.set(String(row.email).trim().toLowerCase(), { hash: row.passwordHash, salt: row.passwordSalt });
       }
+      delete row.passwordHash;
+      delete row.passwordSalt;
       return this._enrichUser(row);
     } catch (err) {
       // In-memory fallback
@@ -407,16 +443,27 @@ class UserModel {
 
     try {
       const res = await db.query(
-        `SELECT id, name, department, graduation_year AS "graduationYear", email, created_at, updated_at
+        `SELECT id, name, faculty, department, graduation_year AS "graduationYear", email,
+                role, account_status AS "accountStatus", title, company,
+                student_number AS "studentNumber", linkedin_url AS "linkedinUrl",
+                is_mentor AS "isMentor", avatar_url AS "avatarUrl",
+                password_hash AS "passwordHash", password_salt AS "passwordSalt",
+                created_at, updated_at
          FROM users
          WHERE LOWER(email) = $1;`,
         [normalizedEmail]
       );
       if (res.rows.length === 0) {
-        const found = this.users.find(u => String(u.email).trim().toLowerCase() === normalizedEmail);
-        return found ? this._enrichUser(found) : null;
+        return null;
       }
-      return this._enrichUser(res.rows[0]);
+      const row = { ...res.rows[0] };
+      if (row.passwordHash && row.passwordSalt) {
+        this.credentialsById.set(Number(row.id), { hash: row.passwordHash, salt: row.passwordSalt });
+        this.credentialsByEmail.set(normalizedEmail, { hash: row.passwordHash, salt: row.passwordSalt });
+      }
+      delete row.passwordHash;
+      delete row.passwordSalt;
+      return this._enrichUser(row);
     } catch (err) {
       // In-memory fallback
       const found = this.users.find(u => String(u.email).trim().toLowerCase() === normalizedEmail);
@@ -446,6 +493,14 @@ class UserModel {
         success: false,
         status: 401,
         error: 'Invalid email or password.'
+      };
+    }
+
+    if (user.accountStatus === 'pending_verification') {
+      return {
+        success: false,
+        status: 403,
+        error: 'Hesabınız henüz Admin tarafından onaylanmadı. Onaylandıktan sonra giriş yapabilirsiniz.'
       };
     }
 
@@ -633,9 +688,13 @@ class UserModel {
       );
 
       if (res.rows.length === 0) return null;
-      if (updateData.avatarUrl !== undefined) {
-        await db.query('UPDATE users SET avatar_url = $1 WHERE id = $2;', [avatarUrl, numericId]).catch(() => {});
-      }
+      await db.query(
+        `UPDATE users
+         SET role = $1, account_status = $2, title = $3, company = $4,
+             is_mentor = $5, student_number = $6, linkedin_url = $7, avatar_url = $8
+         WHERE id = $9;`,
+        [role, accountStatus, title, company, isMentor, studentNumber, linkedinUrl, avatarUrl, numericId]
+      ).catch(() => {});
       this._recordMeta({
         ...res.rows[0],
         role,
@@ -648,9 +707,23 @@ class UserModel {
         avatarUrl
       });
       if (updateData.password) {
-        this._recordCredentials(res.rows[0], updateData.password);
+        const creds = this._recordCredentials(res.rows[0], updateData.password);
+        await db.query(
+          'UPDATE users SET password_hash = $1, password_salt = $2 WHERE id = $3;',
+          [creds.hash, creds.salt, numericId]
+        ).catch(() => {});
       }
-      const updatedUser = this._enrichUser(res.rows[0]);
+      const updatedUser = this._enrichUser({
+        ...res.rows[0],
+        role,
+        accountStatus,
+        title,
+        company,
+        isMentor,
+        studentNumber,
+        linkedinUrl,
+        avatarUrl
+      });
 
       // Mirror to in-memory cache
       const memIndex = this.users.findIndex(u => u.id === numericId);
@@ -705,7 +778,11 @@ class UserModel {
       user = await this.findByEmail(String(idOrEmail));
     }
     if (!user) return null;
-    this._recordCredentials(user, newPassword);
+    const creds = this._recordCredentials(user, newPassword);
+    await db.query(
+      'UPDATE users SET password_hash = $1, password_salt = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3;',
+      [creds.hash, creds.salt, user.id]
+    ).catch(() => {});
     return user;
   }
 

@@ -460,9 +460,9 @@ class UserController {
    */
   static async getLoginForm(req, res) {
     try {
-      // If user is already authenticated and didn't explicitly request logout or force view, redirect to directory
+      // If user is already authenticated and didn't explicitly request logout or force view, redirect safely to profile
       if (req.user && !req.query?.logout && !req.query?.force) {
-        return res.redirect('/users');
+        return res.redirect('/profile');
       }
 
       const wantsHtml = Boolean(
@@ -479,8 +479,8 @@ class UserController {
         message = 'You have been logged out successfully. See you soon!';
         alertType = 'success';
       } else if (req.query?.registered) {
-        message = 'Registration completed! You can now sign in with your credentials.';
-        alertType = 'success';
+        message = 'Kayıt başvurunuz alındı! Hesabınız Admin tarafından onaylandıktan sonra giriş yapabileceksiniz.';
+        alertType = 'info';
       } else if (req.query?.reset) {
         message = 'Parolanız başarıyla sıfırlandı. Yeni parolanız ile giriş yapabilirsiniz.';
         alertType = 'success';
@@ -730,7 +730,10 @@ class UserController {
         }
       }
 
-      const newUser = await User.create(validation.sanitized);
+      const newUser = await User.create({
+        ...validation.sanitized,
+        accountStatus: 'pending_verification'
+      });
 
       // Dispatch welcome / registration confirmation email via MailService (Mailtrap / Mock)
       const protocol = req.protocol || 'http';

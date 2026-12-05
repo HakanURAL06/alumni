@@ -168,14 +168,24 @@ class MailService {
 
   async sendWelcomeEmail(user = {}, portalUrl = 'http://localhost:3000/login') {
     const name = user.name || 'Üyemiz';
-    const subject = 'İstanbul Üniversitesi Mezun Takip Sistemi — Kaydınız Oluşturuldu';
-    const text = `Sayın ${name},\n\nİstanbul Üniversitesi Mezun Takip Sistemi üyelik kaydınız başarıyla oluşturulmuştur. Sisteme giriş yapmak için ${portalUrl} adresini ziyaret edebilirsiniz.`;
+    const isPending = String(user.accountStatus || '').toLowerCase() === 'pending_verification';
+    const subject = isPending
+      ? 'İstanbul Üniversitesi Mezun Takip Sistemi — Kayıt Başvurunuz Alındı'
+      : 'İstanbul Üniversitesi Mezun Takip Sistemi — Kaydınız Oluşturuldu';
+    const text = isPending
+      ? `Sayın ${name},\n\nİstanbul Üniversitesi Mezun Takip Sistemi üyelik başvurunuz alınmıştır. Hesabınız Admin tarafından onaylandıktan sonra ${portalUrl} adresinden giriş yapabilirsiniz.`
+      : `Sayın ${name},\n\nİstanbul Üniversitesi Mezun Takip Sistemi üyelik kaydınız başarıyla oluşturulmuştur. Sisteme giriş yapmak için ${portalUrl} adresini ziyaret edebilirsiniz.`;
+    const bodyHtml = isPending
+      ? `<p>Sayın <strong>${escapeHtml(name)}</strong>,</p>
+        <p>İstanbul Üniversitesi Mezun Takip Sistemi üyelik başvurunuz başarıyla alınmıştır. Seçilen rol: <strong>${escapeHtml(user.role || 'alumni')}</strong>.</p>
+        <p>Güvenlik politikamız gereği yeni üyelikler <strong>Admin onayına</strong> tabidir. Başvurunuz onaylandığında bilgilendirme e-postası alacak ve aşağıdaki bağlantıdan giriş yapabileceksiniz.</p>`
+      : `<p>Sayın <strong>${escapeHtml(name)}</strong>,</p>
+        <p>İstanbul Üniversitesi Mezun Takip Sistemi üyelik kaydınız başarıyla tamamlanmıştır. Hesap rolünüz: <strong>${escapeHtml(user.role || 'alumni')}</strong>.</p>
+        <p>Kişisel profil alanınıza erişmek ve kariyer fırsatlarını incelemek için aşağıdaki bağlantıdan giriş yapabilirsiniz.</p>`;
     const html = this.renderInstitutionalLayout({
       title: 'Üyelik Kaydınız Oluşturuldu',
-      bodyHtml: `<p>Sayın <strong>${escapeHtml(name)}</strong>,</p>
-        <p>İstanbul Üniversitesi Mezun Takip Sistemi üyelik kaydınız başarıyla tamamlanmıştır. Hesap rolünüz: <strong>${escapeHtml(user.role || 'alumni')}</strong>.</p>
-        <p>Kişisel profil alanınıza erişmek ve kariyer fırsatlarını incelemek için aşağıdaki bağlantıdan giriş yapabilirsiniz.</p>`,
-      actionLabel: 'Sisteme Giriş Yap',
+      bodyHtml,
+      actionLabel: 'Giriş Sayfasına Git',
       actionUrl: portalUrl
     });
 
@@ -231,21 +241,32 @@ class MailService {
     });
   }
 
-  async sendAccountStatusEmail(user = {}, newStatus = 'active') {
+  async sendAccountStatusEmail(user = {}, newStatus = 'active', portalUrl = 'http://localhost:3000/login') {
     const name = user.name || 'Üyemiz';
     const statusLabels = {
-      active: 'Aktif',
+      active: 'Aktif (Onaylandı)',
       pending_verification: 'Onay Bekliyor',
       suspended: 'Askıya Alındı',
       archived: 'Arşivlendi'
     };
     const statusTr = statusLabels[newStatus] || newStatus;
-    const subject = `Hesap Durumu Güncellemesi — ${statusTr}`;
-    const text = `Sayın ${name},\n\nİstanbul Üniversitesi Mezun Takip Sistemi hesap durumunuz "${statusTr}" olarak güncellenmiştir.`;
+    const isApproved = newStatus === 'active';
+    const subject = isApproved
+      ? 'İstanbul Üniversitesi Mezun Takip Sistemi — Üyeliğiniz Onaylandı'
+      : `Hesap Durumu Güncellemesi — ${statusTr}`;
+    const text = isApproved
+      ? `Sayın ${name},\n\nİstanbul Üniversitesi Mezun Takip Sistemi üyeliğiniz Admin tarafından onaylanmıştır. Artık ${portalUrl} adresinden giriş yapabilirsiniz.`
+      : `Sayın ${name},\n\nİstanbul Üniversitesi Mezun Takip Sistemi hesap durumunuz "${statusTr}" olarak güncellenmiştir.`;
     const html = this.renderInstitutionalLayout({
-      title: 'Hesap Durumunuz Güncellendi',
-      bodyHtml: `<p>Sayın <strong>${escapeHtml(name)}</strong>,</p>
-        <p>Sistem yöneticisi tarafından hesap durumunuz <strong>${escapeHtml(statusTr)}</strong> olarak güncellenmiştir.</p>`
+      title: isApproved ? 'Üyeliğiniz Onaylandı' : 'Hesap Durumunuz Güncellendi',
+      bodyHtml: isApproved
+        ? `<p>Sayın <strong>${escapeHtml(name)}</strong>,</p>
+          <p>İstanbul Üniversitesi Mezun Takip Sistemi üyelik başvurunuz <strong>Admin</strong> tarafından onaylanmıştır.</p>
+          <p>Aşağıdaki bağlantıya tıklayarak hesabınıza giriş yapabilirsiniz.</p>`
+        : `<p>Sayın <strong>${escapeHtml(name)}</strong>,</p>
+          <p>Sistem yöneticisi tarafından hesap durumunuz <strong>${escapeHtml(statusTr)}</strong> olarak güncellenmiştir.</p>`,
+      actionLabel: isApproved ? 'Sisteme Giriş Yap' : undefined,
+      actionUrl: isApproved ? portalUrl : undefined
     });
 
     return this.sendMail({

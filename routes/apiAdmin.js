@@ -12,7 +12,9 @@ router.use(requireRole('admin'));
 // 1. Metric Overview
 router.get('/overview', AdminController.getDashboard);
 
-// 2. User Role & Status Mutations
+// 2. User Approval, Role & Status Mutations
+router.post('/users/:id/approve', AdminController.approveUser);
+router.post('/users/:id/reject', AdminController.rejectUser);
 router.patch('/users/:id/role', AdminController.updateUserRole);
 router.patch('/users/:id/status', AdminController.updateUserStatus);
 router.delete('/users/:id', AdminController.deleteUser);

@@ -13,7 +13,9 @@ router.use(requireRole('admin'));
 // 1. Central Admin Console Dashboard
 router.get('/', AdminController.getDashboard);
 
-// 2. User & Member Governance (Role Assignment & Status Control)
+// 2. User & Member Governance (Approval Queue, Role Assignment & Status Control)
+router.post('/users/:id/approve', AdminController.approveUser);
+router.post('/users/:id/reject', AdminController.rejectUser);
 router.post('/users/:id/role', AdminController.updateUserRole);
 router.post('/users/:id/status', AdminController.updateUserStatus);
 router.post('/users/:id/delete', AdminController.deleteUser);

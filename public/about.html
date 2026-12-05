@@ -250,7 +250,7 @@
         if (navList) {
           let lis = '';
           if (role === 'admin') {
-            lis += '<li><a href="/admin" class="nav-link" style="color:#D97706; font-weight:700; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:8px;">Admin Paneli</a></li>';
+            lis += '<li><a href="/admin" class="nav-link nav-link-admin">Admin Paneli</a></li>';
             lis += '<li><a href="/" class="nav-link">Ana Sayfa</a></li>';
             lis += '<li><a href="/users" class="nav-link">Mezun Rehberi</a></li>';
           } else {
@@ -261,7 +261,7 @@
           lis += '<li><a href="/jobs" class="nav-link">Kariyer Olanakları</a></li>';
           lis += '<li><a href="/applications" class="nav-link">Başvuru Süreçleri</a></li>';
           lis += '<li><a href="/about" class="nav-link active">Hakkında</a></li>';
-          lis += '<li><a href="/logout" class="nav-link" style="color:#DC2626; font-weight:700;">Çıkış Yap</a></li>';
+          lis += '<li style="margin-top:8px;"><a href="/logout" class="nav-link nav-link-logout btn-logout">Çıkış Yap</a></li>';
           navList.innerHTML = lis;
         }
       } catch (err) {

@@ -3,6 +3,7 @@ const path = require('path');
 const { injectDynamicNav, getRoleMeta } = require('./navHelper');
 const { qrCodeService } = require('../services/qrcode');
 const { securityService } = require('../services/security');
+const { IU_FACULTIES } = require('../data/iuFaculties');
 
 const usersTemplatePath = path.join(__dirname, 'users.html');
 const userDetailTemplatePath = path.join(__dirname, 'userDetail.html');
@@ -74,11 +75,28 @@ class UserView {
       messageHtml = `<div class="${alertClass}">${options.message}</div>`;
     }
 
+    const selectedFaculty = String(formData.faculty || '');
+    const selectedDepartment = String(formData.department || '');
+    const facultyOptionsHtml = IU_FACULTIES.map(item =>
+      `<option value="${escapeAttr(item.faculty)}" ${item.faculty === selectedFaculty ? 'selected' : ''}>${escapeAttr(item.faculty)}</option>`
+    ).join('');
+    const matchedFaculty = IU_FACULTIES.find(item => item.faculty === selectedFaculty);
+    const departmentOptionsHtml = matchedFaculty
+      ? matchedFaculty.departments.map(d =>
+          `<option value="${escapeAttr(d)}" ${d === selectedDepartment ? 'selected' : ''}>${escapeAttr(d)}</option>`
+        ).join('')
+      : '<option disabled>Önce soldan bir fakülte seçiniz</option>';
+
     const output = template
       .replace('{{MESSAGE}}', messageHtml)
       .replace(/\{\{FORM_NAME\}\}/g, escapeAttr(formData.name || ''))
       .replace(/\{\{FORM_EMAIL\}\}/g, escapeAttr(formData.email || ''))
-      .replace(/\{\{FORM_DEPARTMENT\}\}/g, escapeAttr(formData.department || ''))
+      .replace(/\{\{FORM_DEPARTMENT\}\}/g, escapeAttr(selectedDepartment))
+      .replace(/\{\{FACULTY_OPTIONS\}\}/g, facultyOptionsHtml)
+      .replace(/\{\{DEPARTMENT_OPTIONS\}\}/g, departmentOptionsHtml)
+      .replace(/\{\{FACULTIES_JSON\}\}/g, JSON.stringify(IU_FACULTIES))
+      .replace(/\{\{FORM_FACULTY_JSON\}\}/g, JSON.stringify(selectedFaculty))
+      .replace(/\{\{FORM_DEPARTMENT_JSON\}\}/g, JSON.stringify(selectedDepartment))
       .replace(/\{\{FORM_GRADUATION_YEAR\}\}/g, escapeAttr(formData.graduationYear || '2024'))
       .replace(/\{\{FORM_STUDENT_NUMBER\}\}/g, escapeAttr(formData.studentNumber || ''))
       .replace(/\{\{FORM_TITLE\}\}/g, escapeAttr(formData.title || ''))

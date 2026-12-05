@@ -278,7 +278,13 @@ test('Integration - Register and Forgot/Reset Password workflows dispatch emails
     );
     assert.ok(changedMail, 'Resetting password must dispatch a password changed security alert email');
 
-    // Verify user can authenticate with the newly reset password
+    // Newly registered user is blocked until approved by Admin
+    const authBeforeApproval = await User.authenticate(testEmail, 'ResetPassword999!');
+    assert.strictEqual(authBeforeApproval.success, false);
+    assert.strictEqual(authBeforeApproval.status, 403);
+
+    // After Admin approval, user can authenticate with the newly reset password
+    await User.updateAccountStatus(createdUserId, 'active');
     const authAfterReset = await User.authenticate(testEmail, 'ResetPassword999!');
     assert.strictEqual(authAfterReset.success, true);
   } finally {

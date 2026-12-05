@@ -1005,6 +1005,34 @@
         }
       }
     },
+    "/api/admin/users/{id}/approve": {
+      "post": {
+        "tags": ["Admin"],
+        "summary": "Approve a pending user registration (Admin Only)",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "User approved and activated" },
+          "403": { "description": "Forbidden (Admin role required)" },
+          "404": { "description": "User not found" }
+        }
+      }
+    },
+    "/api/admin/users/{id}/reject": {
+      "post": {
+        "tags": ["Admin"],
+        "summary": "Reject and remove a pending user registration (Admin Only)",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Pending registration rejected and deleted" },
+          "403": { "description": "Forbidden (Admin role required)" },
+          "404": { "description": "User not found" }
+        }
+      }
+    },
     "/api/admin/jobs/sync": {
       "post": {
         "tags": ["Admin"],

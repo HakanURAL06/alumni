@@ -38,7 +38,17 @@ pool.on('error', (err) => {
   console.error('[DATABASE POOL ERROR]: Unexpected idle client error:', err.message);
 });
 
+const isTestRunner =
+  process.env.NODE_ENV === 'test' ||
+  process.execArgv.includes('--test') ||
+  Boolean(process.env.NODE_TEST_CONTEXT);
+
 module.exports = {
   pool,
-  query: (text, params) => pool.query(text, params)
+  query: (text, params) => {
+    if (isTestRunner && process.env.USE_LIVE_DB_IN_TESTS !== 'true') {
+      return Promise.reject(new Error('Test mode: isolated in-memory store'));
+    }
+    return pool.query(text, params);
+  }
 };

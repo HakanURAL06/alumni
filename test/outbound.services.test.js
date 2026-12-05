@@ -320,4 +320,81 @@ describe('Outbound Free Services — HTTP Integration Tests', () => {
     assert.ok(html.includes('href="/profile/card"'));
     assert.ok(html.includes('Dijital Kart'));
   });
+
+  it('Registration enforces Faculty/Department catalog, requires Admin approval, and GET /login redirects logged-in members safely to /profile', async () => {
+    // 1. Invalid faculty + department is rejected with 400
+    const badDeptRes = await fetch(`${baseUrl}/api/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        name: 'Geçersiz Bölüm Adayı',
+        email: `invalid.dept.${Date.now()}@alumni.edu`,
+        password: 'Password123!',
+        confirmPassword: 'Password123!',
+        faculty: 'Kafadan Uydurma Fakülte',
+        department: 'Rastgele Bölüm',
+        graduationYear: 2024,
+        role: 'alumni'
+      })
+    });
+    assert.equal(badDeptRes.status, 400);
+
+    // 2. Valid IU Faculty + Department creates pending_verification account
+    const email = `approval.flow.${Date.now()}@alumni.edu`;
+    const regRes = await fetch(`${baseUrl}/api/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        name: 'Onay Test Adayı',
+        email,
+        password: 'Password123!',
+        confirmPassword: 'Password123!',
+        faculty: 'Bilgisayar ve Bilişim Teknolojileri Fakültesi',
+        department: 'Bilgisayar Bilimleri',
+        graduationYear: 2025,
+        role: 'student'
+      })
+    });
+    assert.equal(regRes.status, 201);
+    const regData = await regRes.json();
+    const userId = regData.user.id;
+    assert.equal(regData.user.accountStatus, 'pending_verification');
+
+    try {
+      // 3. Cannot log in before Admin approval (403)
+      const blockedLogin = await fetch(`${baseUrl}/api/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email, password: 'Password123!' })
+      });
+      assert.equal(blockedLogin.status, 403);
+
+      // 4. Admin approves user via POST /api/admin/users/:id/approve
+      const approveRes = await fetch(`${baseUrl}/api/admin/users/${userId}/approve`, {
+        method: 'POST',
+        headers: { Accept: 'application/json', Cookie: adminCookie }
+      });
+      assert.equal(approveRes.status, 200);
+
+      // 5. Approved user can now log in
+      const okLogin = await fetch(`${baseUrl}/api/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email, password: 'Password123!' })
+      });
+      assert.equal(okLogin.status, 200);
+      const loginJson = await okLogin.json();
+      assert.ok(loginJson.token);
+
+      // 6. Logged-in non-admin visiting /login (e.g. from Sandbox email link) redirects to /profile (NOT /users -> 403)
+      const emailLinkRes = await fetch(`${baseUrl}/login`, {
+        headers: { Accept: 'text/html', Cookie: `session=${loginJson.token}` },
+        redirect: 'manual'
+      });
+      assert.equal(emailLinkRes.status, 302);
+      assert.equal(emailLinkRes.headers.get('location'), '/profile');
+    } finally {
+      await User.delete(userId).catch(() => {});
+    }
+  });
 });

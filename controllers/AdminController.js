@@ -42,7 +42,12 @@ class AdminController {
       let message = null;
       let alertType = 'success';
 
-      if (req.query?.roleUpdated) {
+      if (req.query?.approved) {
+        message = `Üye #${req.query.userId || ''} başarıyla onaylandı! Artık sisteme giriş yapabilir.`;
+      } else if (req.query?.rejected) {
+        message = `Üye #${req.query.userId || ''} kayıt başvurusu reddedildi ve silindi.`;
+        alertType = 'danger';
+      } else if (req.query?.roleUpdated) {
         message = `Role updated successfully for User #${req.query.userId || ''}!`;
       } else if (req.query?.statusUpdated) {
         message = `Account status updated successfully for User #${req.query.userId || ''}!`;
@@ -110,6 +115,73 @@ class AdminController {
         operation: 'Admin Dashboard loading',
         backHref: '/users',
         backLabel: '← Back to Directory'
+      });
+    }
+  }
+
+  /**
+   * APPROVE PENDING USER: POST /admin/users/:id/approve or POST /api/admin/users/:id/approve
+   * Activates a pending_verification user so they can sign in and dispatches approval email.
+   */
+  static async approveUser(req, res) {
+    try {
+      const targetId = req.params.id;
+      const updatedUser = await User.updateAccountStatus(targetId, 'active');
+      if (!updatedUser) {
+        if (wantsHtml(req)) {
+          return res.redirect(`/admin?error=${encodeURIComponent('Onaylanacak kullanıcı bulunamadı.')}`);
+        }
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      const protocol = req.protocol || 'http';
+      const host = (typeof req.get === 'function' && req.get('host')) || `localhost:${process.env.PORT || 3000}`;
+      const loginUrl = `${protocol}://${host}/login`;
+      await mailService.sendAccountStatusEmail(updatedUser, 'active', loginUrl).catch(() => {});
+
+      if (wantsHtml(req)) {
+        return res.redirect(`/admin?approved=1&userId=${updatedUser.id}`);
+      }
+      return res.status(200).json({
+        message: 'User approved successfully',
+        user: updatedUser
+      });
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Admin user approval',
+        backHref: '/admin',
+        backLabel: '← Admin Paneline Dön'
+      });
+    }
+  }
+
+  /**
+   * REJECT PENDING USER: POST /admin/users/:id/reject or POST /api/admin/users/:id/reject
+   * Rejects and removes a pending registration request.
+   */
+  static async rejectUser(req, res) {
+    try {
+      const targetId = req.params.id;
+      const deletedUser = await User.delete(targetId);
+      if (!deletedUser) {
+        if (wantsHtml(req)) {
+          return res.redirect(`/admin?error=${encodeURIComponent('Reddedilecek kullanıcı bulunamadı.')}`);
+        }
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      if (wantsHtml(req)) {
+        return res.redirect(`/admin?rejected=1&userId=${deletedUser.id}`);
+      }
+      return res.status(200).json({
+        message: 'Pending registration rejected and removed',
+        user: deletedUser
+      });
+    } catch (error) {
+      return sendServerError(req, res, error, {
+        operation: 'Admin user rejection',
+        backHref: '/admin',
+        backLabel: '← Admin Paneline Dön'
       });
     }
   }

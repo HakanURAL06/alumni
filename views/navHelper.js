@@ -215,9 +215,7 @@ function renderNavLinksHtml(currentUser = null, activePage = '') {
     if (item.isLogout) {
       return `
         <li style="margin-top:8px;">
-          <a href="/logout" class="nav-link btn-logout" style="background:#FEE2E2; color:#DC2626 !important; border:1px solid #FECACA; border-radius:8px; padding:9px 14px; font-weight:600; text-decoration:none; display:flex; align-items:center; gap:8px; font-size:0.86rem; transition:all 0.15s ease;">
-            ${item.label}
-          </a>
+          <a href="/logout" class="nav-link nav-link-logout btn-logout">${item.label}</a>
         </li>
       `;
     }
@@ -241,14 +239,9 @@ function renderNavLinksHtml(currentUser = null, activePage = '') {
     }
 
     const activeClass = item.active ? ' active' : '';
-    let extraStyle = '';
-    if (item.highlight) {
-      extraStyle = ' style="color:#D97706; font-weight:700; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:8px;"';
-    } else if (item.isButton) {
-      extraStyle = ' style="background:#0B74E5; color:#FFFFFF !important; font-weight:700; border-radius:8px; box-shadow:0 2px 4px rgba(11,116,229,0.3);"';
-    }
+    const variantClass = item.highlight ? ' nav-link-admin' : '';
 
-    return `<li><a href="${item.href}" class="nav-link${activeClass}"${extraStyle}>${item.label}</a></li>`;
+    return `<li><a href="${item.href}" class="nav-link${activeClass}${variantClass}">${item.label}</a></li>`;
   }).join('');
 
   return `<ul class="nav-links" style="display:flex; flex-direction:column; gap:4px; list-style:none; margin:0; padding:0;">${lis}</ul>`;
