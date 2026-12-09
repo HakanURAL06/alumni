@@ -397,4 +397,15 @@ describe('Outbound Free Services — HTTP Integration Tests', () => {
       await User.delete(userId).catch(() => {});
     }
   });
+
+  it('Production security headers and /api/health/details endpoint are active', async () => {
+    const res = await fetch(`${baseUrl}/api/health/details`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN');
+    assert.equal(res.headers.get('x-powered-by'), null);
+    const data = await res.json();
+    assert.equal(data.status, 'ok');
+    assert.ok(typeof data.uptime === 'number');
+  });
 });

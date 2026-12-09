@@ -166,7 +166,7 @@ class MailService {
   // Institutional Domain Mail Helpers
   // ==========================================================
 
-  async sendWelcomeEmail(user = {}, portalUrl = 'http://localhost:3000/login') {
+  async sendWelcomeEmail(user = {}, portalUrl = `${(process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '')}/login`) {
     const name = user.name || 'Üyemiz';
     const isPending = String(user.accountStatus || '').toLowerCase() === 'pending_verification';
     const subject = isPending
@@ -218,7 +218,7 @@ class MailService {
     });
   }
 
-  async sendPasswordResetEmail(user = {}, resetUrl = 'http://localhost:3000/reset-password') {
+  async sendPasswordResetEmail(user = {}, resetUrl = `${(process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '')}/reset-password`) {
     const name = user.name || 'Üyemiz';
     const subject = 'İstanbul Üniversitesi Mezun Takip Sistemi — Parola Sıfırlama Talebi';
     const text = `Sayın ${name},\n\nHesabınız için bir parola sıfırlama talebi alınmıştır. Yeni parolanızı belirlemek için 15 dakika içinde aşağıdaki bağlantıyı kullanabilirsiniz:\n${resetUrl}\n\nBu talebi siz oluşturmadıysanız bu e-postayı dikkate almayınız.`;
@@ -241,7 +241,7 @@ class MailService {
     });
   }
 
-  async sendAccountStatusEmail(user = {}, newStatus = 'active', portalUrl = 'http://localhost:3000/login') {
+  async sendAccountStatusEmail(user = {}, newStatus = 'active', portalUrl = `${(process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '')}/login`) {
     const name = user.name || 'Üyemiz';
     const statusLabels = {
       active: 'Aktif (Onaylandı)',

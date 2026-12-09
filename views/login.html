@@ -164,8 +164,8 @@
             <!-- Sağ Kolon: Quick Demo Sign-In & Güvenlik Özellikleri -->
             <div style="display: flex; flex-direction: column; gap: 20px;">
               
-              <!-- Quick Demo Sign-In -->
-              <div class="card">
+              <!-- Quick Demo Sign-In (Automatically hidden in production unless SHOW_DEMO_LOGINS=true) -->
+              <div class="card" style="{{DEMO_LOGIN_STYLE}}">
                 <div class="card-header" style="margin-bottom: 16px;">
                   <h3 class="card-title" style="font-size: 1.05rem;">Quick Demo Sign-In</h3>
                   <p class="card-subtitle">Test hesapları ile tek tıkla form alanlarını doldurabilirsiniz:</p>

@@ -26,11 +26,21 @@ const connectionString =
   process.env.DATABASE_URL ||
   `postgres://${process.env.POSTGRES_USER || 'alumni_user'}:${process.env.POSTGRES_PASSWORD || 'alumni_password'}@${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || 5432}/${process.env.POSTGRES_DB || 'alumni_db'}`;
 
+function resolveSslConfig(connStr) {
+  const flag = String(process.env.DATABASE_SSL || '').trim().toLowerCase();
+  if (flag === 'false' || flag === '0' || flag === 'disable') return false;
+  if (flag === 'true' || flag === '1' || flag === 'require') return { rejectUnauthorized: false };
+  const isProd = process.env.NODE_ENV === 'production';
+  const isLocalHost = /@(localhost|127\.0\.0\.1|db)(:|\/)/i.test(String(connStr || ''));
+  return (isProd && !isLocalHost) ? { rejectUnauthorized: false } : false;
+}
+
 const pool = new Pool({
   connectionString,
-  max: 10,
-  idleTimeoutMillis: 1000,
-  connectionTimeoutMillis: 5000,
+  ssl: resolveSslConfig(connectionString),
+  max: Number(process.env.DB_POOL_MAX) || 10,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 8000,
   allowExitOnIdle: true
 });
 

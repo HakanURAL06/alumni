@@ -517,11 +517,12 @@ class UserModel {
       this.credentialsByEmail.get(normalizedEmail);
 
     let isValid = false;
-    if (creds && creds.hash && creds.salt) {
+    const hasStoredCreds = Boolean(creds && creds.hash && creds.salt);
+    if (hasStoredCreds) {
       isValid = verifyPassword(password, creds.hash, creds.salt);
     }
-    // Universal fallback demo passwords for seeded accounts if no custom password was set
-    if (!isValid && (password === DEFAULT_SEED_PASSWORD || password === 'Alumni2024!')) {
+    // Demo password fallback ONLY outside production (strictly disabled in NODE_ENV=production)
+    if (!isValid && process.env.NODE_ENV !== 'production' && (password === DEFAULT_SEED_PASSWORD || password === 'Alumni2024!')) {
       isValid = true;
     }
 

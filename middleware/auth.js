@@ -31,9 +31,17 @@ function parseCookies(cookieHeader) {
  * @param {string} token Signed session token
  * @param {boolean} [rememberMe=false] Whether to issue 30-day extended cookie
  */
+function isCookieSecure() {
+  const flag = String(process.env.COOKIE_SECURE || '').trim().toLowerCase();
+  if (flag === 'false' || flag === '0') return false;
+  if (flag === 'true' || flag === '1') return true;
+  return process.env.NODE_ENV === 'production';
+}
+
 function setSessionCookie(res, token, rememberMe = false) {
   const maxAge = rememberMe ? (30 * 24 * 60 * 60) : (24 * 60 * 60);
-  res.setHeader('Set-Cookie', `session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`);
+  const secureFlag = isCookieSecure() ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `session=${token}; Path=/; HttpOnly; SameSite=Lax${secureFlag}; Max-Age=${maxAge}`);
 }
 
 /**
@@ -41,7 +49,8 @@ function setSessionCookie(res, token, rememberMe = false) {
  * @param {Object} res Express response object
  */
 function clearSessionCookie(res) {
-  res.setHeader('Set-Cookie', 'session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+  const secureFlag = isCookieSecure() ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `session=; Path=/; HttpOnly; SameSite=Lax${secureFlag}; Max-Age=0`);
 }
 
 /**

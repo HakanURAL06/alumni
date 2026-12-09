@@ -1,0 +1,74 @@
+# Render Blueprint — One-Click Production Deployment (Web Service + Managed PostgreSQL)
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: iu-alumni-tracking-system
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: iu-alumni-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SHOW_DEMO_LOGINS
+        value: "false"
+      - key: SECURITY_ENFORCE_TURNSTILE
+        value: "true"
+      - key: APP_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        value: hakan@alumni.edu
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MAIL_PROVIDER
+        value: mailtrap
+      - key: MAIL_FROM_NAME
+        value: "İstanbul Üniversitesi Mezun Takip Sistemi"
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAILTRAP_API_TOKEN
+        sync: false
+      - key: MAILTRAP_USE_SANDBOX
+        value: "true"
+      - key: MAILTRAP_INBOX_ID
+        sync: false
+      - key: STORAGE_PROVIDER
+        value: cloudinary
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: JOB_FEED_PROVIDER
+        value: remotive
+      - key: GEO_PROVIDER
+        value: nominatim
+      - key: CURRENCY_PROVIDER
+        value: frankfurter
+      - key: SECURITY_PROVIDER
+        value: cloudflare-turnstile
+      - key: CLOUDFLARE_TURNSTILE_SITE_KEY
+        sync: false
+      - key: CLOUDFLARE_TURNSTILE_SECRET_KEY
+        sync: false
+
+databases:
+  - name: iu-alumni-db
+    databaseName: alumni_db
+    user: alumni_user
+    plan: free
+    region: frankfurt

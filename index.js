@@ -14,6 +14,7 @@ const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('./swagger.json');
 const {
   logger,
+  securityHeaders,
   authMiddleware,
   genericNotFoundPageHandler,
   notFoundGuardian,
@@ -24,6 +25,10 @@ const {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+app.use(securityHeaders);
 app.use(logger);
 
 app.use(express.json({ limit: '10mb' }));
@@ -221,6 +226,23 @@ app.all(['/api/health', '/health'], (req, res) => {
   res.json({ status: 'ok' });
 });
 
+app.get('/api/health/details', async (req, res) => {
+  let dbStatus = 'fallback';
+  try {
+    const db = require('./models/db');
+    await db.query('SELECT 1;');
+    dbStatus = 'connected';
+  } catch {
+    dbStatus = 'fallback';
+  }
+  res.json({
+    status: 'ok',
+    env: process.env.NODE_ENV || 'development',
+    uptime: Math.round(process.uptime()),
+    db: dbStatus
+  });
+});
+
 app.all('/hello', (req, res) => {
   res.send('Hello World');
 });
@@ -250,9 +272,30 @@ app.use(guardian404ErrorHandler);
 app.use(serverErrorGuardian);
 
 if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+  if (process.env.NODE_ENV === 'production' && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'iu-alumni-tracking-system-secret-key-2024')) {
+    console.warn('[SECURITY WARNING] Running in production with default SESSION_SECRET! Set a strong random SESSION_SECRET env var.');
+  }
+
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT} (env=${process.env.NODE_ENV || 'development'})`);
   });
+
+  const gracefulShutdown = async (signal) => {
+    console.log(`[SHUTDOWN] Received ${signal}. Closing HTTP server and DB pool...`);
+    server.close(async () => {
+      try {
+        const db = require('./models/db');
+        if (db && db.pool) await db.pool.end();
+      } catch {
+        // Ignore pool close errors
+      }
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 }
 
 module.exports = app;

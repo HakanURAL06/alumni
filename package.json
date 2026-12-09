@@ -5,10 +5,14 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
+    "start:prod": "node scripts/bootstrap.js",
     "test": "node --test",
     "migrate": "node scripts/migrate.js",
     "seed": "node scripts/seed.js",
     "db:seed": "node scripts/seed.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   },
   "repository": {
     "type": "git",

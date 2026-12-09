@@ -41,7 +41,7 @@ class QRCodeService {
     return this.provider;
   }
 
-  getMemberCardQrUrl(user = {}, baseUrl = 'http://localhost:3000') {
+  getMemberCardQrUrl(user = {}, baseUrl = process.env.APP_URL || 'http://localhost:3000') {
     const id = user.id || user.userId || 0;
     const payload = `${String(baseUrl).replace(/\/+$/, '')}/users/${id}`;
     return {

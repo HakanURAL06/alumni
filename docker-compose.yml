@@ -10,7 +10,10 @@ services:
       - .:/app
       - /app/node_modules
     environment:
+      - NODE_ENV=development
       - PORT=3000
+      - COOKIE_SECURE=false
+      - DATABASE_SSL=false
       - DATABASE_URL=postgres://alumni_user:alumni_password@db:5432/alumni_db
     depends_on:
       - db

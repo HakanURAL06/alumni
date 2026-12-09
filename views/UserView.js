@@ -47,11 +47,15 @@ class UserView {
       messageHtml = `<div class="${alertClass}">${options.message}</div>`;
     }
 
+    const showDemoLogins = process.env.NODE_ENV !== 'production' || process.env.SHOW_DEMO_LOGINS === 'true';
+    const demoLoginStyle = showDemoLogins ? '' : 'display:none;';
+
     const output = template
       .replace('{{MESSAGE}}', messageHtml)
       .replace(/\{\{FORM_EMAIL\}\}/g, escapeAttr(email))
       .replace(/\{\{RETURN_URL\}\}/g, escapeAttr(returnUrl))
       .replace('{{REMEMBER_CHECKED}}', rememberMe ? 'checked' : '')
+      .replace(/\{\{DEMO_LOGIN_STYLE\}\}/g, demoLoginStyle)
       .replace(/\{\{TURNSTILE_SITE_KEY\}\}/g, escapeAttr(securityService.getSiteKey()));
     return injectDynamicNav(output, { currentUser: options.currentUser, activePage: 'login' });
   }

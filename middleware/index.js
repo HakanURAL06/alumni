@@ -56,8 +56,11 @@ const {
   wantsHtml
 } = require('./auth');
 
+const securityHeaders = require('./securityHeaders');
+
 module.exports = {
   logger,
+  securityHeaders,
   createLogger,
   formatLogEntry,
   extractResponseType,

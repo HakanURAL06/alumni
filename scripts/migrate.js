@@ -27,13 +27,26 @@ const connectionString =
   process.env.DATABASE_URL ||
   `postgres://${process.env.POSTGRES_USER || 'alumni_user'}:${process.env.POSTGRES_PASSWORD || 'alumni_password'}@${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || 5432}/${process.env.POSTGRES_DB || 'alumni_db'}`;
 
-async function runMigrations() {
+function resolveSslConfig(connStr) {
+  const flag = String(process.env.DATABASE_SSL || '').trim().toLowerCase();
+  if (flag === 'false' || flag === '0' || flag === 'disable') return false;
+  if (flag === 'true' || flag === '1' || flag === 'require') return { rejectUnauthorized: false };
+  const isProd = process.env.NODE_ENV === 'production';
+  const isLocalHost = /@(localhost|127\.0\.0\.1|db)(:|\/)/i.test(String(connStr || ''));
+  return (isProd && !isLocalHost) ? { rejectUnauthorized: false } : false;
+}
+
+async function runMigrations(options = {}) {
+  const { exitOnError = require.main === module } = options;
   console.log('--------------------------------------------------');
   console.log('[MIGRATION] Alumni Tracking System Migration Tool');
   console.log(`[MIGRATION] Target: ${connectionString.replace(/:[^:@]*@/, ':****@')}`);
   console.log('--------------------------------------------------');
 
-  const client = new Client({ connectionString });
+  const client = new Client({
+    connectionString,
+    ssl: resolveSslConfig(connectionString)
+  });
 
   try {
     await client.connect();
@@ -100,9 +113,10 @@ async function runMigrations() {
     console.log('--------------------------------------------------');
   } catch (err) {
     console.error('[MIGRATION] Fatal error executing migrations:', err.message);
-    process.exit(1);
+    if (exitOnError) process.exit(1);
+    throw err;
   } finally {
-    await client.end();
+    await client.end().catch(() => {});
   }
 }
 
