@@ -161,8 +161,34 @@
               </a>
             </div>
 
-            <!-- Sağ Kolon: Quick Demo Sign-In & Güvenlik Özellikleri -->
+            <!-- Sağ Kolon: Yönetici Test Hesabı, Quick Demo Sign-In & Güvenlik Özellikleri -->
             <div style="display: flex; flex-direction: column; gap: 20px;">
+
+              <!-- Yönetici (Admin) Test Giriş Bilgileri (Her ortamda görünür) -->
+              <div class="card" id="admin-test-credentials-card" style="border: 1.5px solid var(--iu-primary); background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, #ffffff 100%);">
+                <div class="card-header" style="margin-bottom: 14px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                    <h3 class="card-title" style="font-size: 1.05rem; margin: 0;">Yönetici (Admin) Test Girişi</h3>
+                    <span class="badge badge-danger">Admin Hesabı</span>
+                  </div>
+                  <p class="card-subtitle" style="margin-top: 6px;">Sistemi ve yönetim panelini (<code>/admin</code>) test etmek için aşağıdaki yönetici hesabını kullanabilirsiniz:</p>
+                </div>
+
+                <div style="background: var(--surface-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; margin-bottom: 14px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span style="color: var(--text-muted); font-weight: 600;">E-posta:</span>
+                    <code style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); background: #ffffff; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-subtle);">hakan@alumni.edu</code>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span style="color: var(--text-muted); font-weight: 600;">Şifre:</span>
+                    <code style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); background: #ffffff; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-subtle);">Password123!</code>
+                  </div>
+                </div>
+
+                <button type="button" class="btn btn-outline" id="fill-admin-credentials-btn" onclick="fillCredentials('hakan@alumni.edu', 'Password123!')" style="width: 100%; justify-content: center;">
+                  Admin Bilgilerini Forma Doldur
+                </button>
+              </div>
               
               <!-- Quick Demo Sign-In (Automatically hidden in production unless SHOW_DEMO_LOGINS=true) -->
               <div class="card" style="{{DEMO_LOGIN_STYLE}}">
@@ -259,7 +285,7 @@
             pwdToggle.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
           } else {
             pwdInput.type = 'password';
-            pwdToggle.textContent = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+            pwdToggle.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
           }
         });
       }

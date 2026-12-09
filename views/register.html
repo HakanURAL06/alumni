@@ -169,6 +169,26 @@
                     </label>
                   </div>
 
+                  <!-- Proje Bilgilendirme Metni & Kullanım Onayı -->
+                  <div class="form-group full-width" id="project-consent-section" style="background: #f8fafc; border: 1.5px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                      <label class="form-label required" style="margin: 0;">Proje Bilgilendirme Metni ve Kullanım Onayı *</label>
+                      <button type="button" id="open-project-info-modal" class="btn btn-outline btn-sm" style="padding: 4px 10px; font-size: 0.8rem;">Tam Metni Aç</button>
+                    </div>
+
+                    <div id="project-info-scrollbox" style="max-height: 168px; overflow-y: auto; background: #ffffff; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 14px 16px; font-size: 0.85rem; line-height: 1.6; color: var(--text-regular); margin-bottom: 14px;">
+                      <p style="margin: 0 0 8px;"><strong>1. Projenin Amacı:</strong> İstanbul Üniversitesi Mezun Takip Sistemi; mezunlar, mevcut öğrenciler ve işverenler arasında sürdürülebilir bir kurumsal ağ kurmak, resmi fakülte/bölüm bazlı mezun profillerini yönetmek, kariyer ve staj ilanlarını paylaşmak, kampüs duyurularını yayınlamak ve her üyeye QR kodlu Dijital Mezun Kimlik Kartı sunmak amacıyla geliştirilmiş akademik bir web uygulamasıdır.</p>
+                      <p style="margin: 0 0 8px;"><strong>2. Nasıl Yapıldı (Mimari ve Teknolojiler):</strong> Uygulama katmanlı <strong>MVC + Service</strong> mimarisiyle <strong>Node.js 20</strong> ve <strong>Express.js 5</strong> üzerinde geliştirilmiş, veriler <strong>PostgreSQL 16</strong> ilişkisel veritabanında otomatik SQL migration yapısıyla saklanmıştır. Parolalar tuzlanmış <strong>PBKDF2 SHA-512</strong> ile şifrelenir, oturumlar <strong>HMAC-SHA256</strong> imzalı <code>HttpOnly</code> çerezlerle korunur ve tüm uç noktalar Rol Tabanlı Erişim Kontrolü (RBAC) ile denetlenir.</p>
+                      <p style="margin: 0 0 8px;"><strong>3. Entegre Servisler ve Canlı Altyapı:</strong> Sistem; <strong>Cloudflare Turnstile</strong> bot koruması, <strong>Cloudinary</strong> medya depolama, <strong>Mailtrap</strong> e-posta bildirimleri, <strong>Remotive</strong> anlık iş ilanları, <strong>OpenStreetMap Nominatim</strong> konum servisi, <strong>Frankfurter</strong> döviz kuru, <strong>QR Kod</strong> ve <strong>ICS Takvim</strong> servislerini bir araya getirir. <strong>Docker</strong> üzerinde paketlenerek <strong>DigitalOcean + Coolify</strong> sunucusunda canlıya alınmış ve her commit sonrası 210 otomatik testi çalıştıran <strong>GitHub Actions CI/CD</strong> hattı ile otomatik dağıtıma bağlanmıştır.</p>
+                      <p style="margin: 0;"><strong>4. Üyelik ve Onay Süreci:</strong> Kayıt başvurunuz yönetici (Admin) onayına iletilir. Onay işlemi tamamlandığında sisteme giriş yaparak tüm portal özelliklerini kullanabilirsiniz.</p>
+                    </div>
+
+                    <label class="form-checkbox-label" style="align-items: flex-start; cursor: pointer;">
+                      <input type="checkbox" id="termsAccepted" name="termsAccepted" value="true" required style="margin-top: 3px;">
+                      <span><strong>Projenin amacını, nasıl geliştirildiğini ve yukarıdaki bilgilendirme metnini okudum, anladım ve onaylıyorum. *</strong></span>
+                    </label>
+                  </div>
+
                   <div class="form-group full-width" style="margin-top: 6px;">
                     <label class="form-label">Güvenlik Doğrulaması</label>
                     <div class="cf-turnstile" data-sitekey="{{TURNSTILE_SITE_KEY}}" data-theme="light"></div>
@@ -223,6 +243,25 @@
           </div>
         </div>
       </footer>
+    </div>
+  </div>
+
+  <!-- Proje Bilgilendirme Tam Metin Modalı -->
+  <div id="project-info-modal" role="dialog" aria-modal="true" aria-labelledby="project-info-modal-title" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #ffffff; border-radius: 14px; max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 26px 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 14px; margin-bottom: 16px;">
+        <h3 id="project-info-modal-title" style="margin: 0; font-size: 1.15rem; color: var(--text-primary);">Proje Amacı ve Teknik Bilgilendirme Metni</h3>
+        <button type="button" id="close-project-info-modal" class="btn btn-outline btn-sm" aria-label="Kapat">Kapat &times;</button>
+      </div>
+      <div style="font-size: 0.92rem; line-height: 1.7; color: var(--text-regular); display: flex; flex-direction: column; gap: 12px;">
+        <p style="margin: 0;"><strong>1. Projenin Amacı:</strong> İstanbul Üniversitesi Mezun Takip Sistemi (Alumni Tracking System); mezunlar, mevcut öğrenciler ve işverenler arasında güçlü bir kurumsal ağ oluşturmak, resmi fakülte/bölüm kayıtlarını tutmak, kariyer ve staj ilanlarına başvuru süreçlerini yönetmek, kampüs duyurularını yayınlamak ve her üye için anlık güncellenen QR kodlu Dijital Mezun Kimlik Kartı sunmak amacıyla geliştirilmiştir.</p>
+        <p style="margin: 0;"><strong>2. Nasıl Yapıldı (Mimari &amp; Teknoloji Yığını):</strong> Proje katmanlı <strong>MVC + Service</strong> mimarisiyle <strong>Node.js 20</strong> ve <strong>Express.js 5</strong> kullanılarak inşa edilmiştir. Veritabanı katmanında <strong>PostgreSQL 16</strong> ve 6 aşamalı otomatik SQL migration yapısı yer alır. Kullanıcı parolaları tuzlanmış <strong>PBKDF2 SHA-512</strong> algoritmasıyla şifrelenir; kimlik doğrulama <strong>HMAC-SHA256</strong> imzalı <code>HttpOnly</code> çerezler ve Rol Tabanlı Erişim Kontrolü (RBAC) ile sağlanır.</p>
+        <p style="margin: 0;"><strong>3. Entegre Harici Servisler ve CI/CD Altyapısı:</strong> Portal; <strong>Cloudflare Turnstile</strong> (bot doğrulama), <strong>Cloudinary</strong> (profil fotoğrafı depolama), <strong>Mailtrap</strong> (e-posta bildirimleri), <strong>Remotive</strong> (canlı iş ilanları), <strong>OpenStreetMap Nominatim</strong> (konum), <strong>Frankfurter</strong> (döviz çevirici), <strong>QR Kod</strong> ve <strong>ICS Takvim</strong> servislerini entegre eder. Uygulama <strong>Docker</strong> imajıyla <strong>DigitalOcean + Coolify</strong> üzerinde canlıya alınmış, <strong>GitHub Actions CI/CD</strong> hattı ile her güncellemede 210 otomatik test ve Docker build doğrulaması sonrasında otomatik dağıtım yapacak şekilde yapılandırılmıştır.</p>
+        <p style="margin: 0;"><strong>4. Kullanım ve Onay:</strong> Bu sistem eğitim ve akademik değerlendirme amacıyla sunulmaktadır. Yeni üyelik başvuruları yönetici onayından sonra aktif hale gelir.</p>
+      </div>
+      <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" id="accept-project-info-modal" class="btn btn-primary">Okudum, Anladım ve Onaylıyorum</button>
+      </div>
     </div>
   </div>
 
@@ -345,6 +384,35 @@
             renderDepartments(facultySelect.value, deptSearch ? deptSearch.value : '');
           });
         }
+      }
+
+      // Proje Bilgilendirme Modalı Kontrolleri
+      const openModalBtn = document.getElementById('open-project-info-modal');
+      const closeModalBtn = document.getElementById('close-project-info-modal');
+      const acceptModalBtn = document.getElementById('accept-project-info-modal');
+      const projectModal = document.getElementById('project-info-modal');
+      const termsCheckbox = document.getElementById('termsAccepted');
+
+      if (openModalBtn && projectModal) {
+        openModalBtn.addEventListener('click', function() {
+          projectModal.style.display = 'flex';
+        });
+      }
+      if (closeModalBtn && projectModal) {
+        closeModalBtn.addEventListener('click', function() {
+          projectModal.style.display = 'none';
+        });
+      }
+      if (acceptModalBtn && projectModal) {
+        acceptModalBtn.addEventListener('click', function() {
+          if (termsCheckbox) termsCheckbox.checked = true;
+          projectModal.style.display = 'none';
+        });
+      }
+      if (projectModal) {
+        projectModal.addEventListener('click', function(e) {
+          if (e.target === projectModal) projectModal.style.display = 'none';
+        });
       }
     })();
   </script>
