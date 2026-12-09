@@ -64,3 +64,19 @@ curl -s http://localhost:3000/api/health
 3. **Admin Girişi & Onay Akışı Testi:**
    - `/login` adresinden `ADMIN_EMAIL` ve `ADMIN_PASSWORD` ile giriş yapıp `/admin` panelini kontrol edin.
    - Yeni bir hesap kaydedip `/admin` → **Onay Bekleyen Kullanıcı Kayıtları** bölümünden onaylayarak akışı uçtan uca doğrulayın.
+
+---
+
+## CI/CD Pipeline (GitHub Actions → Coolify Otomatik Deploy)
+
+[`ci-cd.yml`](./.github/workflows/ci-cd.yml) iş akışı `main` dalına her `push` veya Pull Request geldiğinde otomatik çalışır:
+
+1. **CI (`test-and-build`):** Node.js 20 üzerinde `npm ci`, `npm test` (210 otomatik test) ve `docker build` doğrulamasını çalıştırır.
+2. **CD (`deploy`):** `main` dalındaki testler başarıyla geçtikten sonra Coolify Deploy Webhook'unu tetikleyerek canlı sunucuyu sıfır kesinti (rolling update) ile günceller.
+
+### Kurulum (GitHub Secrets)
+1. **Coolify → Uygulama → Webhooks** ekranından **Deploy Webhook** URL'ini kopyalayın.
+2. **Coolify → Keys & Tokens → API tokens** ekranından `deploy` yetkili bir API token oluşturun.
+3. **GitHub → Repo Settings → Secrets and variables → Actions → New repository secret** bölümüne ekleyin:
+   - `COOLIFY_WEBHOOK_URL`: Coolify Deploy Webhook adresi
+   - `COOLIFY_API_TOKEN`: Coolify API token'ı
