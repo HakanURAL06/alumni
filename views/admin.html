@@ -19,7 +19,7 @@
     }
     .manipulate-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) auto;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
       gap: 14px;
       align-items: flex-end;
     }
@@ -242,7 +242,7 @@
                 Aktif Sağlayıcı: {{MAIL_PROVIDER_STATUS}}
               </span>
             </div>
-            <form action="/admin/mail/test" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end; margin-top: 12px;">
+            <form action="/admin/mail/test" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; align-items: end; margin-top: 12px;">
               <div class="form-group">
                 <label for="mail-to" class="form-label required">Alıcı E-posta *</label>
                 <input type="email" name="to" id="mail-to" class="form-input" value="hakan@alumni.edu" placeholder="ornek@alumni.edu" required>
@@ -279,7 +279,7 @@
                 Aktif Sağlayıcı: {{STORAGE_PROVIDER_STATUS}}
               </span>
             </div>
-            <form action="/admin/storage/test" method="POST" id="cloudinary-test-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; align-items: end; margin-top: 12px;">
+            <form action="/admin/storage/test" method="POST" id="cloudinary-test-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; align-items: end; margin-top: 12px;">
               <input type="hidden" name="fileData" id="storage-file-data">
               <div class="form-group">
                 <label for="storage-file-input" class="form-label">Bilgisayardan Dosya Seç (Görsel / PDF)</label>
@@ -326,7 +326,7 @@
             <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px;">
               {{OTHER_SERVICES_STATUS}}
             </div>
-            <form action="/admin/jobs/sync" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end;">
+            <form action="/admin/jobs/sync" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; align-items: end;">
               <div class="form-group">
                 <label for="sync-search" class="form-label">Anahtar Kelime Filtresi (Opsiyonel)</label>
                 <input type="text" name="search" id="sync-search" class="form-input" placeholder="Örn: software, backend, data">

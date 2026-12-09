@@ -256,40 +256,40 @@ function renderTopBarRightHtml(currentUser = null) {
   const meta = getRoleMeta(role);
   const displayName = escapeHtml(currentUser?.name || currentUser?.email || '');
 
-  const iuHeritageBadge = '<span style="background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; padding:3px 10px; border-radius:999px; font-size:0.75rem; font-weight:750; letter-spacing:0.02em; display:inline-flex; align-items:center; gap:5px;"><span style="width:7px; height:7px; background:#F5B800; border-radius:50%; display:inline-block;"></span>T.C. İÜ • 1453</span>';
+  const iuHeritageBadge = '<span class="portal-badge-1453 top-bar-heritage" style="background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; padding:3px 10px; border-radius:999px; font-size:0.75rem; font-weight:750; letter-spacing:0.02em; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:7px; height:7px; background:#F5B800; border-radius:50%; display:inline-block;"></span>T.C. İÜ • 1453</span>';
 
   if (isAuthenticated) {
     let roleAction = '';
     if (role === 'admin') {
-      roleAction = '<a href="/admin" style="color:#D97706; font-weight:700; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); font-size:0.8rem;">Admin Paneli &rarr;</a>';
+      roleAction = '<a href="/admin" class="top-bar-role-action" style="color:#D97706; font-weight:700; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); font-size:0.8rem; white-space:nowrap;">Admin Paneli &rarr;</a>';
     } else if (role === 'employer') {
-      roleAction = '<a href="/jobs#post-job-form" style="color:#7C3AED; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.2); font-size:0.8rem;">İlan Ver &rarr;</a>';
+      roleAction = '<a href="/jobs#post-job-form" class="top-bar-role-action" style="color:#7C3AED; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.2); font-size:0.8rem; white-space:nowrap;">İlan Ver &rarr;</a>';
     } else if (role === 'student') {
-      roleAction = '<a href="/applications" style="color:#059669; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(5,150,105,0.08); border:1px solid rgba(5,150,105,0.2); font-size:0.8rem;">Başvurularım &rarr;</a>';
+      roleAction = '<a href="/applications" class="top-bar-role-action" style="color:#059669; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(5,150,105,0.08); border:1px solid rgba(5,150,105,0.2); font-size:0.8rem; white-space:nowrap;">Başvurularım &rarr;</a>';
     }
 
-    const profileLink = '<a href="/profile" style="color:#1D8CF8; font-weight:600; margin-right:8px; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(29,140,248,0.08); font-size:0.8rem;">Profilim &rarr;</a>';
+    const profileLink = '<a href="/profile" class="top-bar-profile-link" style="color:#1D8CF8; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:rgba(29,140,248,0.08); font-size:0.8rem; white-space:nowrap;">Profilim &rarr;</a>';
 
     return `
-      <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div class="top-bar-actions">
         ${iuHeritageBadge}
-        <span style="color:#E2E8F0;">|</span>
-        <span style="color:var(--text-regular,#334155); font-weight:600; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
+        <span class="top-bar-divider" style="color:#E2E8F0;">|</span>
+        <span class="top-bar-welcome" style="color:var(--text-regular,#334155); font-weight:600; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
           Hoş geldiniz, <strong>${displayName}</strong>
           <span style="background:${meta.pillBg}; color:${meta.pillColor}; border:1px solid ${meta.pillBorder}; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">${meta.label}</span>
         </span>
-        <span style="color:#E2E8F0;">|</span>
+        <span class="top-bar-divider" style="color:#E2E8F0;">|</span>
         ${roleAction}
         ${profileLink}
-        <a href="/logout" style="color:#DC2626; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:#FEE2E2; border:1px solid #FECACA; font-size:0.8rem;">Çıkış Yap</a>
+        <a href="/logout" class="top-bar-logout-link" style="color:#DC2626; font-weight:600; text-decoration:none; padding:4px 10px; border-radius:6px; background:#FEE2E2; border:1px solid #FECACA; font-size:0.8rem; white-space:nowrap;">Çıkış Yap</a>
       </div>
     `;
   }
 
   return `
-    <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:10px;">
+    <div class="top-bar-actions">
       ${iuHeritageBadge}
-      <span style="color:#E2E8F0;">|</span>
+      <span class="top-bar-divider" style="color:#E2E8F0;">|</span>
       <a href="/login" class="btn btn-outline btn-sm">Giriş Yap</a>
       <a href="/register" class="btn btn-gold btn-sm">Kayıt Ol</a>
     </div>
