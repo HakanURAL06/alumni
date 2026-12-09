@@ -1,9 +1,11 @@
 # 🎓 Alumni Tracking System
 
-[![Node.js](https://img.shields.io/badge/Node.js-v18+-339933?style=flat&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Online-10b981?style=flat&logo=docker&logoColor=white)](http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/)
+[![CI/CD Pipeline](https://github.com/HakanURAL06/alumni/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/HakanURAL06/alumni/actions/workflows/ci-cd.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-v20+-339933?style=flat&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Express.js](https://img.shields.io/badge/Express.js-5.x-000000?style=flat&logo=express&logoColor=white)](https://expressjs.com/)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
-[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0_Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)](http://localhost:3000/api/swagger)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0_Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)](http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/api/swagger)
 [![Architecture](https://img.shields.io/badge/Architecture-Layered_MVC_%2B_Services-blueviolet?style=flat)](#️-layered-mvc--service-architecture)
 [![Data Design](https://img.shields.io/badge/Documentation-DDD_Specification-orange?style=flat)](./ddd.md)
 [![Brand & Vision](https://img.shields.io/badge/Brand%20%26%20Vision-Istanbul%20University-c0392b?style=flat)](./brand.md)
@@ -11,7 +13,15 @@
 
 A modular, production-ready alumni tracking and management web application designed for **Istanbul University (İstanbul Üniversitesi)** to organize, search, publish announcements for, and manage university alumni profiles, career opportunities, and applications.
 
+### 🌐 Live Deployment & CI/CD
+- **Live Application:** http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/
+- **Live Swagger API Docs:** http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/api/swagger
+- **Live Health Diagnostics:** http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/api/health/details
+- **Hosting & Infrastructure:** DigitalOcean Droplet + **Coolify** + **PostgreSQL 16** (Docker container with automated SQL migrations & healthcheck)
+- **CI/CD Pipeline:** [`.github/workflows/ci-cd.yml`](./.github/workflows/ci-cd.yml) — automatically runs all 210 tests and verifies the production Docker build on every push to `main`, then triggers a zero-downtime rolling deployment on Coolify.
+
 > 📚 **Core Documentation & Architecture Guides:**
+> - [**`DEPLOY.md`**](./DEPLOY.md) — Production Deployment Guide (Coolify, DigitalOcean, Docker Compose & GitHub Actions CI/CD)
 > - [**`brand.md`**](./brand.md) — Institutional Brand Identity, 1453 Heritage, Vision, Mission & 5 Community Pillars
 > - [**`design.md`**](./design.md) — UI/UX Design System, Refero Styles, Tokens, Grid Metrics & Component Guidelines
 > - [**`ddd.md`**](./ddd.md) — Data Design Documentation, Domain Models, Rules (`JP-R1`..`JP-R7`, `APP-R1`..`APP-R6`) & Schemas

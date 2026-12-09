@@ -2,6 +2,11 @@
 
 Bu rehber, **İstanbul Üniversitesi Mezun Takip Sistemi** uygulamasını dakikalar içinde canlıya (production) almanız için gereken tüm adımları özetler.
 
+> **Aktif Canlı Ortam (DigitalOcean + Coolify + PostgreSQL 16):**
+> - **Canlı Site:** http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/
+> - **Sağlık Kontrolü:** http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/api/health/details
+> - **Swagger API Dokümantasyonu:** http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/api/swagger
+
 ---
 
 ## Canlıya Hazırlık Kapsamında Yapılanlar

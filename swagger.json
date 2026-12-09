@@ -3,8 +3,18 @@
   "info": {
     "title": "Alumni Tracking System API",
     "version": "1.0.0",
-    "description": "RESTful API and Web Services for the Alumni Tracking System. Demonstrates clean MVC architecture with separated routes (routes/user.js, routes/apiUser.js), controllers (UserController, ApiUserController), and in-memory model (UserModel)."
+    "description": "RESTful API and Web Services for the Alumni Tracking System. Demonstrates clean MVC architecture with separated routes (routes/user.js, routes/apiUser.js), controllers (UserController, ApiUserController), and PostgreSQL-backed models."
   },
+  "servers": [
+    {
+      "url": "http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io",
+      "description": "Production Server (DigitalOcean + Coolify)"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Local Development Server"
+    }
+  ],
   "tags": [
     {
       "name": "ApiUser",
