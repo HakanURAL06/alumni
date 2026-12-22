@@ -1,11 +1,11 @@
 # 🎓 Alumni Tracking System
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Online-10b981?style=flat&logo=docker&logoColor=white)](http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/)
+[![Project Status](https://img.shields.io/badge/Status-Completed_%E2%80%A2_50%2F50_Full_Score-10b981?style=flat&logo=checkmarx&logoColor=white)](#-project-status--completion-note)
 [![CI/CD Pipeline](https://github.com/HakanURAL06/alumni/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/HakanURAL06/alumni/actions/workflows/ci-cd.yml)
 [![Node.js](https://img.shields.io/badge/Node.js-v20+-339933?style=flat&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Express.js](https://img.shields.io/badge/Express.js-5.x-000000?style=flat&logo=express&logoColor=white)](https://expressjs.com/)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
-[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0_Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)](http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/api/swagger)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0_Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)](./swagger.json)
 [![Architecture](https://img.shields.io/badge/Architecture-Layered_MVC_%2B_Services-blueviolet?style=flat)](#️-layered-mvc--service-architecture)
 [![Data Design](https://img.shields.io/badge/Documentation-DDD_Specification-orange?style=flat)](./ddd.md)
 [![Brand & Vision](https://img.shields.io/badge/Brand%20%26%20Vision-Istanbul%20University-c0392b?style=flat)](./brand.md)
@@ -13,12 +13,12 @@
 
 A modular, production-ready alumni tracking and management web application designed for **Istanbul University (İstanbul Üniversitesi)** to organize, search, publish announcements for, and manage university alumni profiles, career opportunities, and applications.
 
-### 🌐 Live Deployment & CI/CD
-- **Live Application:** http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/
-- **Live Swagger API Docs:** http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/api/swagger
-- **Live Health Diagnostics:** http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io/api/health/details
-- **Hosting & Infrastructure:** DigitalOcean Droplet + **Coolify** + **PostgreSQL 16** (Docker container with automated SQL migrations & healthcheck)
-- **CI/CD Pipeline:** [`.github/workflows/ci-cd.yml`](./.github/workflows/ci-cd.yml) — automatically runs all 210 tests and verifies the production Docker build on every push to `main`, then triggers a zero-downtime rolling deployment on Coolify.
+### 🏆 Project Status & Completion Note
+> **Proje Tamamlandı — 50 / 50 Tam Puan ile Değerlendirildi!**
+>
+> Bu proje akademik değerlendirme sürecini **50 üzerinden 50 tam puan** alarak başarıyla tamamlamıştır. Değerlendirme süresince **DigitalOcean + Coolify + PostgreSQL 16** üzerinde canlı olarak barındırılmış ve **GitHub Actions CI/CD** hattı ile otomatik test & dağıtım süreçleri doğrulanmıştır.
+>
+> Değerlendirme tamamlandığı için bulut sunucu (DigitalOcean Droplet) maliyet oluşturmaması adına kapatılmış ve eski canlı bağlantılar kaldırılmıştır. Projeyi kendi bilgisayarınızda Docker veya Node.js ile tek komutla (`docker compose up --build` veya `npm start`) eksiksiz çalıştırabilirsiniz; **210 otomatik test** ve **Docker build doğrulaması** [`.github/workflows/ci-cd.yml`](./.github/workflows/ci-cd.yml) üzerinden aktif olarak doğrulanmaya devam etmektedir.
 
 > 📚 **Core Documentation & Architecture Guides:**
 > - [**`DEPLOY.md`**](./DEPLOY.md) — Production Deployment Guide (Coolify, DigitalOcean, Docker Compose & GitHub Actions CI/CD)

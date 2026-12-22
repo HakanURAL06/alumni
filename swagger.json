@@ -7,10 +7,6 @@
   },
   "servers": [
     {
-      "url": "http://iejvfsyri0kkvwqz78imbfzv.165.232.37.39.sslip.io",
-      "description": "Production Server (DigitalOcean + Coolify)"
-    },
-    {
       "url": "http://localhost:3000",
       "description": "Local Development Server"
     }
